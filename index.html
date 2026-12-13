@@ -165,9 +165,21 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
 #player.mini #mtitle{font-size:16px}
 #player.mini .ctl{gap:6px;justify-content:flex-start}
 #player.mini #pp{width:48px;height:48px}
-@media(max-width:820px){#player .in{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(max-width:820px){#player .in{grid-template-columns:minmax(0,1fr);gap:8px}
+  #player .now{display:none}#mtitle{font-size:17px;-webkit-line-clamp:1;margin-top:0}#mby{margin:0 0 4px;font-size:12.5px}
+  #player .ctl{margin:4px 0 6px;gap:12px}#player .pills button{min-height:34px}}
+#minibar{position:fixed;left:50%;transform:translateX(-50%);top:var(--hh,62px);z-index:4;width:min(calc(100% - 20px),560px);display:flex;align-items:center;gap:6px;padding:6px 6px 6px 8px;border-radius:18px;background:#fffdfef0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px #7b68ee2e,inset 0 0 0 1px #efe6f6;animation:up .2s ease backwards}
+#minibar[hidden]{display:none}
+.mbt{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:10px;padding:0 6px;background:transparent;box-shadow:none;text-align:left}
+.mbtx{display:grid;min-width:0}.mbtx b{font-size:14px;color:var(--plum);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mbtx small{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbeq{display:flex;align-items:flex-end;gap:2px;width:18px;height:16px;flex:none}.mbeq i{flex:1;background:var(--grad);border-radius:2px;height:30%}
+#minibar.pl .mbeq i{animation:eq .9s ease-in-out infinite}.mbeq i:nth-child(2){animation-delay:.2s!important}.mbeq i:nth-child(3){animation-delay:.4s!important}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+#minibar .ib{width:42px;height:42px;min-height:0;padding:0;flex:none}#minibar .ib svg{width:20px;height:20px}
+#mbpp{background:var(--grad);color:#fff}
 
 </style>
+  <div id="minibar" hidden><button type="button" class="mbt" id="mbtop" aria-label="Show the player"><span class="mbeq"><i></i><i></i><i></i></span><span class="mbtx"><b id="mbtitle"></b><small id="mbby"></small></span></button><button type="button" class="ib" id="mbpp" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.8l9-6.2a1 1 0 0 0 0-1.6l-9-6.2c-.7-.5-1.6 0-1.6.8z"/></svg></button><button type="button" class="ib" id="mbnx" aria-label="Next song"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6.2v11.6c0 .8.9 1.3 1.6.8l8.2-5.8a1 1 0 0 0 0-1.6L7.6 5.4C6.9 4.9 6 5.4 6 6.2z"/><rect x="16.5" y="5.5" width="2.4" height="13" rx="1.2"/></svg></button></div>
   <section id="player">
     <div class="in card">
       <div class="vid">
@@ -390,6 +402,9 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 .streak.risk{animation:pulse 1.6s infinite}
 .dq{font-family:Quicksand,sans-serif;font-weight:700;font-size:17px;color:var(--plum);line-height:1.3}
 .daily.min .dq,.daily.min #dform,.daily.min .dlist,.daily.min .dfoot{display:none}
+.daily.min{padding:6px 8px 6px 12px;margin-bottom:6px;border-radius:14px}
+.daily.min .dl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--plum);font-size:13px}
+.daily.min .dl b{font-weight:700}.daily.min .streak{min-height:28px;font-size:12px;padding:0 10px}
 .daily #dform input{min-height:42px;font-size:15px}.daily #dform button{min-height:42px}
 .dlist{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px;max-height:120px;overflow:auto}
 .dlist li{background:#ffffffb3;border-radius:12px;padding:6px 10px}.dlist b{color:var(--sup);margin-right:4px}
@@ -500,7 +515,8 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 .hcall{flex:none;width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;color:var(--acc);background:#fff}
 .hcall svg{width:21px;height:21px}
 @media(max-width:480px){.hcall{width:36px;height:36px}.hcall svg{width:19px;height:19px}#av{display:none}#status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#cfc6d4;margin-right:6px;vertical-align:1px}#status.on::before{background:var(--ok)}}
-#callui{position:fixed;z-index:8;right:12px;top:78px;width:clamp(140px,34vw,240px);aspect-ratio:3/4;border-radius:22px;overflow:hidden;background:#251a2b;box-shadow:0 18px 40px #2a103055,0 0 0 2px #fff;touch-action:none;animation:up .25s ease both}
+#callui{position:fixed;z-index:8;right:12px;top:78px;width:clamp(140px,34vw,240px);aspect-ratio:3/4;border-radius:22px;overflow:hidden;background:#251a2b;box-shadow:0 18px 40px #2a103055,0 0 0 2px #fff;touch-action:none;animation:up .25s ease backwards}
+#callui:not(.big) video{pointer-events:none}
 #callui.big{inset:0;width:auto;aspect-ratio:auto;border-radius:0;transform:none!important;box-shadow:none}
 #callui video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#251a2b}
 #lv{inset:auto 8px 52px auto!important;width:34%!important;height:auto!important;aspect-ratio:3/4;border-radius:12px;box-shadow:0 0 0 2px #ffffffcc;z-index:1}
@@ -788,11 +804,14 @@ function renderChat(){
   if(!msgs.length){box.innerHTML='<div class="sys">Start the convo ✨ Tap Invite to bring your people in.</div>';return}
   const oth=Object.entries(members).filter(([k,m])=>k!==uid&&m&&m.n);
   let lastMine=-1;msgs.forEach((m,i)=>{if(m.u===uid&&!m.s)lastMine=i});
-  let html='',prevU=null,prevDay='';
+  let html='',prevU=null,prevDay='',prevSys='',prevSysN=0;
   msgs.forEach((m,i)=>{
     const day=new Date(m.t).toDateString();
-    if(day!==prevDay){html+=`<div class="day">${esc(dayLabel(m.t))}</div>`;prevDay=day;prevU=null}
-    if(m.s){if(/^(🎮|➕|🎵|💬|🔒|🔓|🎲|⚠️|🎧) /.test(m.x||''))return;html+=`<div class="sys">${esc(m.x)}</div>`;prevU=null;return}
+    if(day!==prevDay){html+=`<div class="day">${esc(dayLabel(m.t))}</div>`;prevDay=day;prevU=null;prevSys='';prevSysN=0}
+    if(m.s){const x=m.x||'';if(/^(🎮|➕|🎵|💬|🔒|🔓|🎲|⚠️|🎧) /.test(x)||/^(🏆|🤝).*(Golu|Tic-tac-toe: draw|Connect Four: draw|Chess: draw)/.test(x))return;
+      if(prevSys===x&&prevSysN){prevSysN++;html=html.slice(0,html.lastIndexOf('<div class="sys">'))+`<div class="sys">${esc(x)} ×${prevSysN}</div>`;return}
+      html+=`<div class="sys">${esc(x)}</div>`;prevSys=x;prevSysN=1;prevU=null;return}
+    prevSys='';prevSysN=0;
     const mine=m.u===uid;
     html+=`<div class="b ${mine?'me':''}">${!mine&&prevU!==m.u?`<small>${esc(m.n||'Friend')}</small>`:''}${esc(m.x)}<time>${esc(hm(m.t))}</time></div>`;
     if(i===lastMine&&oth.length){const s=oth.filter(([,x])=>(x.seen||0)>=m.t);if(s.length===oth.length)html+='<div class="seen">Seen</div>';else if(s.length)html+=`<div class="seen">Seen by ${esc(s.map(([,x])=>x.n).join(', '))}</div>`}
@@ -802,7 +821,8 @@ function renderChat(){
   box.innerHTML=html;
   if(atBottom||firstChat||justSent){box.scrollTop=box.scrollHeight;firstChat=false;justSent=false}
 }
-function post(x,s){if(!R)return;if(!s){pushAll('msg',myName,String(x));markDay()}return T.push(R+'/msgs',{u:uid,n:myName,t:T.now(),x:String(x).slice(0,1000),...(s?{s:1}:{})})}
+const hasBot=g=>!!g&&(!!g.bot||Object.values(obj(g.p)).some(isBot)||arr(g.pl).some(isBot)||Object.values(obj(g.seats)).some(isBot));
+function post(x,s){if(!R)return;if(s&&/^(🏆|🤝)/.test(String(x))&&hasBot(game))return;if(!s){pushAll('msg',myName,String(x));markDay()}return T.push(R+'/msgs',{u:uid,n:myName,t:T.now(),x:String(x).slice(0,1000),...(s?{s:1}:{})})}
 ['😂','💀','😭','🥹','🫶','🔥','✨','👀','🫠','❤️'].forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.onclick=()=>{justSent=true;post(e)};$('#emo').append(b)});
 {const more=document.createElement('button');more.type='button';more.className='emore';more.textContent='＋';more.setAttribute('aria-label','More emojis');$('#emo').append(more);
  const EM=['😂','🤣','💀','😭','🥹','🥺','🫶','❤️','🩷','💜','💞','😍','🥰','😘','😎','🤓','🤡','🙄','😤','😳','🫣','🤭','🤫','🫠','😵‍💫','😴','🤯','🥳','🎉','✨','🔥','💯','👀','👋','🙏','👏','🙌','💅','💪','🤝','🫡','🤌','👌','👍','👎','🤞','🌚','🌝','🧿','🍿','☕','🍕','🎶','🎧','🎤','🎮','🎲','🏆','🚀','🌈','🌸','🦋','🐶','🐱','💸','📸','🫥','😶‍🌫️','🗿','🤷','💔','😇'];
@@ -882,9 +902,24 @@ function applyMusic(){
   if(M.pl){if(st!==1&&st!==3)player.playVideo();if(Math.abs(ct-t)>2)player.seekTo(t,true)}
   else{if(st===1||st===3)player.pauseVideo();if(Math.abs(ct-t)>2)player.seekTo(t,true)}
 }
+let playerSeen=true;
+function renderMini2(){
+  const show=!!M&&!playerSeen;$('#minibar').hidden=!show;if(!show)return;
+  const hd=document.querySelector('#app header');if(hd&&hd.offsetHeight)document.documentElement.style.setProperty('--hh',(hd.getBoundingClientRect().bottom+6)+'px');
+  $('#mbtitle').textContent=M.gts?'🎧 Guess the song!':(M.ti||'Loading song…');$('#mbby').textContent=M.gts?'Name hidden':M.pl?'Playing for everyone':'Paused';
+  $('#minibar').classList.toggle('pl',!!M.pl);
+  $('#mbpp').innerHTML=M.pl?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.8l9-6.2a1 1 0 0 0 0-1.6l-9-6.2c-.7-.5-1.6 0-1.6.8z"/></svg>';
+  $('#mbpp').setAttribute('aria-label',M.pl?'Pause':'Play');
+}
+document.body.append($('#minibar'));$('#mbpp').onclick=()=>$('#pp').click();$('#mbnx').onclick=()=>$('#nxt').click();
+$('#mbtop').onclick=()=>{scrollTo({top:0,behavior:'smooth'})};
+{const setHH=()=>{const hd=document.querySelector('header');if(hd)document.documentElement.style.setProperty('--hh',(hd.getBoundingClientRect().height+6)+'px')};
+ setHH();addEventListener('resize',setHH);
+ try{new IntersectionObserver(es=>{for(const e of es){playerSeen=e.isIntersecting;renderMini2()}},{threshold:0.15}).observe(document.querySelector('#player .vid'))}catch(e){}}
 function renderMusic(){
   $('#empty').hidden=!!M&&ytReady;
   $('#pbox').hidden=!M;
+  renderMini2();
   $('#mtitle').textContent=M?(M.gts?'🎧 Guess the song!':(M.ti||'Loading song…')):'No song yet';
   document.querySelector('#player .vid').classList.toggle('gtsv',!!(M&&M.gts));
   $('#mby').textContent=M?(M.gts?'Song name hidden · Guess in Games':M.by==='Autoplay'?'Autoplay 🎶 from your list':'Added by '+(M.by||'someone')):"Add a song and you'll both hear it";
@@ -2059,11 +2094,23 @@ $('#cflip').onclick=async()=>{
     if(old){local.removeTrack(old);old.stop()}local.addTrack(nt);$('#lv').srcObject=local;$('#lv').classList.toggle('mirror',facing==='user')}catch(e){facing=facing==='user'?'environment':'user'}
 };
 $('#cexp').onclick=e=>{e.stopPropagation();$('#callui').classList.toggle('big')};
-{ // drag the bubble; a tap makes it full screen
+{ // drag the bubble anywhere; it snaps to the nearest side. A tap makes it full screen
   const el=$('#callui');let sx=0,sy=0,bx=0,by=0,drag=false,moved=false;
-  el.addEventListener('pointerdown',e=>{if(el.classList.contains('big')||e.target.closest('button'))return;drag=true;moved=false;sx=e.clientX;sy=e.clientY;const m=/translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(el.style.transform)||[0,0,0];bx=+m[1];by=+m[2];el.setPointerCapture(e.pointerId)});
-  el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;el.style.transform=`translate(${bx+dx}px, ${by+dy}px)`});
-  el.addEventListener('pointerup',()=>{if(!drag)return;drag=false;if(!moved)el.classList.add('big')});
+  const pos=()=>{const m=/translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(el.style.transform)||[0,0,0];return[+m[1],+m[2]]};
+  const start=(x,y,t)=>{if(el.classList.contains('big')||t.closest('button'))return false;drag=true;moved=false;sx=x;sy=y;[bx,by]=pos();el.style.transition='none';return true};
+  const move=(x,y)=>{if(!drag)return;const dx=x-sx,dy=y-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;el.style.transform=`translate(${bx+dx}px, ${by+dy}px)`};
+  const snap=()=>{const r=el.getBoundingClientRect(),[tx,ty]=pos(),W=innerWidth,Hh=innerHeight;
+    const left=r.left+r.width/2<W/2?12:W-r.width-12,top=Math.min(Math.max(r.top,70),Hh-r.height-12);
+    el.style.transition='transform .25s ease';el.style.transform=`translate(${Math.round(tx+left-r.left)}px, ${Math.round(ty+top-r.top)}px)`};
+  const end=()=>{if(!drag)return;drag=false;if(!moved){el.classList.add('big');return}snap()};
+  el.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1&&start(t.clientX,t.clientY,e.target))e.preventDefault()},{passive:false});
+  el.addEventListener('touchmove',e=>{if(!drag)return;e.preventDefault();const t=e.touches[0];move(t.clientX,t.clientY)},{passive:false});
+  el.addEventListener('touchend',e=>{if(drag){e.preventDefault();end()}},{passive:false});
+  el.addEventListener('touchcancel',()=>{if(drag){drag=false;snap()}});
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;if(start(e.clientX,e.clientY,e.target))el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')move(e.clientX,e.clientY)});
+  el.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')end()});
+  addEventListener('resize',()=>{if(!el.hidden&&!el.classList.contains('big')&&el.style.transform)snap()});
 }
 addEventListener('pagehide',()=>{if(inCall&&R)T.remove(R+'/callp/'+uid);if(R)T.update(R+'/members/'+uid,{vis:false})});
 
@@ -2174,9 +2221,10 @@ function renderDaily(){
   const others=ans.filter(([k])=>k!==uid);
   $('#dlist').innerHTML=mine?ans.map(([k,v])=>`<li><b>${esc(k===uid?'You':(members[k]?.n||'Friend'))}</b> ${esc(v.a)}</li>`).join('')+(others.length?'':'<li class="mut">Waiting for the others to answer… their answers appear here.</li>'):(others.length?`<li class="mut">${others.length} answered. Answer to see what they said 👀</li>`:'');
   $('#dshare').hidden=!(mine&&others.length);
-  if(dailyOpen===null)dailyOpen=!(mine&&others.length);
+  if(dailyOpen===null)dailyOpen=false;
   box.classList.toggle('min',!dailyOpen);
-  $('#dstate').textContent=mine?(others.length?'Answers in ✓':'Answered ✓'):'Not answered yet';
+  const st=mine?(others.length?'Answers in ✓':'Answered ✓'):(others.length?others.length+' answered 👀':'Tap to answer');
+  $('#dtop .dl').innerHTML=dailyOpen?`Today's question · <span>${esc(st)}</span> <span class="dx">▲</span>`:`💬 <b>${esc(qOfDay())}</b> <span>· ${esc(st)}</span>`;
   box.hidden=false;
 }
 $('#dtop').onclick=e=>{if(e.target.closest('#streak'))return;dailyOpen=!dailyOpen;renderDaily()};
