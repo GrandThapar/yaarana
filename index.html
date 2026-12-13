@@ -210,6 +210,9 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax
 .emo{display:flex;gap:4px;margin:10px 0 8px;overflow-x:auto;flex:none;scrollbar-width:none}
 .emo button{min-height:38px;padding:0 9px;font-size:20px;background:transparent;box-shadow:none;flex:none}
 .emo button:hover{background:var(--blush)}
+.emore{font-weight:800;color:var(--sup)!important;font-size:18px!important}
+.epick{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px;max-height:190px;overflow-y:auto;background:#fff;border-radius:18px;padding:8px;box-shadow:var(--sh2),0 0 0 1px var(--line);margin-top:8px;flex:none}
+.epick button{min-height:40px;padding:0;font-size:22px;background:transparent;box-shadow:none}.epick button:hover{background:var(--blush)}
 form.send{display:flex;gap:8px;flex:none;align-items:center}
 #sendf button{width:48px;height:48px;min-height:0;padding:0;display:grid;place-items:center;flex:none}
 #sendf button svg{width:22px;height:22px}
@@ -251,6 +254,10 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 .big button{min-height:96px;border-radius:22px;font-size:40px;background:#faf7fd}
 .big button.on{box-shadow:inset 0 0 0 2px var(--acc);background:var(--blush)}
 .wyr{display:grid;gap:10px}
+.vprog{display:flex;justify-content:space-between;font-weight:700;font-size:13px;color:var(--ink2);margin-bottom:6px}
+.vbar{height:8px;border-radius:4px;background:var(--lil);overflow:hidden;margin-bottom:14px}.vbar i{display:block;height:100%;background:var(--grad);border-radius:4px;transition:width .4s}
+.vibe{text-align:center;padding:10px 0}.vpct{font-family:Quicksand,sans-serif;font-weight:700;font-size:72px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vtitle{font-family:Quicksand,sans-serif;font-weight:700;font-size:22px;color:var(--plum);margin:8px 0 4px}.vibe .vbar{margin:14px auto 0;max-width:320px}
 .wyr button{min-height:66px;border-radius:20px;text-align:left;padding:12px 18px;background:#fff;font-weight:700}
 .wyr button.on{box-shadow:inset 0 0 0 2px var(--acc);background:var(--blush)}
 .res{background:#faf7fd;border-radius:18px;padding:12px 14px;margin-top:12px;font-size:14px}
@@ -670,14 +677,14 @@ const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
 function dayLabel(t){const d=new Date(t),n=new Date();const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===n.toDateString())return'Today';if(d.toDateString()===y.toDateString())return'Yesterday';return d.toLocaleDateString([],{day:'numeric',month:'short'})}
 function renderChat(){
   const box=$('#msgs');
-  if(!msgs.length){box.innerHTML='<div class="sys">Say hi 👋 Tap Invite to bring your friend in.</div>';return}
+  if(!msgs.length){box.innerHTML='<div class="sys">Start the convo ✨ Tap Invite to bring your people in.</div>';return}
   const oth=Object.entries(members).filter(([k,m])=>k!==uid&&m&&m.n);
   let lastMine=-1;msgs.forEach((m,i)=>{if(m.u===uid&&!m.s)lastMine=i});
   let html='',prevU=null,prevDay='';
   msgs.forEach((m,i)=>{
     const day=new Date(m.t).toDateString();
     if(day!==prevDay){html+=`<div class="day">${esc(dayLabel(m.t))}</div>`;prevDay=day;prevU=null}
-    if(m.s){html+=`<div class="sys">${esc(m.x)}</div>`;prevU=null;return}
+    if(m.s){if(/^(🎮|➕|🎵|💬|🔒|🔓|🎲|⚠️|🎧) /.test(m.x||''))return;html+=`<div class="sys">${esc(m.x)}</div>`;prevU=null;return}
     const mine=m.u===uid;
     html+=`<div class="b ${mine?'me':''}">${!mine&&prevU!==m.u?`<small>${esc(m.n||'Friend')}</small>`:''}${esc(m.x)}<time>${esc(hm(m.t))}</time></div>`;
     if(i===lastMine&&oth.length){const s=oth.filter(([,x])=>(x.seen||0)>=m.t);if(s.length===oth.length)html+='<div class="seen">Seen</div>';else if(s.length)html+=`<div class="seen">Seen by ${esc(s.map(([,x])=>x.n).join(', '))}</div>`}
@@ -688,7 +695,13 @@ function renderChat(){
   if(atBottom||firstChat||justSent){box.scrollTop=box.scrollHeight;firstChat=false;justSent=false}
 }
 function post(x,s){if(!R)return;if(!s){pushAll('msg',myName,String(x));markDay()}return T.push(R+'/msgs',{u:uid,n:myName,t:T.now(),x:String(x).slice(0,1000),...(s?{s:1}:{})})}
-['😂','❤️','🔥','👍','🎶','😎','🙏','😍'].forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.onclick=()=>{justSent=true;post(e)};$('#emo').append(b)});
+['😂','💀','😭','🥹','🫶','🔥','✨','👀','🫠','❤️'].forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.onclick=()=>{justSent=true;post(e)};$('#emo').append(b)});
+{const more=document.createElement('button');more.type='button';more.className='emore';more.textContent='＋';more.setAttribute('aria-label','More emojis');$('#emo').append(more);
+ const EM=['😂','🤣','💀','😭','🥹','🥺','🫶','❤️','🩷','💜','💞','😍','🥰','😘','😎','🤓','🤡','🙄','😤','😳','🫣','🤭','🤫','🫠','😵‍💫','😴','🤯','🥳','🎉','✨','🔥','💯','👀','👋','🙏','👏','🙌','💅','💪','🤝','🫡','🤌','👌','👍','👎','🤞','🌚','🌝','🧿','🍿','☕','🍕','🎶','🎧','🎤','🎮','🎲','🏆','🚀','🌈','🌸','🦋','🐶','🐱','💸','📸','🫥','😶‍🌫️','🗿','🤷','💔','😇'];
+ const pk=document.createElement('div');pk.className='epick';pk.hidden=true;pk.innerHTML=EM.map(e=>`<button type="button">${e}</button>`).join('');$('#cpanel').insertBefore(pk,$('#emo'));
+ more.onclick=()=>{pk.hidden=!pk.hidden};
+ pk.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=$('#txt');t.value+=b.textContent;t.focus()});
+ document.addEventListener('click',e=>{if(!pk.hidden&&!e.target.closest('.epick')&&!e.target.closest('.emore'))pk.hidden=true});}
 $('#sendf').addEventListener('submit',e=>{e.preventDefault();const v=$('#txt').value.trim();if(!v)return;justSent=true;post(v);$('#txt').value='';T.update(R+'/members/'+uid,{ty:0})});
 let lastTy=0;$('#txt').addEventListener('input',()=>{const n=T.now();if(n-lastTy>2500){lastTy=n;T.update(R+'/members/'+uid,{ty:n})}});
 
@@ -703,7 +716,7 @@ function fillInvite(){
   $('#privnote').textContent=meta.approve?'New people wait until someone here lets them in.':'Anyone with the link or code joins straight away.';
 }
 $('#invite').onclick=()=>{fillInvite();$('#sheet').hidden=false};
-$('#appr').onchange=()=>{const on=$('#appr').checked;T.update(R+'/meta',{approve:on});meta={...meta,approve:on};fillInvite();post((on?'🔒 ':'🔓 ')+myName+(on?' turned on approval for new people':' let anyone with the link join'),1)};
+$('#appr').onchange=()=>{const on=$('#appr').checked;T.update(R+'/meta',{approve:on});meta={...meta,approve:on};fillInvite()};
 let knocks=[];
 function renderKnocks(){
   const el=$('#knocks');
@@ -763,7 +776,7 @@ function renderMusic(){
   $('#joinm').hidden=!(M&&M.pl&&!unlocked&&ytReady);
 }
 function onYTState(e){
-  if(e.data===1&&M&&M.v===curVid&&!M.ti){const ti=(player.getVideoData()?.title||'').slice(0,120);if(ti)T.update(R+'/music',{ti})}
+  if(e.data===1&&M&&M.v===curVid&&!M.ti){const ti=cleanTitle(player.getVideoData()?.title||'');if(ti)T.update(R+'/music',{ti})}
   if(e.data===0)next(curVid);
 }
 function onYTErr(e){
@@ -818,31 +831,30 @@ $('#sclose').onclick=closeSongs;$('#ssheet').addEventListener('click',e=>{if(e.t
 function playNow(v,ti,by){
   unlocked=true;if(ytReady){curVid=v;player.loadVideoById(v,0)}
   setM({v,ti:ti||'',pl:true,pos:0,at:T.now(),by:by||myName});
-  post('🎵 '+myName+' played '+(ti?'“'+ti+'”':'a song'),1);
 }
 function addNext(v,ti){
   if(!M||!M.pl){playNow(v,ti);closeSongs();return}
   T.push(R+'/queue',{v,ti:ti||'',by:myName,t:T.now()});
-  post('➕ '+myName+' added '+(ti?'“'+ti+'”':'a song')+' to Up next',1);
   toast('Added to Up next');
 }
-const H=3600e3,CH=[
-  {n:'Trending in India',trend:1},
-  {n:'Romantic',q:'romantic hindi songs'},
-  {n:'Bollywood hits',q:'latest bollywood songs'},
-  {n:'Arijit Singh',q:'arijit singh songs'},
-  {n:'Punjabi',q:'latest punjabi songs'},
-  {n:'Party',q:'bollywood party songs'},
-  {n:'Lo-fi chill',q:'hindi lofi songs'},
-  {n:'Old is gold',q:'old hindi songs 90s'}
+const H=3600e3,YR=new Date().getFullYear(),CH=[
+  {n:'New Hindi',q:'new hindi songs '+YR+' official video',lang:'hi'},
+  {n:'Romantic',q:'romantic hindi songs bollywood',lang:'hi'},
+  {n:'Bollywood hits',q:'bollywood hit songs '+YR,lang:'hi'},
+  {n:'Arijit Singh',q:'arijit singh songs',lang:'hi'},
+  {n:'Punjabi',q:'new punjabi songs '+YR,lang:'pa'},
+  {n:'Party',q:'bollywood party songs',lang:'hi'},
+  {n:'Lo-fi chill',q:'hindi lofi songs slowed reverb',lang:'hi'},
+  {n:'Old is gold',q:'old hindi songs 90s evergreen',lang:'hi'},
+  {n:'English pop',q:'english pop hits '+YR,lang:'en'},
+  {n:'Sufi',q:'sufi songs hindi',lang:'hi'}
 ];
 $('#chips').innerHTML=CH.map((c,i)=>`<button type="button" data-chip="${i}">${esc(c.n)}</button>`).join('');
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)chip(+b.dataset.chip)});
 function chip(i){
   document.querySelectorAll('#chips button').forEach((b,j)=>b.classList.toggle('on',j===i));
   const c=CH[i];
-  if(c.trend)return load('trend_IN',6*H,ytTrending,'Trending music in India');
-  load('s_'+keyOf(c.q),24*H,()=>ytSearch(c.q),c.n);
+  load('s_'+keyOf(c.q+(c.lang||'')),24*H,()=>ytSearch(c.q,c.lang),c.n);
 }
 const keyOf=q=>q.toLowerCase().trim().replace(/[.#$\[\]\/\s]+/g,'_').slice(0,60);
 const mem={};
@@ -861,10 +873,17 @@ async function yt(path){
 }
 const SAMPLE=()=>{const a=Array.from({length:6},(_,i)=>({v:'sample'+String(i).padStart(5,'0'),ti:'Sample song '+(i+1),ch:'Sample artist'}));a.sample=1;return a};
 function noKey(){if(!T.live)return SAMPLE();throw new Error('Song search is not switched on yet. Paste a YouTube link for now.')}
-async function ytSearch(q){
+function cleanTitle(t){
+  let s=String(t||'').replace(/#\S+/g,' ').replace(/[(\[](?:[^)\]]*?)(official|video|lyric|lyrical|audio|full song|4k|hd|visualizer|music video)[^)\]]*[)\]]/gi,' ');
+  s=s.replace(/\b(official (music )?video|full video( song)?|video song|lyrical( video)?|lyric video|full song|audio song|4k|hd)\b/gi,' ');
+  const parts=s.split(/\s[|｜]\s|\|/).map(p=>p.replace(/^[\s\-–—:,.]+|[\s\-–—:,.]+$/g,'').replace(/\s{2,}/g,' ')).filter(p=>p.length>1);
+  const out=parts.length?parts[0]+(parts[0].length<14&&parts[1]?' · '+parts[1]:''):String(t||'');
+  return out.slice(0,80);
+}
+async function ytSearch(q,lang){
   if(!YTKEY)return noKey();
-  const it=await yt('search?part=snippet&type=video&videoEmbeddable=true&maxResults=10&regionCode=IN&q='+encodeURIComponent(q));
-  return it.map(x=>({v:x.id?.videoId,ti:dec(x.snippet?.title).slice(0,120),ch:dec(x.snippet?.channelTitle).slice(0,60)})).filter(x=>/^[\w-]{11}$/.test(x.v||''));
+  const it=await yt('search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=12&regionCode=IN'+(lang?'&relevanceLanguage='+lang:'')+'&q='+encodeURIComponent(q));
+  return it.map(x=>({v:x.id?.videoId,ti:cleanTitle(dec(x.snippet?.title)),ch:dec(x.snippet?.channelTitle).slice(0,60)})).filter(x=>/^[\w-]{11}$/.test(x.v||''));
 }
 async function ytTrending(){
   if(!YTKEY)return noKey();
@@ -910,19 +929,24 @@ const GAMES=[
   {k:'ttt',n:'Tic-tac-toe',d:'Classic X and O'},
   {k:'c4',n:'Connect Four',d:'Drop discs, get 4'},
   {k:'rps',n:'Rock Paper Scissors',d:'Keep score'},
-  {k:'wyr',n:'Would You Rather',d:'See if you match'},
+  {k:'wyr',n:'Vibe Check 💞',d:'10 Qs · compatibility %'},
   {k:'ant',n:'Antakshari',d:'Songs, letter by letter'}
 ];
 const WYR=[
-  ['Chai forever','Coffee forever'],['Beach holiday in Goa','Mountain trip to Manali'],['Watch only old Bollywood','Watch only new Bollywood'],
-  ['Know the future','Change the past'],['Never use Instagram again','Never use WhatsApp again'],['Always be 10 minutes late','Always be 20 minutes early'],
-  ['Eat only street food','Eat only home food'],['Live without music','Live without movies'],['Be famous','Be rich and unknown'],
-  ['Talk to animals','Speak every language'],['Rain every day','Summer every day'],['Road trip with friends','Quiet trip alone'],
-  ['Free flights for life','Free food for life'],['Read minds','Be invisible'],['Sing in public once','Dance in public once'],
-  ['Biryani daily','Pizza daily'],['Work from a beach','Work from a hill station'],['Have a time machine','Have a teleporter'],
-  ['Give up sweets','Give up fried food'],['Only Netflix','Only YouTube'],['Live in Mumbai','Live in Delhi'],
-  ['Cricket match in the stadium','Concert front row'],['Pani puri','Pav bhaji'],['Wake up at 5 am daily','Sleep at 3 am daily'],
-  ['Shah Rukh movies only','Aamir movies only'],['Lose your phone for a week','Lose your wallet for a day']
+  ['Chai forever ☕','Coffee forever ☕'],['Goa beach vibes 🏖️','Manali mountain vibes 🏔️'],['Old Bollywood only 🎞️','New Bollywood only 🎬'],
+  ['Know the future 🔮','Change the past ⏪'],['No Instagram for a year','No WhatsApp for a year'],['Always 10 min late 🐢','Always 20 min early 🏃'],
+  ['Street food forever 🌮','Ghar ka khana forever 🍛'],['Life without music 🎧','Life without movies 🍿'],['Famous but broke 🌟','Rich but nobody knows you 💸'],
+  ['Talk to animals 🐶','Speak every language 🌍'],['Rain every day 🌧️','Summer every day ☀️'],['Road trip with the gang 🚗','Solo trip, main character energy ✨'],
+  ['Free flights for life ✈️','Free food for life 🍕'],['Read minds 🧠','Go invisible 👻'],['Sing in public once 🎤','Dance in public once 💃'],
+  ['Biryani daily 🍗','Pizza daily 🍕'],['Work from a beach 🏝️','Work from a hill station 🌲'],['Time machine ⏳','Teleporter 🌀'],
+  ['Give up sweets 🍫','Give up fried food 🍟'],['Only Netflix 📺','Only YouTube ▶️'],['Live in Mumbai 🌆','Live in Delhi 🏙️'],
+  ['Stadium cricket match 🏏','Front row at a concert 🎸'],['Pani puri 🤤','Pav bhaji 🤤'],['5 am club 🌅','3 am night owl 🦉'],
+  ['Texting all day 💬','One long call at night 📞'],['Plan everything 📋','Go with the flow 🌊'],['Movie date 🍿','Long drive date 🚗'],
+  ['Matching outfits 👕','Never ever match 🙅'],['Cats 🐱','Dogs 🐶'],['Sunrise 🌄','Sunset 🌇'],
+  ['Spicy food 🌶️','Sweet food 🍰'],['Mountains trek 🥾','Beach chill 🏖️'],['Voice notes 🎙️','Typing paragraphs ⌨️'],
+  ['Be the funny one 😂','Be the smart one 🤓'],['Lose your phone for a week 📵','Lose your wallet for a day 👛'],['Party all night 🪩','Netflix and blanket 🛋️'],
+  ['Surprise gifts 🎁','Planned gifts 📝'],['Instagram stories 📸','Keep it private 🤫'],['Shah Rukh vibes 🤗','Ranbir vibes 😎'],
+  ['Bollywood playlist 🎶','English playlist 🎵'],['Dessert first 🍨','Dessert never 🙅'],['Big wedding 💃','Tiny wedding 💍']
 ];
 const RPS={r:'✊',p:'✋',s:'✌️'},RPSN={r:'Rock',p:'Paper',s:'Scissors'},beats={r:'s',p:'r',s:'p'};
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -936,12 +960,11 @@ function startGame(k,keep){
   if(k==='ttt'){g.b=Array(9).fill('-');g.turn='X';g.p=prev?{X:game.p.O||uid,O:game.p.X||'-'}:{X:uid,O:'-'};g.win='-'}
   if(k==='c4'){g.b=Array(42).fill('-');g.turn='R';g.p=prev?{R:game.p.Y||uid,Y:game.p.R||'-'}:{R:uid,Y:'-'};g.win='-'}
   if(k==='rps'){g.picks={};g.score={};g.last=null}
-  if(k==='wyr'){g.qi=Math.floor(Math.random()*WYR.length);g.picks={}}
+  if(k==='wyr'){const pool=[...WYR.keys()].sort(()=>Math.random()-.5);g.qs=pool.slice(0,10);g.r=0;g.qi=g.qs[0];g.picks={};g.n=0;g.m=0;g.done=false;g.rev=false}
   if(k==='ant'){g.letter=randL();g.lastBy='-';g.hist=[]}
   if(k==='ludo'){g.seats=keep&&game&&game.seats?{...game.seats}:{R:uid,G:'-',Y:'-',B:'-'};g.started=false;g.win='-'}
   saveGame(g);
   if(k==='ludo'&&keep){ludoStart();return}
-  if(!keep)post('🎮 '+myName+' started '+GAMES.find(x=>x.k===k).n,1);
 }
 const empty=v=>!v||v==='-';
 function mySeat(g,keys){for(const k of keys)if(g.p[k]===uid)return k;return keys.find(k=>empty(g.p[k]))||null}
@@ -982,7 +1005,10 @@ function resolveRps(g,picks){
   const score={...(g.score||{})};w.forEach(k=>score[k]=(score[k]||0)+1);
   return{...g,picks:{},score,last:{picks,w:w.length?w:'-'}};
 }
-function wyrReveal(g,picks){const same=new Set(Object.values(picks).map(String)).size===1;return{...g,picks,rev:true,n:(g.n||0)+1,m:(g.m||0)+(same?1:0)}}
+function wyrReveal(g,picks){const same=new Set(Object.values(picks).map(String)).size===1;const n=(g.n||0)+1;setTimeout(()=>wyrAdvance(g.at,n),2600);return{...g,picks,rev:true,n,m:(g.m||0)+(same?1:0)}}
+function wyrAdvance(at,n){const g=game;if(!g||g.type!=='wyr'||g.at!==at||(g.n||0)!==n||!g.rev||g.done)return;
+  const qs=g.qs||[];if(n>=10||!qs.length){saveGame({...g,done:true});return}
+  const r=(g.r||0)+1;saveGame({...g,r,qi:qs[r%qs.length],picks:{},rev:false})}
 const waitingFor=pk=>onlineIds().filter(k=>pk[k]==null&&k!==uid).map(k=>pname(k));
 function antPlay(song){
   const g=game;song=song.trim().slice(0,80);if(!song)return;
@@ -1018,10 +1044,19 @@ function renderGame(){
     foot=(Object.keys(pk).length>=2?'<button class="pri" data-act="reveal">Reveal now</button>':'')+(g.last?'<button data-act="share">Share 📸</button>':'')+'<button data-act="new">Reset score</button>';
   }
   if(g.type==='wyr'){
-    const q=WYR[(g.qi||0)%WYR.length],ps=g.picks||{},ids=Object.keys(ps),mine=ps[uid],both=!!g.rev&&ids.length>=2,same=new Set(Object.values(ps).map(String)).size===1,wf=waitingFor(ps);
-    $('#gstat').textContent=both?(same?(ids.length>2?'Everyone matched! 💞':'You matched! 💞'):(ids.length>2?'Split decision! 😄':'Opposites! 😄')):mine!=null?(wf.length?'Waiting for '+wf.slice(0,3).join(', ')+'…':'Revealing…'):'Would you rather…';
-    B.innerHTML=`<div class="wyr">${q.map((t,i)=>`<button data-c="${i}" class="${mine==i?'on':''}">${esc(t)}${both?`<br><span class="mut">${ids.filter(k=>ps[k]==i).map(k=>esc(pname(k))).join(', ')}</span>`:''}</button>`).join('')}</div>${g.n?`<p class="mut">Matched ${g.m||0} of ${g.n} so far</p>`:''}`;
-    foot=(!both&&ids.length>=2?'<button data-act="reveal">Reveal now</button>':'')+'<button class="pri" data-act="nextq">Next question</button>'+(g.n?'<button data-act="share">Share 📸</button>':'');
+    const n=g.n||0,m=g.m||0,tot=10;
+    if(g.done){
+      const pct=Math.round(m/Math.max(n,1)*100),v=vibeVerdict(pct);
+      $('#gstat').textContent='Vibe Check complete 💞';
+      B.innerHTML=`<div class="vibe"><div class="vpct">${pct}%</div><div class="vtitle">${esc(v.t)}</div><div class="mut">${m} of ${n} answers matched</div><div class="vbar"><i style="width:${pct}%"></i></div></div>`;
+      foot='<button class="pri" data-act="again">Play again</button><button data-act="share">Share 📸</button>';
+    }else{
+      const q=WYR[(g.qi||0)%WYR.length],ps=g.picks||{},ids=Object.keys(ps),mine=ps[uid],both=!!g.rev&&ids.length>=2,same=new Set(Object.values(ps).map(String)).size===1,wf=waitingFor(ps);
+      $('#gstat').textContent=both?(same?'Same vibe 💞':'Plot twist 😭'):mine!=null?(wf.length?'Waiting for '+wf.slice(0,3).join(', ')+' 👀':'Revealing…'):'Would you rather…';
+      const qn=g.qs?Math.min((g.r||0)+1,tot):null;
+      B.innerHTML=(qn?`<div class="vprog"><span>Q ${qn}/${tot}</span><span>${m} match${m===1?'':'es'} 💞</span></div><div class="vbar"><i style="width:${(qn-1)/tot*100}%"></i></div>`:'')+`<div class="wyr">${q.map((t,i)=>`<button data-c="${i}" class="${mine==i?'on':''}">${esc(t)}${both?`<br><span class="mut">${ids.filter(k=>ps[k]==i).map(k=>esc(pname(k))).join(', ')}</span>`:''}</button>`).join('')}</div>${both&&g.qs?'<p class="mut" style="text-align:center">Next question coming up…</p>':''}`;
+      foot=(!both&&ids.length>=2?'<button data-act="reveal">Reveal now</button>':'')+(g.qs?'':'<button class="pri" data-act="nextq">Next question</button>')+'<button data-act="again">Restart</button>';
+    }
   }
   if(g.type==='ludo')foot=renderLudo(g,B);
   else B.dataset.mode='';
@@ -1045,7 +1080,8 @@ $('#gfoot').addEventListener('click',e=>{const a=e.target.closest('button')?.dat
   if(a==='lskip')ludoSkip();
   if(a==='share')shareGame();
   if(a==='rematch')startGame(game.type,true);
-  if(a==='nextq')saveGame({...game,qi:((game.qi||0)+1)%WYR.length,picks:{},rev:false});
+  if(a==='nextq'){if(game.qs&&!game.done&&game.rev)wyrAdvance(game.at,game.n||0);else if(!game.qs)saveGame({...game,qi:((game.qi||0)+1)%WYR.length,picks:{},rev:false})}
+  if(a==='again')startGame('wyr',false);
   if(a==='reveal'){const pk=game.picks||{};if(Object.keys(pk).length<2)return;if(game.type==='rps')saveGame(resolveRps(game,pk));else if(!game.rev)saveGame(wyrReveal(game,pk))}
   if(a==='pass')saveGame({...game,letter:randL(),lastBy:'-'});
 });
@@ -1059,7 +1095,7 @@ const SAFE=new Set([0,8,13,21,26,34,39,47]),STARS=new Set([8,21,34,47]);
 const YARD={R:[0,0],G:[0,9],Y:[9,9],B:[9,0]};
 const homeCell=(c,k)=>c==='R'?[7,1+k]:c==='G'?[1+k,7]:c==='Y'?[7,13-k]:[13-k,7];
 const absIdx=(c,p)=>(LOFF[c]+p)%52;
-const canMove=(p,d)=>p<0?d===6:p+d<=56;
+const canMove=(p,d)=>p<0?(d===6||d===1):p+d<=56;
 function lcenter(c,p,i){
   if(p<0){const[y,x]=YARD[c];return[y+(i<2?2.16:3.84),x+(i%2?3.84:2.16)]}
   if(p<=50){const[r,cc]=TRACK[absIdx(c,p)];return[r+.5,cc+.5]}
@@ -1075,7 +1111,6 @@ function ludoStart(){
   const order=LC.filter(c=>!empty(g.seats[c]));if(order.length<2)return;
   const tok={};order.forEach(c=>tok[c]=[-1,-1,-1,-1]);
   saveGame({...g,started:true,order,turn:order[0],tok,dice:0,rolled:false,win:'-',note:''});
-  post('🎲 Ludo: '+order.map(c=>LNAME[c]+' '+pname(g.seats[c]).replace('You',myName)).join(', '),1);
 }
 function ludoSeat(c){
   const g=game;if(!g||g.started)return;const seats={...g.seats},mine=mySeatL(g);
@@ -1117,7 +1152,7 @@ function renderLudo(g,B){
     B.dataset.mode='lobby';
     const n=LC.filter(c=>!empty(g.seats[c])).length;
     $('#gstat').textContent=me?(n<2?'Waiting for players to join…':'Ready! Start when everyone is in'):'Pick a colour to join';
-    B.innerHTML=`<div class="lseats">${LC.map(c=>{const s=g.seats[c];return`<button data-seat="${c}" style="--lc:${LCOL[c]}" class="${s===uid?'on':''}" ${!empty(s)&&s!==uid?'disabled':''}><b>${LNAME[c]}</b><span>${empty(s)?'Tap to join':esc(pname(s))}</span></button>`}).join('')}</div><p class="mut">2 to 4 players. Roll a 6 to bring a token out. A 6, a capture or reaching home gives another roll. Star squares are safe.</p>`;
+    B.innerHTML=`<div class="lseats">${LC.map(c=>{const s=g.seats[c];return`<button data-seat="${c}" style="--lc:${LCOL[c]}" class="${s===uid?'on':''}" ${!empty(s)&&s!==uid?'disabled':''}><b>${LNAME[c]}</b><span>${empty(s)?'Tap to join':esc(pname(s))}</span></button>`}).join('')}</div><p class="mut">2 to 4 players. Roll a 1 or a 6 to bring a token out. A 6, a capture or reaching home gives another roll. Star squares are safe.</p>`;
     return(n>=2&&me?'<button class="pri" data-act="lstart">Start Ludo</button>':'')+'<button data-act="new">Reset</button>';
   }
   if(B.dataset.mode!=='play'||!B.querySelector('#lboard')){B.dataset.mode='play';B.innerHTML=ludoBoard()}
@@ -1270,7 +1305,7 @@ async function startCall(kind){
   clearTimeout(ringT);ringT=setTimeout(()=>{if(inCall&&callId===id&&!Object.keys(peersInCall()).length){T.update(R+'/call',{st:'missed'});post('📵 Missed '+kindName(kind).toLowerCase()+' from '+myName,1);leave()}},40000);
 }
 async function joinCall(v){
-  hideIncoming();if(!v||inCall)return;
+  hideIncoming();if(!v||inCall)return;declined.add(v.id);
   if(countIn(v.id)>=MAXC){toast('This call is full (4 people max).');alert2('This call is full (4 people max).');return}
   const kind=v.kind==='audio'?'audio':'video';
   try{local=await media(kind)}catch(e){T.update(R+'/call/dec',{[uid]:true});alert2(kind==='audio'?'Allow the microphone to join voice calls.':'Allow camera and microphone to join video calls.');return}
@@ -1310,7 +1345,7 @@ function showIncoming(v){
 }
 function hideIncoming(){incoming=null;$('#incoming').hidden=true;clearInterval(ringTone);if(/^(📹|📞)/.test(document.title))document.title='Yaarana'}
 function ring(){if(!actx)return;try{[0,.25].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=d?660:880;g.gain.setValueAtTime(.07,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d+.22);o.connect(g).connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.25)})}catch(e){}}
-function alert2(m){toast(m);post('⚠️ '+m,1)}
+function alert2(m){ctoast(m)}
 function renderOngoing(){
   const el=$('#ongoing');
   if(!C||inCall||!['ringing','live'].includes(C.st)||(incoming&&incoming.id===C.id)){el.hidden=true;return}
@@ -1431,8 +1466,8 @@ function shareGame(){
     return shareCard({emoji:'🎲',title:w===uid?'I won Ludo! 🏆':`${realName(w)} won Ludo! 🏆`,sub:'Beat '+others.join(', ')});}
   if(g.type==='rps'){const sc=g.score||{};const ids=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]);
     return shareCard({emoji:'✊✋✌️',title:'Rock Paper Scissors showdown',sub:ids.length?ids.map(k=>realName(k)+' '+sc[k]).join(' · '):'',lines:[]});}
-  if(g.type==='wyr'){const n=g.n||0,m=g.m||0,names=Object.keys(members).map(realName);
-    return shareCard({emoji:m/Math.max(n,1)>=.6?'💞':'😄',title:`We matched ${m}/${n} on Would You Rather`,sub:names.slice(0,4).join(' & ')});}
+  if(g.type==='wyr'){const n=g.n||0,m=g.m||0,names=Object.keys(members).map(realName),pct=Math.round(m/Math.max(n,1)*100),v=vibeVerdict(pct);
+    return shareCard({emoji:v.e,title:g.done?`We're ${pct}% compatible`:`We matched ${m}/${n} on Vibe Check`,sub:names.slice(0,4).join(' & '),lines:g.done?[v.t+' '+v.e]:[]});}
 }
 
 /* ================= daily question + streak ================= */
@@ -1464,7 +1499,7 @@ function renderDaily(){
   box.hidden=false;
 }
 $('#dtop').onclick=e=>{if(e.target.closest('#streak'))return;dailyOpen=!dailyOpen;renderDaily()};
-$('#dform').addEventListener('submit',e=>{e.preventDefault();const v=$('#dans').value.trim().slice(0,140);if(!v)return;$('#dans').value='';dailyOpen=true;T.set(R+'/daily/'+dayKey()+'/'+uid,{a:v,t:T.now()});markDay();post('💬 '+myName+' answered today\'s question',1)});
+$('#dform').addEventListener('submit',e=>{e.preventDefault();const v=$('#dans').value.trim().slice(0,140);if(!v)return;$('#dans').value='';dailyOpen=true;T.set(R+'/daily/'+dayKey()+'/'+uid,{a:v,t:T.now()});markDay()});
 $('#dshare').onclick=()=>{const ans=Object.entries(daily).filter(([,v])=>v&&v.a);shareCard({emoji:'💬',title:qOfDay(),sub:'Our answers',lines:ans.map(([k,v])=>realName(k)+': '+v.a)})};
 $('#streak').onclick=()=>{if(streakN>=2)shareCard({emoji:'🔥',title:`${streakN}-day streak!`,sub:Object.keys(members).map(realName).slice(0,4).join(' & '),lines:['Chatting, vibing & playing every day']});else toast('Chat, play or answer the daily question together every day to build a streak 🔥')};
 let streakDay='';
@@ -1475,6 +1510,7 @@ function watchDaily(){
 setInterval(()=>{if(R&&streakDay&&streakDay!==dayKey()){dailyOpen=null;watchDaily()}},60000);
 
 /* ================= celebrations ================= */
+function vibeVerdict(p){return p>=90?{e:'💞',t:'Soulmates fr'}:p>=70?{e:'✨',t:'Main character duo'}:p>=50?{e:'🫶',t:'Lowkey a vibe'}:p>=30?{e:'👀',t:'Opposites attract?'}:{e:'💀',t:'Chaos duo, but iconic'}}
 let celeKey='',toastT2=0;
 function winLine(b,lines){for(const l of lines){const v=b[l[0]];if(!empty(v)&&l.every(i=>b[i]===v))return l}return null}
 function tune(notes,gap=.12,type='triangle'){if(!actx||muted())return;try{notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
@@ -1501,23 +1537,29 @@ function checkResult(old,g){
     if(empty(g.win)||(old&&old.at===g.at&&old.win===g.win))return;
     const key=g.type+g.at+g.win;if(celeKey===key)return;celeKey=key;
     const gn=GLABEL[g.type];
-    if(g.win==='draw'){tune([523,659,523],.15);return showCele('🤝',"It's a draw!",gn+' · go again?','confetti',true)}
+    if(g.win==='draw'){tune([523,659,523],.15);return showCele('🤝',"It's a tie fr",gn+' · run it back? 🔁','confetti',true)}
     const w=g.type==='ludo'?g.seats[g.win]:g.p[g.win];
     const players=g.type==='ludo'?(g.order||[]).map(c=>g.seats[c]):Object.values(g.p||{});
-    if(w===uid){tune([523,659,784,1047,784,1047],.11);showCele('🏆','You win!',gn+' · '+players.filter(p=>p&&p!==uid&&!empty(p)).map(nm).join(', ')+' lost this one 😎','confetti',true)}
-    else if(players.includes(uid)){tune([440,392,349],.18,'sine');showCele('🥈',nm(w)+' wins!',gn+' · rematch and take revenge? 😄','lose',true)}
-    else{tune([523,659,784],.12);showCele('🎉',nm(w)+' wins!',gn,'confetti',false)}
+    if(w===uid){tune([523,659,784,1047,784,1047],.11);showCele('🏆','Big W! 🏆',gn+' · '+players.filter(p=>p&&p!==uid&&!empty(p)).map(nm).join(', ')+' took the L 😎','confetti',true)}
+    else if(players.includes(uid)){tune([440,392,349],.18,'sine');showCele('😤',nm(w)+' took the W','GG · run it back? 🔁','lose',true)}
+    else{tune([523,659,784],.12);showCele('🎉',nm(w)+' ate that 🔥',gn+' · GG','confetti',false)}
     return;
   }
   if(g.type==='rps'&&g.last&&g.last.picks&&JSON.stringify(old&&old.last)!==JSON.stringify(g.last)){
     const w=Array.isArray(g.last.w)?g.last.w:empty(g.last.w)?[]:[g.last.w];
-    if(!w.length){tune([523,523],.15);return ctoast('🤝 Draw! Go again')}
-    if(w.includes(uid)){tune([659,784,1047],.1);ctoast('🎉 You won the round!')}else{tune([440,349],.18,'sine');ctoast('😅 '+w.map(nm).join(' & ')+' won the round')}
+    if(!w.length){tune([523,523],.15);return ctoast('🤝 Same pick, mid. Again!')}
+    if(w.includes(uid)){tune([659,784,1047],.1);ctoast('🎉 W round! Let’s gooo')}else{tune([440,349],.18,'sine');ctoast('💀 '+w.map(nm).join(' & ')+' won that one')}
     return;
   }
+  if(g.type==='wyr'&&g.done&&!(old&&old.done&&old.at===g.at)){
+    const key='wyr'+g.at;if(celeKey===key)return;celeKey=key;
+    const pct=Math.round((g.m||0)/Math.max(g.n||1,1)*100),v=vibeVerdict(pct);
+    tune([523,659,784,1047],.11);return showCele(v.e,pct+'% compatible',v.t+' · '+(g.m||0)+'/'+(g.n||0)+' matched','hearts',false);
+  }
   if(g.type==='wyr'&&g.rev&&!(old&&old.rev)){
+    if(g.qs&&!g.done)setTimeout(()=>wyrAdvance(g.at,g.n||0),4200);
     const same=new Set(Object.values(g.picks||{}).map(String)).size===1;
-    if(same){tune([659,784,988],.1);showCele('💞','You matched!','Great minds think alike','hearts',false)}else ctoast('😄 Opposites! Next question?');
+    if(same){tune([659,784,988],.1);ctoast('💞 Same vibe!')}else ctoast('😭 Plot twist!');
   }
 }
 $('#ceclose').onclick=()=>$('#cele').hidden=true;
@@ -1526,7 +1568,7 @@ $('#ceagain').onclick=()=>{$('#cele').hidden=true;if(game)startGame(game.type,tr
 $('#ceshare').onclick=()=>shareGame();
 
 /* ================= game nudges ================= */
-const GLABEL={ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Would You Rather',ant:'Antakshari'};
+const GLABEL={ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Vibe Check',ant:'Antakshari'};
 function myTurn(g){
   if(!g||!g.type)return false;
   if(g.type==='ttt'||g.type==='c4'){if(!empty(g.win))return false;const w=g.p&&g.p[g.turn];return w===uid||(empty(w)&&!Object.values(g.p||{}).includes(uid))}
@@ -1541,8 +1583,8 @@ function gameNudge(old,g){
   if(!g||!g.type||!g.by||g.by===uid)return;
   const who=members[g.by]?.n||'Your friend',gn=GLABEL[g.type]||'a game',fresh=!old||old.type!==g.type||old.at!==g.at;
   let msg;
-  if(fresh)msg=g.type==='ludo'&&!g.started?`<b>${esc(who)}</b> wants to play Ludo · pick a colour`:`<b>${esc(who)}</b> started ${esc(gn)}`;
-  else if(myTurn(g))msg=`Your turn in ${esc(gn)}`;
+  if(fresh)msg=g.type==='ludo'&&!g.started?`<b>${esc(who)}</b> wants to play Ludo 🎲 pick a colour`:g.type==='wyr'?`<b>${esc(who)}</b> started a Vibe Check 💞`:`<b>${esc(who)}</b> challenged you to ${esc(gn)} 😤`;
+  else if(myTurn(g))msg=`Your turn in ${esc(gn)} 👀`;
   else return;
   if(gameVisible())return;
   $('#gnudge').innerHTML=`<div class="knock" role="alert"><span class="rav">🎮</span><span class="kt"><small>Game</small><span>${msg}</span></span><button class="kno" data-gx="1">Later</button><button class="pri" data-gplay="1">Play</button></div>`;
