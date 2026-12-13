@@ -264,7 +264,7 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 .chess .lm{background:#fff0cf}.chess .dk.lm{background:#fbe2b0}.chess .sel{background:#ffd6c9!important}.chess .ck{background:radial-gradient(#ff5c5c,#ff5c5c55 70%)!important}
 .chess .to::after{content:'';width:26%;height:26%;border-radius:50%;background:#9b84d977}
 .chess .tocap::after{content:'';position:absolute;inset:6%;border-radius:50%;box-shadow:inset 0 0 0 4px #9b84d999}
-.chess .pc{font-size:min(9vw,40px);line-height:1}.chess .pc.pw{color:#fff;-webkit-text-stroke:1.4px #3b2463;text-shadow:0 2px 2px #0003}.chess .pc.pb{color:#4a3470}
+.chess .pc{font-size:min(9vw,40px);line-height:1;font-family:'Segoe UI Symbol','Apple Symbols','DejaVu Sans',serif;font-variant-emoji:text}.chess .pc.pw{color:#fff;-webkit-text-stroke:1.4px #3b2463;text-shadow:0 2px 2px #0003}.chess .pc.pb{color:#4a3470}
 .ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,320px);margin:0 auto}
 .ttt button{aspect-ratio:1;border-radius:22px;font-size:48px;font-weight:800;background:#faf7fd}
 .ttt .X{color:var(--acc)}.ttt .O{color:var(--sup)}
@@ -621,7 +621,7 @@ $('#create').onclick=()=>{isNewRoom=true;joinInv='';enter(rid(5).toUpperCase())}
 $('#joinf').addEventListener('submit',e=>{e.preventDefault();enter(cleanCode($('#jcode').value))});
 
 /* ================= room state ================= */
-let R='',members={},msgs=[],M=null,queue=[],game=null,tab='chat',unread=0,mySeen=0,firstChat=true,justSent=false;
+let R='',members={},msgs=[],M=null,queue=[],auto=[],game=null,tab='chat',unread=0,mySeen=0,firstChat=true,justSent=false;
 const narrow=()=>matchMedia('(max-width:820px)').matches;
 const BOTN={golu:'Golu 🐼',golu2:'Golu 2 🐼',golu3:'Golu 3 🐼'},isBot=id=>typeof id==='string'&&id in BOTN;
 const pname=id=>id===uid?'You':isBot(id)?BOTN[id]:(members[id]?.n||'Friend');
@@ -667,6 +667,7 @@ function enterRoom(){
     renderChat();markSeen();
   });
   T.on(R+'/music',v=>{M=v&&/^[\w-]{11}$/.test(v.v||'')?v:null;applyMusic();renderMusic()});
+  T.on(R+'/auto',v=>{auto=(Array.isArray(v)?v:Object.values(v||{})).filter(a=>a&&/^[\w-]{11}$/.test(a.v||''));renderQueue()});
   T.on(R+'/queue',v=>{queue=Object.entries(v||{}).map(([k,x])=>({k,...x})).filter(q=>/^[\w-]{11}$/.test(q.v||'')).sort((a,b)=>a.t-b.t);renderQueue()});
   T.on(R+'/call',v=>onCall(v));
   watchDaily();T.on(R+'/days',v=>{days=v||{};renderDaily()});
@@ -814,10 +815,10 @@ function renderMusic(){
   $('#empty').hidden=!!M&&ytReady;
   $('#pbox').hidden=!M;
   $('#mtitle').textContent=M?(M.ti||'Loading song…'):'No song yet';
-  $('#mby').textContent=M?'Added by '+(M.by||'someone'):"Add a song and you'll both hear it";
+  $('#mby').textContent=M?(M.by==='Autoplay'?'Autoplay 🎶 from your list':'Added by '+(M.by||'someone')):"Add a song and you'll both hear it";
   const pl=!!(M&&M.pl);$('#pp').innerHTML=pl?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.8l9-6.2a1 1 0 0 0 0-1.6l-9-6.2c-.7-.5-1.6 0-1.6.8z"/></svg>';$('#pp').setAttribute('aria-label',pl?'Pause':'Play');
   ['#pp','#back','#fwd'].forEach(s=>$(s).disabled=!M);
-  $('#nxt').disabled=!queue.length;
+  $('#nxt').disabled=!M;
   $('#joinm').hidden=!(M&&M.pl&&!unlocked&&ytReady);
 }
 function onYTState(e){
@@ -849,16 +850,18 @@ function seek(d){if(!M)return;unlocked=true;const t=Math.max(0,curTime()+d);if(y
 $('#back').onclick=()=>seek(-10);$('#fwd').onclick=()=>seek(10);
 $('#prog').addEventListener('input',()=>dragging=true);
 $('#prog').addEventListener('change',()=>{dragging=false;if(!M)return;const t=+$('#prog').value;unlocked=true;if(ytReady)player.seekTo(t,true);setM({...M,pos:t,at:T.now()})});
+function upNext(){const q=queue[0];if(q)return{q};const a=auto.find(a=>!M||a.v!==M.v);return a?{a}:{}}
 function next(from){
-  const q=queue[0];
+  const{q,a}=upNext();
   T.tx(R+'/music',cur=>{
     if(from&&cur&&cur.v!==from)return;
     if(q)return{v:q.v,ti:q.ti||'',pl:true,pos:0,at:T.now(),by:q.by||''};
+    if(a)return{v:a.v,ti:a.ti||'',pl:true,pos:0,at:T.now(),by:'Autoplay'};
     if(cur)return{...cur,pl:false,pos:0,at:T.now()};
     return null;
-  }).then(r=>{if(r&&r.committed&&q)T.remove(R+'/queue/'+q.k)}).catch(()=>{});
+  }).then(r=>{if(r&&r.committed&&q)T.remove(R+'/queue/'+q.k);if(r&&r.committed&&a)T.set(R+'/auto',auto.slice(auto.indexOf(a)+1))}).catch(()=>{});
 }
-$('#nxt').onclick=()=>{const q=queue[0];if(!q)return;unlocked=true;if(ytReady){curVid=q.v;player.loadVideoById(q.v,0)}next(M?M.v:null)};
+$('#nxt').onclick=()=>{const{q,a}=upNext(),x=q||a;if(!x){openSongs();toast('Pick what plays next 🎶');return}unlocked=true;if(ytReady){curVid=x.v;player.loadVideoById(x.v,0)}next(M?M.v:null)};
 $('#sbtn').onclick=openSongs;
 function ytId(s){s=String(s).trim();const m=s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);if(m)return m[1];return/^[\w-]{11}$/.test(s)?s:null}
 async function getTitle(id){
@@ -946,7 +949,7 @@ async function load(key,ttl,fetcher,label){
 }
 $('#results').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const x=shown[+(b.dataset.now??b.dataset.nx)];if(!x)return;
-  if(b.dataset.now!=null){playNow(x.v,x.ti);closeSongs()}else addNext(x.v,x.ti);
+  if(b.dataset.now!=null){const i=+b.dataset.now;playNow(x.v,x.ti);if(!shown.sample)T.set(R+'/auto',[...shown.slice(i+1),...shown.slice(0,i)].slice(0,20).map(s=>({v:s.v,ti:s.ti||''})));closeSongs()}else addNext(x.v,x.ti);
 });
 $('#paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('#link').value=t;$('#addf').requestSubmit()}catch(e){toast('Long-press the search box and choose Paste')}};
 $('#addf').addEventListener('submit',async e=>{
@@ -957,10 +960,10 @@ $('#addf').addEventListener('submit',async e=>{
   load('s_'+keyOf(raw),7*24*H,()=>ytSearch(raw),'Results for “'+raw.slice(0,40)+'”');
 });
 function renderQueue(){
-  $('#qhead').textContent=queue.length?`Up next (${queue.length})`:'Up next is empty.';
+  $('#qhead').textContent=queue.length?`Up next (${queue.length})`:auto.length?'Up next is empty. Autoplay will continue from your last list 🎶':'Up next is empty.';
   $('#queue').innerHTML=queue.map((q,i)=>`<li><span>${i+1}. ${esc(q.ti||'YouTube song')} · ${esc(q.by||'')}</span><button data-play="${esc(q.k)}">Play now</button><button data-del="${esc(q.k)}" aria-label="Remove">Remove</button></li>`).join('');
   $('#sbtn').textContent=queue.length?`+ Add songs · ${queue.length} up next`:'+ Add songs';
-  $('#nxt').disabled=!queue.length;
+  $('#nxt').disabled=false;
 }
 $('#queue').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1259,7 +1262,7 @@ function chBoard(g){const me=mySeat(g,['w','b']),flip=me==='b'&&g.p.b===uid;
   const ms=chSel>=0&&g.b[chSel][0]===g.turn?chMoves(g).filter(m=>m.f===chSel).map(m=>m.t):[];
   const ck=g.chk&&g.win!=='draw'?chKing(g.b,g.turn):-1,L=g.last||[];let h='';
   for(let k=0;k<64;k++){const i=flip?63-k:k,v=g.b[i],dark=((i>>3)+(i&7))%2;
-    h+=`<button data-i="${i}" class="${dark?'dk':'lt'}${i===chSel?' sel':''}${L.includes(i)?' lm':''}${i===ck?' ck':''}${ms.includes(i)?(v==='-'?' to':' tocap'):''}" aria-label="Square ${'abcdefgh'[i&7]}${8-(i>>3)}">${v==='-'?'':`<span class="pc p${v[0]}">${CHG[v[1]]}</span>`}</button>`}
+    h+=`<button data-i="${i}" class="${dark?'dk':'lt'}${i===chSel?' sel':''}${L.includes(i)?' lm':''}${i===ck?' ck':''}${ms.includes(i)?(v==='-'?' to':' tocap'):''}" aria-label="Square ${'abcdefgh'[i&7]}${8-(i>>3)}">${v==='-'?'':`<span class="pc p${v[0]}">${CHG[v[1]]}\uFE0E</span>`}</button>`}
   return `<div class="chess">${h}</div>`}
 function chEval(b,col){let s=0;for(let i=0;i<64;i++){const v=b[i];if(v==='-')continue;const r=i>>3,c=i&7;let x=CHV[v[1]];
     if(v[1]==='N'||v[1]==='P'||v[1]==='B')x+=(3.5-Math.abs(3.5-c))*4+(3.5-Math.abs(3.5-r))*4;
