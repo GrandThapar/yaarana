@@ -49,6 +49,17 @@ svg{display:block}
 <style>
 #join{min-height:100%;display:grid;place-items:center;padding:32px 20px}
 #join .wrap{width:min(100%,400px);display:grid;gap:22px;text-align:center;justify-items:center}
+#join{position:relative}
+.jtop{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:10px}
+.jsmall{height:30px;width:auto;display:none}
+.hamb{flex:none;width:42px;height:42px;min-height:0;padding:0;display:grid;place-items:center;color:var(--plum);background:#fff}
+.hamb svg{width:22px;height:22px}
+#join.home{place-items:start center;padding-top:76px}
+#join.home .jsmall{display:block}
+#join.home .jlogo,#join.home .tag,#join.home #acct{display:none!important}
+#join.home:not(.edname) #jnl,#join.home:not(.edname) #jname{display:none}
+.hello{width:100%;display:flex;align-items:center;gap:12px;text-align:left}.hello>div{flex:1}.hello h2{font-family:Quicksand,sans-serif;font-size:24px;color:var(--plum)}.hello p{margin:2px 0 0}
+.hello button{min-height:36px;font-size:13px;padding:0 14px;flex:none}
 .jlogo{margin:0;width:min(78vw,320px)}.jlogo img{width:100%;height:auto;display:block}
 #join .tag{margin:0;color:var(--ink2);font-weight:500;max-width:28ch}
 #join form{width:100%;padding:22px;display:grid;gap:12px;text-align:left;background:#ffffffcc;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
@@ -68,14 +79,16 @@ svg{display:block}
 #jerr{color:var(--acc);font-weight:600;min-height:1.2em;font-size:13px;padding-left:6px}
 </style>
 <section id="join">
+  <div class="jtop"><button type="button" id="hmenu" class="hamb" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><img class="jsmall" src="logo-horizontal.svg" alt="Yaarana" width="620" height="160"></div>
   <div class="wrap">
+    <div class="hello" id="hello" hidden><div><h2 id="hhi">Hey 👋</h2><p class="mut">Pick a room or start a new one</p></div><button type="button" id="chname">Change name</button></div>
     <h1 class="jlogo"><img src="logo.svg" alt="Yaarana: Chat, Listen, Play" width="800" height="540"></h1>
     <p class="tag">Baatein, gaane, games. Your little corner to chat, vibe to the same song and play together.</p>
     <div class="myrooms card" id="myrooms" hidden><div class="mrh">Your rooms</div><ul id="rlist"></ul></div>
     <div class="card waitbox" id="waitbox" hidden><div class="wspin"></div><h3 id="wtitle">Asking to join…</h3><p id="wtext" class="mut"></p><button type="button" id="wcancel">Cancel</button></div>
     <form id="joinf" class="card" autocomplete="off">
       <div class="acct" id="acct" hidden></div>
-      <label for="jname">Your name</label>
+      <label for="jname" id="jnl">Your name</label>
       <input type="text" id="jname" maxlength="24" placeholder="What should they call you?">
       <button type="button" class="pri" id="create">Create a new room</button>
       <div class="or">or join your friend</div>
@@ -92,7 +105,8 @@ svg{display:block}
 #conn{background:var(--lil);color:var(--ink2)}
 header{position:sticky;top:0;z-index:5;flex:none;background:#fdf6f8b3;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid #f0e4ec99}
 header .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
-.brand{flex:none;height:34px}.brand img{height:100%;width:auto;display:block}
+.brand{flex:none;height:34px}
+header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:block}
 .who{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px;overflow:hidden}
 #av{flex:none;position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--sup);background:var(--lil);box-shadow:0 0 0 2px #fff}
 #av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#cfc6d4;box-shadow:0 0 0 2px #fff}
@@ -100,18 +114,18 @@ header .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-i
 #status{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22ch;text-align:right}
 #status.on{color:var(--ink2);font-weight:600}
 #invite{flex:none;min-height:40px;padding:0 16px}
-@media(max-width:480px){header .in{gap:8px;padding:10px 12px}.brand{height:28px}#status{max-width:none}#invite{padding:0 12px}}
+@media(max-width:480px){header .hamb{width:36px;height:36px}header .in{gap:6px;padding:10px 10px}.brand{height:28px}#status{max-width:none}#invite{padding:0 12px}}
 </style>
 <div id="app" hidden>
   <div class="banner" id="demo" hidden>Demo mode: not connected yet. Open this page in two tabs to try it.</div>
   <div class="banner" id="conn" hidden>Reconnecting…</div>
   <header><div class="in">
+    <button id="menubtn" class="hamb" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="brand" id="home"><img src="logo-horizontal.svg" alt="Yaarana" width="620" height="160"></div>
     <div class="who"><span id="status">Waiting for your friend</span><span id="av" aria-hidden="true">?</span></div>
     <button id="acallbtn" class="hcall" aria-label="Voice call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5.2 3.5h3l1.6 4.2-2 1.4a11 11 0 0 0 7.1 7.1l1.4-2 4.2 1.6v3c0 .9-.7 1.6-1.6 1.6A16.9 16.9 0 0 1 3.6 5.1c0-.9.7-1.6 1.6-1.6z"/></svg></button>
     <button id="callbtn" class="hcall" aria-label="Video call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3z"/></svg></button>
     <button id="invite" class="pri">Invite</button>
-    <button id="menubtn" class="hcall" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
   </div></header>
   <div id="knocks" hidden></div>
   <div id="gnudge" hidden></div>
@@ -1657,10 +1671,19 @@ async function boot(){
     if(gUser&&!myName&&gUser.displayName){myName=gUser.displayName.trim().split(' ')[0].slice(0,24);$('#jname').value=myName}
     await pullRooms();
   }
-  renderAcct();renderRooms();
+  renderAcct();renderRooms();setHomeMode();
   if(code&&myName)start();
 }
 
+
+/* ================= home mode ================= */
+function setHomeMode(){
+  const home=!!myName;$('#join').classList.toggle('home',home);$('#hello').hidden=!home;
+  $('#hhi').textContent='Hey '+(myName||'there')+' 👋';
+  $('#jerr').textContent=$('#jerr').textContent;
+}
+$('#chname').onclick=()=>{const j=$('#join');j.classList.toggle('edname');if(j.classList.contains('edname'))$('#jname').focus()};
+$('#jname').addEventListener('change',()=>{const n=$('#jname').value.trim().slice(0,24);if(n){myName=n;sset('tp-name',n);$('#hhi').textContent='Hey '+n+' 👋'}});
 
 /* ================= menu ================= */
 const muted=()=>{try{return localStorage.getItem('yaarana-mute')==='1'}catch(e){return false}};
@@ -1669,6 +1692,15 @@ let leaveArm=0;
 function menuItems(){
   const pushOn='Notification' in window&&Notification.permission==='granted';
   const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(!R)return [
+    {k:'newroom',ic:'➕',t:'New room',s:'Start a room and invite your people'},
+    {k:'rename',ic:'✏️',t:'Change your name',s:myName?'Currently '+myName:'Set your name'},
+    {sep:1},
+    {k:'sound',ic:'🔊',t:'Sounds',s:'Chimes for messages, games and wins',sw:!muted()},
+    ...(inst?[]:[{k:'install',ic:'📲',t:'Add Yaarana to Home Screen',s:'Opens like an app, full screen'}]),
+    {k:'help',ic:'💬',t:'Help & feedback',s:'Send a message to the Yaarana team'},
+    ...(T.live&&T.auth&&gUser?[{sep:1},{k:'signout',ic:'🚪',t:'Sign out',s:'Removes your rooms list from this device',danger:1}]:[])
+  ];
   return [
     {k:'invite',ic:'💌',t:'Invite people',s:'Room code '+code},
     {k:'appr',ic:'🔒',t:'Ask before letting people in',s:'New people wait for approval',sw:!!meta.approve},
@@ -1686,10 +1718,12 @@ function menuItems(){
 }
 function renderMenu(){
   const g=T.live&&T.auth&&T.auth.currentUser&&!T.auth.currentUser.isAnonymous?T.auth.currentUser:null;
-  $('#macct').innerHTML=`<span class="rav">${esc((myName.trim()[0]||'?').toUpperCase())}</span><div><b>${esc(myName)}</b><small>${g?esc('Signed in · '+(g.email||'Google')):'Guest on this device'}</small></div>`+(T.live&&T.auth?(g?'':`<button class="gbtn" data-m="google">${GSVG}Sign in</button>`):'');
+  $('#macct').innerHTML=`<span class="rav">${esc(((myName||'?').trim()[0]||'?').toUpperCase())}</span><div><b>${esc(myName||'Guest')}</b><small>${g?esc('Signed in · '+(g.email||'Google')):'Guest on this device'}</small></div>`+(T.live&&T.auth?(g?'':`<button class="gbtn" data-m="google">${GSVG}Sign in</button>`):'');
   $('#mlist').innerHTML=menuItems().map(i=>i.sep?'<div class="msep"></div>':`<button class="mi${i.danger?' danger':''}" data-m="${i.k}"><span class="ic">${i.ic}</span><span class="tx">${esc(i.t)}<small>${esc(i.s)}</small></span>${i.sw!==undefined?`<span class="sw${i.sw?' on':''}"></span>`:''}</button>`).join('');
 }
-$('#menubtn').onclick=()=>{leaveArm=0;renderMenu();$('#menusheet').hidden=false};
+document.body.append($('#menusheet'));
+const openMenu=()=>{leaveArm=0;renderMenu();$('#menusheet').hidden=false};
+$('#menubtn').onclick=openMenu;$('#hmenu').onclick=openMenu;
 $('#mnclose').onclick=()=>$('#menusheet').hidden=true;
 $('#menusheet').addEventListener('click',async e=>{
   if(e.target.id==='menusheet')return $('#menusheet').hidden=true;
@@ -1712,6 +1746,9 @@ $('#menusheet').addEventListener('click',async e=>{
   if(k==='rooms'){close();goHome()}
   if(k==='help'){close();location.href='mailto:junejainc@gmail.com?subject='+encodeURIComponent('Yaarana feedback')}
   if(k==='google'){close();googleIn()}
+  if(k==='newroom'){close();$('#create').click()}
+  if(k==='rename'){close();$('#join').classList.add('edname');$('#jname').focus()}
+  if(k==='signout'){close();googleOut()}
   if(k==='leave'){
     if(leaveArm<Date.now()){leaveArm=Date.now()+4000;return renderMenu()}
     post('👋 '+myName+' left the room',1);
