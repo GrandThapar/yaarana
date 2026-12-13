@@ -1849,6 +1849,7 @@ async function boot(){
   }
   renderAcct();renderRooms();setHomeMode();
   if(code&&myName)start();
+  else if(myName){let nw=null;try{nw=sessionStorage.getItem('yaarana-new');sessionStorage.removeItem('yaarana-new')}catch(e){}if(nw){$('#jname').value=myName;$('#create').click()}}
 }
 
 
@@ -1886,6 +1887,7 @@ function menuItems(){
     ...(inst?[]:[{k:'install',ic:'📲',t:'Add Yaarana to Home Screen',s:'Opens like an app, full screen'}]),
     {sep:1},
     {k:'streak',ic:'🔥',t:'Share our streak',s:streakN?streakN+'-day streak':'Start one by chatting daily'},
+    {k:'newroom',ic:'➕',t:'Create a new room',s:'Start a fresh room for another group'},
     {k:'rooms',ic:'🏠',t:'All rooms',s:'Switch to another room'},
     {k:'help',ic:'💬',t:'Help & feedback',s:'Send a message to the Yaarana team'},
     {sep:1},
@@ -1922,7 +1924,7 @@ $('#menusheet').addEventListener('click',async e=>{
   if(k==='rooms'){close();goHome()}
   if(k==='help'){close();location.href='mailto:junejainc@gmail.com?subject='+encodeURIComponent('Yaarana feedback')}
   if(k==='google'){close();googleIn()}
-  if(k==='newroom'){close();$('#create').click()}
+  if(k==='newroom'){close();if(R){try{sessionStorage.setItem('yaarana-new','1')}catch(e){}goHome()}else $('#create').click()}
   if(k==='rename'){close();$('#join').classList.add('edname');$('#jname').focus()}
   if(k==='signout'){close();googleOut()}
   if(k==='leave'){
