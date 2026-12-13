@@ -67,6 +67,7 @@ svg{display:block}
 #create{min-height:52px;font-size:16px}
 .or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:4px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .jrow{display:flex;gap:8px}.jrow input{text-transform:uppercase;letter-spacing:.18em;font-weight:700}
+.jrow input{min-width:0;flex:1}#jpaste{flex:none;width:48px;padding:0;font-size:18px}
 .myrooms{width:100%;padding:14px;text-align:left}
 .mrh{font-weight:700;font-size:13px;color:var(--ink2);padding:0 6px 8px}
 #rlist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
@@ -92,7 +93,7 @@ svg{display:block}
       <input type="text" id="jname" maxlength="24" placeholder="What should they call you?">
       <button type="button" class="pri" id="create">Create a new room</button>
       <div class="or">or join your friend</div>
-      <div class="jrow"><input type="text" id="jcode" maxlength="8" placeholder="Code" aria-label="Room code"><button id="jgo">Join</button></div>
+      <div class="jrow"><input type="text" id="jcode" maxlength="80" placeholder="Code or link" aria-label="Room code or invite link"><button type="button" id="jpaste" aria-label="Paste invite">📋</button><button id="jgo">Join</button></div>
       <div id="jerr" role="alert"></div>
     </form>
   </div>
@@ -630,6 +631,14 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 #callui.audio .vidonly{display:none}
 #cstat{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;color:#fff;font-weight:700;font-size:14px;background:#251a2b99;z-index:1}
 #callui.big #cstat{font-size:20px}
+#cadd{position:absolute;top:8px;right:8px;z-index:3;min-height:0;height:32px;padding:0 10px 0 8px;display:flex;align-items:center;gap:4px;border-radius:999px;background:#ffffff38;color:#fff;font-size:12.5px;font-weight:700;box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#cadd svg{width:17px;height:17px}#callui:not(.big) #cadd span{display:none}#callui:not(.big) #cadd{width:32px;padding:0;justify-content:center}
+#callui.big #cadd{top:calc(14px + env(safe-area-inset-top));right:14px;height:40px;font-size:14px;padding:0 14px 0 10px}
+#cadd[hidden]{display:none}
+#addlist{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:50vh;overflow:auto}
+#addlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:#faf7fd}
+#addlist li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#addlist li small{display:block;font-weight:600;color:var(--mut);font-size:12px}
+#addlist li button{min-height:38px;padding:0 16px}
 #cctl{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;z-index:2}
 #cctl button{width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;background:#ffffff2e;color:#fff;box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #cctl button svg{width:18px;height:18px}
@@ -656,6 +665,7 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
     <div id="ctime" hidden>0:00</div>
     <div id="cstat">Calling…</div>
     <div id="ctip" hidden>Tip: use earphones so the music doesn't echo</div>
+    <button id="cadd" type="button" aria-label="Add people to the call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6M19 8v6M16 11h6"/></svg><span>Add</span></button>
     <div id="cctl">
       <button id="cmic" aria-label="Mute microphone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
       <button id="ccam" class="bigonly vidonly" aria-label="Turn camera off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3z"/></svg></button>
@@ -698,6 +708,9 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
     </div>
   </div>
 
+  <div class="sheet" id="addsheet" hidden>
+    <div role="dialog" aria-modal="true" aria-labelledby="addh"><h3 id="addh">Add to call</h3><ul id="addlist"></ul><button type="button" id="addclose">Done</button></div>
+  </div>
   <div class="sheet" id="dsheet" hidden>
     <div role="dialog" aria-modal="true" aria-label="Today's question"><div id="dslot"></div><button type="button" id="dclose">Done</button></div>
   </div>
@@ -774,7 +787,7 @@ const sget=k=>{try{return ss.getItem(k)}catch(e){return null}},sset=(k,v)=>{try{
 let uid=sget('tp-uid');if(!uid){uid=rid(12);sset('tp-uid',uid)}
 let gUser=null;
 let myName=sget('tp-name')||'';
-const cleanCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+const cleanCode=s=>{s=String(s||'');const m=s.match(/#([A-Za-z0-9]{4,8})\b/);if(m)s=m[1];return s.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)};
 const hashParts=location.hash.slice(1).split('-');
 let code=cleanCode(hashParts[0]),joinInv=String(hashParts[1]||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16),isNewRoom=false,meta={};
 $('#jname').value=myName;$('#jcode').value=code;
@@ -786,6 +799,8 @@ function enter(c){
   myName=n;sset('tp-name',n);if(c!==code)joinInv='';code=c;history.replaceState(null,'','#'+c);start();
 }
 $('#create').onclick=()=>{isNewRoom=true;joinInv='';enter(rid(5).toUpperCase())};
+$('#jcode').addEventListener('input',()=>{const v=$('#jcode').value;if(/[#/]/.test(v))$('#jcode').value=cleanCode(v)});
+$('#jpaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();const c=cleanCode(t);if(c.length>=4){$('#jcode').value=c;$('#jgo').classList.add('pri')}else $('#jerr').textContent='Copy the invite message first, then tap 📋'}catch(e){$('#jerr').textContent='Long-press the code box and choose Paste'}};
 $('#joinf').addEventListener('submit',e=>{e.preventDefault();enter(cleanCode($('#jcode').value))});
 
 /* ================= room state ================= */
@@ -839,7 +854,7 @@ function enterRoom(){
   T.on(R+'/queue',v=>{queue=Object.entries(v||{}).map(([k,x])=>({k,...x})).filter(q=>/^[\w-]{11}$/.test(q.v||'')).sort((a,b)=>a.t-b.t);renderQueue()});
   T.on(R+'/call',v=>onCall(v));
   watchDaily();T.on(R+'/days',v=>{days=v||{};renderDaily()});
-  T.on(R+'/callp',v=>{callParts=v||{};syncParts();renderOngoing();Object.keys(tiles).forEach(p=>{const t=tiles[p];t.querySelector('.tn').textContent=pnameAny(p)})});
+  T.on(R+'/callp',v=>{callParts=v||{};syncParts();renderOngoing();renderAdd();Object.keys(tiles).forEach(p=>{const t=tiles[p];t.querySelector('.tn').textContent=pnameAny(p)})});
   T.on(R+'/draw',v=>{dgStrokes=v||{};if(game&&game.type==='dg')dgPaint()});
   T.on(R+'/game',v=>{const old=game,was=old&&JSON.stringify(old);game=v;renderGame();if(was!==JSON.stringify(v)){gameNudge(old,v);checkResult(old,v)}if(was&&was!==JSON.stringify(v)&&narrow()&&tab!=='play')$('#gdot').hidden=false});
   loadYT();
@@ -947,9 +962,10 @@ $('#mchatf').addEventListener('submit',e=>{e.preventDefault();const v=$('#mtxt')
 function setTab(t){if(t==='play')hideNudge();tab=t;document.body.dataset.tab=t;if(t==='play')setTimeout(fitBoard,60);if(t==='play')setTimeout(()=>{const g=$('#gchat');if(g)g.scrollTop=g.scrollHeight},50);$('#main').dataset.tab=t;$('#tchat').setAttribute('aria-selected',t==='chat');$('#tplay').setAttribute('aria-selected',t==='play');if(t==='play')$('#gdot').hidden=true;if(t==='chat'){firstChat=true;renderChat();markSeen();$('#mdot').hidden=true}}
 $('#tchat').onclick=()=>setTab('chat');$('#tplay').onclick=()=>setTab('play');
 const roomLink=()=>location.origin+location.pathname+'#'+code;
+const inviteText=()=>`Come hang out with me on Yaarana 🎵🎮\n${roomLink()}\n\nHave Yaarana on your home screen? Open it and join with code ${code}`;
 function fillInvite(){
   const l=roomLink();$('#rlink').textContent=l;
-  $('#wa').href='https://wa.me/?text='+encodeURIComponent('Come hang out with me on Yaarana 🎵🎮 '+l);
+  $('#wa').href='https://wa.me/?text='+encodeURIComponent(inviteText());
   $('#nshare').hidden=!navigator.share;
   $('#privnote').textContent=meta.approve?'New people wait until someone here lets them in.':'Anyone with the link or code joins straight away.';
 }
@@ -975,7 +991,7 @@ $('#knocks').addEventListener('click',async e=>{
   if(no){T.update(R+'/knock/'+no.dataset.kno,{st:'no'})}
 });
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(roomLink());$('#copy').textContent='Copied!'}catch(e){$('#copy').textContent='Copy failed — copy the link above'}setTimeout(()=>$('#copy').textContent='Copy link',2000)};
-$('#nshare').onclick=()=>navigator.share({title:'Yaarana',text:'Come hang out with me on Yaarana',url:roomLink()}).catch(()=>{});
+$('#nshare').onclick=()=>navigator.share({title:'Yaarana',text:inviteText()}).catch(()=>{});
 $('#close').onclick=()=>$('#sheet').hidden=true;
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').hidden=true});
 $('#leave').onclick=()=>goHome();
@@ -1310,7 +1326,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.active
 function renderGame(){
   const g=game,B=$('#gboard'),F=$('#gfoot');
   document.querySelectorAll('#picks button').forEach(b=>b.classList.toggle('on',!!g&&b.dataset.g===g.type));
-  $('#gpanel').classList.toggle('has',!!(g&&g.type));$('#gscroll').classList.toggle('side',!!g&&(['chess','ttt','c4'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
+  $('#gpanel').classList.toggle('has',!!(g&&g.type));$('#gscroll').classList.toggle('side',!!g&&!$('#gpanel').classList.contains('pick')&&(['chess','ttt','c4'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
   if(!g||!g.type){B.innerHTML='';F.innerHTML='';$('#gstat').textContent='Pick a game to start';return}
   let foot='<button data-act="new">New game</button>';
   if(g.type==='ttt'){
@@ -1376,7 +1392,7 @@ function renderGame(){
 }
 $('#gboard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.i!=null)move(+b.dataset.i);if(b.dataset.c!=null)pick(b.dataset.c)});
 $('#gfoot').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.act;if(!a||!game)return;
-  if(a==='switch'){$('#gpanel').classList.toggle('pick');fitBoard();return}
+  if(a==='switch'){$('#gpanel').classList.toggle('pick');renderGame();$('#gscroll').scrollTop=0;return}
   if(a==='new')startGame(game.type,false);
   if(a==='lstart')ludoStart();
   if(a==='lskip')ludoSkip();
@@ -2099,7 +2115,7 @@ async function connectTo2(p,initiator){
     if(s==='connected'){cstat('');if(!callStart){callStart=Date.now();startTimer()}duck(true)}
     if(s==='failed'){removePeer(p);if(!Object.keys(pcs).length){cstat("Couldn't connect on this network");setTimeout(()=>hangup(),2500)}}
   };
-  if(initiator&&pc.signalingState==='stable'){const o=await pc.createOffer();await pc.setLocalDescription(o);T.set(R+'/sig/'+id+'/'+uid+'~'+p,{o:{type:o.type,sdp:o.sdp}})}
+  if(initiator&&pc.signalingState==='stable'){const o=await pc.createOffer();if(pc.signalingState!=='stable')return pc;try{await pc.setLocalDescription(o)}catch(e){return pc}T.set(R+'/sig/'+id+'/'+uid+'~'+p,{o:{type:o.type,sdp:o.sdp}})}
   return pc;
 }
 async function setRemote(p,d){const pc=pcs[p];if(!pc)return;await pc.setRemoteDescription(d);(pend[p]||[]).splice(0).forEach(c=>pc.addIceCandidate(c).catch(()=>{}))}
@@ -2125,13 +2141,15 @@ function onIce(v){
     }
   }
 }
-const offT={};
+const offT={},seenAt={};
 function heal(){
   // self-repair for group calls: resend unanswered offers and connect to anyone we missed
   const here=peersInCall();
+  Object.keys(seenAt).forEach(p=>{if(!here[p])delete seenAt[p]});
   for(const p of Object.keys(here)){
     const pc=pcs[p];
-    if(!pc){if(uid<p)connectTo(p,true);continue}
+    seenAt[p]=seenAt[p]||Date.now();
+    if(!pc){if(uid<p&&Date.now()-seenAt[p]>12000)connectTo(p,true);continue}
     if(pc.signalingState==='have-local-offer'&&pc.localDescription){offT[p]=(offT[p]||0)+1;if(offT[p]>=2){offT[p]=0;T.set(R+'/sig/'+callId+'/'+uid+'~'+p,{o:{type:pc.localDescription.type,sdp:pc.localDescription.sdp},r:Date.now()})}}
     else offT[p]=0;
     if(['failed','closed'].includes(pc.connectionState)){removePeer(p);if(uid<p)connectTo(p,true)}
@@ -2157,7 +2175,7 @@ async function enterCall(id,kind){
   clearInterval(hbI);let tick=0;hbI=setInterval(()=>{if(!inCall||!R)return;tick++;if(tick%4===0)T.set(R+'/callp/'+uid,{n:myName,id:callId,t:T.now()});heal()},5000);
   unsubs.push(T.on(R+'/sig/'+id,v=>onSig(v||{})));
   unsubs.push(T.on(R+'/cice/'+id,v=>onIce(v||{})));
-  showCall();renderOngoing();
+  showCall();renderOngoing();renderAdd();
 }
 async function startCall(kind){
   if(inCall)return;
@@ -2182,6 +2200,21 @@ async function joinCall(v){
   for(const p of Object.keys(peersInCall()))connectTo(p,true);
   tip();
 }
+function renderAdd(){
+  const inc=new Set(Object.keys(peersInCall()));const ring=(C&&C.ring)||{};
+  const list=Object.entries(members).filter(([k,m])=>k!==uid&&m&&m.n&&!inc.has(k));
+  $('#cadd').hidden=!inCall||!list.length;
+  if($('#addsheet').hidden)return;
+  $('#addlist').innerHTML=list.length?list.map(([k,m])=>{const rung=ring[k]&&T.now()-ring[k]<45000;return`<li><span class="rav">${esc(ini(m.n))}</span><b>${esc(m.n)}<small>${m.on?'In the room now':'Away · gets a notification'}</small></b><button class="pri" data-ring="${esc(k)}" ${rung?'disabled':''}>${rung?'Ringing…':'Ring'}</button></li>`}).join(''):'<li class="mut">Everyone in this room is already on the call</li>';
+}
+$('#cadd').onclick=e=>{e.stopPropagation();$('#addsheet').hidden=false;renderAdd()};
+$('#cadd').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+$('#addclose').onclick=()=>$('#addsheet').hidden=true;$('#addsheet').addEventListener('click',e=>{if(e.target.id==='addsheet')$('#addsheet').hidden=true});
+$('#addlist').addEventListener('click',e=>{const b=e.target.closest('[data-ring]');if(!b||!C)return;const k=b.dataset.ring;
+  T.update(R+'/call/ring',{[k]:T.now()});if(C.dec&&C.dec[k])T.remove(R+'/call/dec/'+k);
+  if(pushReady())fetch(String(window.WORKER_URL).replace(/\/$/,'')+'/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:code,to:k,from:uid,title:myName,body:(callKind==='audio'?'📞':'📹')+' wants you to join the call',kind:'call'})}).catch(()=>{});
+  b.disabled=true;b.textContent='Ringing…';ctoast('📞 Ringing '+(members[k]?.n||'them'))});
+let ringSeen=0;
 function decline(){if(incoming){declined.add(incoming.id);T.update(R+'/call/dec',{[uid]:true})}hideIncoming()}
 function hangup(){
   if(!inCall)return;
@@ -2200,6 +2233,7 @@ function leave(){
   if(local)local.getTracks().forEach(t=>t.stop());local=null;
   if(R&&inCall)T.remove(R+'/callp/'+uid);
   $('#lv').srcObject=null;$('#callui').hidden=true;$('#callui').classList.remove('big');$('#callui').style.transform='';
+  $('#addsheet').hidden=true;$('#cadd').hidden=true;
   inCall=false;callId=null;callStart=0;seenIce=new Set();pend={};handling=new Set();duck(false);renderOngoing();
 }
 function showIncoming(v){
@@ -2233,7 +2267,10 @@ function onCall(v){
     const others=Object.entries(members).filter(([k,m])=>k!==uid&&m&&m.on).map(([k])=>k);
     if(others.length&&others.every(k=>C.dec&&C.dec[k])){cstat('Call declined');T.update(R+'/call',{st:'ended'});setTimeout(()=>leave(),1500)}
   }
-  if(!inCall&&['ringing','live'].includes(C.st)&&C.from!==uid&&T.now()-(C.t||0)<45000&&!declined.has(C.id)&&!(incoming&&incoming.id===C.id))showIncoming(C);
+  const myRing=C.ring&&C.ring[uid];
+  if(!inCall&&myRing&&myRing>ringSeen&&T.now()-myRing<45000&&['ringing','live'].includes(C.st)){ringSeen=myRing;declined.delete(C.id);if(!(incoming&&incoming.id===C.id))showIncoming(C)}
+  else if(!inCall&&['ringing','live'].includes(C.st)&&C.from!==uid&&T.now()-(C.t||0)<45000&&!declined.has(C.id)&&!(incoming&&incoming.id===C.id))showIncoming(C);
+  renderAdd();
   renderOngoing();
 }
 $('#callbtn').onclick=()=>startCall('video');$('#acallbtn').onclick=()=>startCall('audio');
