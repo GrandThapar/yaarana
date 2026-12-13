@@ -92,7 +92,7 @@ svg{display:block}
 #conn{background:var(--lil);color:var(--ink2)}
 header{position:sticky;top:0;z-index:5;flex:none;background:#fdf6f8b3;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid #f0e4ec99}
 header .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
-.brand{flex:none;height:34px;cursor:pointer}.brand img{height:100%;width:auto;display:block}
+.brand{flex:none;height:34px}.brand img{height:100%;width:auto;display:block}
 .who{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px;overflow:hidden}
 #av{flex:none;position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--sup);background:var(--lil);box-shadow:0 0 0 2px #fff}
 #av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#cfc6d4;box-shadow:0 0 0 2px #fff}
@@ -106,13 +106,17 @@ header .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-i
   <div class="banner" id="demo" hidden>Demo mode: not connected yet. Open this page in two tabs to try it.</div>
   <div class="banner" id="conn" hidden>Reconnecting…</div>
   <header><div class="in">
-    <div class="brand" id="home" role="button" tabindex="0" title="All rooms"><img src="logo-horizontal.svg" alt="Yaarana" width="620" height="160"></div>
+    <div class="brand" id="home"><img src="logo-horizontal.svg" alt="Yaarana" width="620" height="160"></div>
     <div class="who"><span id="status">Waiting for your friend</span><span id="av" aria-hidden="true">?</span></div>
     <button id="acallbtn" class="hcall" aria-label="Voice call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5.2 3.5h3l1.6 4.2-2 1.4a11 11 0 0 0 7.1 7.1l1.4-2 4.2 1.6v3c0 .9-.7 1.6-1.6 1.6A16.9 16.9 0 0 1 3.6 5.1c0-.9.7-1.6 1.6-1.6z"/></svg></button>
     <button id="callbtn" class="hcall" aria-label="Video call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3z"/></svg></button>
     <button id="invite" class="pri">Invite</button>
+    <button id="menubtn" class="hcall" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
   </div></header>
   <div id="knocks" hidden></div>
+  <div id="gnudge" hidden></div>
+  <div id="cele" hidden><canvas id="confetti"></canvas><div class="cecard" role="dialog" aria-live="assertive"><div class="ceemo" id="ceemo">🏆</div><h3 id="cetitle"></h3><p id="cesub"></p><div class="ceact"><button class="pri" id="ceagain">Rematch</button><button id="ceshare">Share 📸</button><button id="ceclose">Close</button></div></div></div>
+  <div id="ctoast" hidden></div>
   <div class="ongoing" id="ongoing" hidden><span class="dot"></span><span id="ongt"></span><button id="ojoin">Join</button></div>
 
 <style>
@@ -332,10 +336,43 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 .waitbox{width:100%;padding:28px 22px;display:grid;justify-items:center;gap:10px;text-align:center}
 .waitbox h3{font-size:20px;color:var(--plum)}.waitbox p{margin:0}
 .wspin{width:44px;height:44px;border-radius:50%;border:4px solid var(--lil);border-top-color:var(--sup);animation:spin 1s linear infinite}
-#knocks{max-width:1148px;width:calc(100% - 32px);margin:10px auto 0;display:grid;gap:8px}
-.knock{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 8px 8px 10px;box-shadow:var(--sh2),0 0 0 2px #d9ccfb;animation:up .25s ease both}
-.knock .rav{width:36px;height:36px;font-size:15px}.knock .kt{flex:1;font-size:14px}.knock b{color:var(--plum)}
-.knock button{min-height:36px;padding:0 14px;font-size:13px;flex:none}
+#cele{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#2b183855;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:up .2s ease both}
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cecard{position:relative;background:#fff;border-radius:28px;padding:26px 22px 20px;width:min(88vw,380px);text-align:center;box-shadow:0 24px 60px #2a103055;animation:cepop .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes cepop{from{transform:scale(.6);opacity:0}}
+.ceemo{font-size:64px;line-height:1;animation:cebounce 1s ease-in-out infinite}
+@keyframes cebounce{50%{transform:translateY(-8px) rotate(-6deg)}}
+.cecard h3{font-family:Quicksand,sans-serif;font-size:28px;color:var(--plum);margin:10px 0 4px}
+.cecard p{margin:0 0 16px;color:var(--ink2);font-weight:600}
+.ceact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ceact button{min-height:42px}
+#ctoast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(24px + env(safe-area-inset-bottom));z-index:19;background:var(--plum);color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px #2a103055;animation:up .25s ease both;max-width:90vw;text-align:center}
+.ttt .won,.c4 .won{animation:wonpop .6s ease both;box-shadow:inset 0 0 0 3px currentColor,0 0 0 4px #ffd36a99}
+.ttt .won{background:#fff4d6}
+@keyframes wonpop{40%{transform:scale(1.12)}}
+#gnudge{position:sticky;top:64px;z-index:6;max-width:1148px;width:calc(100% - 32px);margin:10px auto 0}
+#gnudge .knock{background:linear-gradient(135deg,#8457f2,#b06bf5 60%,#ff7a8a);box-shadow:0 10px 28px #8457f255}
+#knocks{position:sticky;top:64px;z-index:6;max-width:1148px;width:calc(100% - 32px);margin:10px auto 0;display:grid;gap:8px}
+.knock{display:flex;align-items:center;gap:12px;background:var(--grad);color:#fff;border-radius:20px;padding:10px 10px 10px 12px;box-shadow:0 10px 28px #c8558a55;animation:up .25s ease both,kglow 1.6s ease-in-out infinite}
+@keyframes kglow{50%{box-shadow:0 10px 28px #c8558a55,0 0 0 6px #ff7a7a40}}
+.knock .rav{width:42px;height:42px;font-size:17px;background:#fff;color:var(--acc);box-shadow:0 0 0 3px #ffffff66}
+.knock .kt{flex:1;display:grid;line-height:1.25;font-size:15px}.knock .kt small{font-size:11.5px;font-weight:700;opacity:.85;letter-spacing:.02em}
+.knock b{color:#fff;font-weight:800}
+.knock button{min-height:40px;padding:0 16px;font-size:14px;flex:none;box-shadow:none}
+.knock .kno{background:#ffffff33;color:#fff}.knock .pri{background:#fff;color:var(--plum)}
+@media(max-width:480px){.knock{flex-wrap:wrap}.knock .kt{flex:1 1 calc(100% - 60px)}.knock button{flex:1}}
+.menusheet{max-height:90vh;overflow-y:auto}
+.macct{display:flex;align-items:center;gap:12px;background:var(--lil);border-radius:18px;padding:12px 14px}
+.macct .rav{width:44px;height:44px;font-size:18px;flex:none}.macct div{flex:1;display:grid;line-height:1.3}.macct small{color:var(--ink2);font-size:12.5px}
+.macct button{min-height:38px;font-size:13px;padding:0 14px;flex:none}
+.mlist{display:grid;gap:2px}
+.mi{display:flex;align-items:center;gap:14px;min-height:54px;padding:6px 12px;border-radius:16px;background:transparent;box-shadow:none;text-align:left;font-weight:600;width:100%}
+.mi:hover{background:var(--blush)}.mi .ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--lil);font-size:17px;flex:none}
+.mi .tx{flex:1;display:grid;line-height:1.25}.mi .tx small{font-size:12px;color:var(--mut);font-weight:500}
+.mi .sw{width:44px;height:26px;border-radius:13px;background:#ddd2e6;position:relative;flex:none;transition:background .2s}
+.mi .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .2s}
+.mi .sw.on{background:var(--ok)}.mi .sw.on::after{left:21px}
+.mi.danger{color:#d23a52}.mi.danger .ic{background:#ffe8ec}
+.msep{height:1px;background:var(--line);margin:6px 4px}
 .ptog{display:flex;gap:12px;align-items:flex-start;background:var(--lil);border-radius:16px;padding:12px 14px;cursor:pointer}
 .ptog input{width:22px;height:22px;accent-color:var(--sup);margin:2px 0 0;flex:none}
 .ptog span{display:grid}.ptog small{color:var(--ink2);font-size:12.5px;font-weight:500}
@@ -444,6 +481,14 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
       <ul class="results" id="results"></ul>
       <div class="qh" id="qhead"></div>
       <ul id="queue"></ul>
+    </div>
+  </div>
+
+  <div class="sheet" id="menusheet" hidden>
+    <div role="dialog" aria-modal="true" aria-labelledby="mnh" class="menusheet">
+      <div class="shead"><h3 id="mnh">Menu</h3><button id="mnclose">Done</button></div>
+      <div class="macct" id="macct"></div>
+      <div class="mlist" id="mlist"></div>
     </div>
   </div>
 
@@ -584,7 +629,7 @@ function enterRoom(){
   T.on(R+'/call',v=>onCall(v));
   watchDaily();T.on(R+'/days',v=>{days=v||{};renderDaily()});
   T.on(R+'/callp',v=>{callParts=v||{};syncParts();renderOngoing();Object.keys(tiles).forEach(p=>{const t=tiles[p];t.querySelector('.tn').textContent=pnameAny(p)})});
-  T.on(R+'/game',v=>{const was=game&&JSON.stringify(game);game=v;renderGame();if(was&&was!==JSON.stringify(v)&&narrow()&&tab!=='play')$('#gdot').hidden=false});
+  T.on(R+'/game',v=>{const old=game,was=old&&JSON.stringify(old);game=v;renderGame();if(was!==JSON.stringify(v)){gameNudge(old,v);checkResult(old,v)}if(was&&was!==JSON.stringify(v)&&narrow()&&tab!=='play')$('#gdot').hidden=false});
   loadYT();
 }
 onConn=ok=>{$('#conn').hidden=ok;if(ok&&R)T.update(R+'/members/'+uid,{on:true})};
@@ -609,7 +654,7 @@ setInterval(()=>{if(R)renderPeople()},2000);
 /* ================= chat ================= */
 let actx=null;
 addEventListener('pointerdown',()=>{if(!actx){try{actx=new AudioContext()}catch(e){}}},{once:true});
-function blip(){if(!actx)return;try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.08,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}catch(e){}}
+function blip(){if(!actx||muted())return;try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.08,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}catch(e){}}
 function chatVisible(){return document.visibilityState==='visible'&&(!narrow()||tab==='chat')}
 function notify(n){
   if(chatVisible())return;
@@ -648,7 +693,7 @@ $('#sendf').addEventListener('submit',e=>{e.preventDefault();const v=$('#txt').v
 let lastTy=0;$('#txt').addEventListener('input',()=>{const n=T.now();if(n-lastTy>2500){lastTy=n;T.update(R+'/members/'+uid,{ty:n})}});
 
 /* ================= tabs & sheet ================= */
-function setTab(t){tab=t;$('#main').dataset.tab=t;$('#tchat').setAttribute('aria-selected',t==='chat');$('#tplay').setAttribute('aria-selected',t==='play');if(t==='play')$('#gdot').hidden=true;if(t==='chat'){firstChat=true;renderChat();markSeen()}}
+function setTab(t){if(t==='play')hideNudge();tab=t;$('#main').dataset.tab=t;$('#tchat').setAttribute('aria-selected',t==='chat');$('#tplay').setAttribute('aria-selected',t==='play');if(t==='play')$('#gdot').hidden=true;if(t==='chat'){firstChat=true;renderChat();markSeen()}}
 $('#tchat').onclick=()=>setTab('chat');$('#tplay').onclick=()=>setTab('play');
 const roomLink=()=>location.origin+location.pathname+'#'+code;
 function fillInvite(){
@@ -662,10 +707,16 @@ $('#appr').onchange=()=>{const on=$('#appr').checked;T.update(R+'/meta',{approve
 let knocks=[];
 function renderKnocks(){
   const el=$('#knocks');
-  el.innerHTML=knocks.map(([k,x])=>`<div class="knock"><span class="rav">${esc((x.n.trim()[0]||'?').toUpperCase())}</span><span class="kt"><b>${esc(x.n)}</b> wants to join</span><button class="kno" data-kno="${esc(k)}">Deny</button><button class="pri" data-kok="${esc(k)}">Let in</button></div>`).join('');
+  el.innerHTML=knocks.map(([k,x])=>`<div class="knock" role="alert"><span class="rav">${esc((x.n.trim()[0]||'?').toUpperCase())}</span><span class="kt"><small>🔔 Join request</small><span><b>${esc(x.n)}</b> wants to join</span></span><button class="kno" data-kno="${esc(k)}">Deny</button><button class="pri" data-kok="${esc(k)}">Let in</button></div>`).join('');
   el.hidden=!knocks.length;
-  if(knocks.length&&knocks.length>(renderKnocks.last||0)){blip();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+  if(knocks.length&&knocks.length>(renderKnocks.last||0)){
+    blip();setTimeout(blip,220);try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}
+    const nm=knocks[knocks.length-1][1].n;
+    if(document.visibilityState!=='visible'&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('Yaarana',{body:nm+' wants to join your room',icon:'icon-192.png',tag:'knock-'+code})}catch(e){}}
+  }
   renderKnocks.last=knocks.length;
+  clearInterval(renderKnocks.t);
+  if(knocks.length){const base='Yaarana',alt='🔔 '+knocks[0][1].n+' wants to join';let f=0;renderKnocks.t=setInterval(()=>{document.title=(f=!f)?alt:base},1200)}else if(/wants to join/.test(document.title))document.title='Yaarana';
 }
 $('#knocks').addEventListener('click',async e=>{
   const ok=e.target.closest('[data-kok]'),no=e.target.closest('[data-kno]');
@@ -879,7 +930,7 @@ const C4L=(()=>{const L=[];for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const[dr,
 const randL=()=>'ABCDEFGHIJKLMNOPRSTUVY'[Math.floor(Math.random()*22)];
 $('#picks').innerHTML=GAMES.map(g=>`<button data-g="${g.k}">${g.n}<span>${g.d}</span></button>`).join('');
 $('#picks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startGame(b.dataset.g)});
-function saveGame(g){game=g;renderGame();markDay();T.set(R+'/game',g)}
+function saveGame(g){g={...g,by:uid};const old=game;game=g;setTimeout(()=>checkResult(old,g),250);renderGame();markDay();hideNudge();T.set(R+'/game',g)}
 function startGame(k,keep){
   const g={type:k,at:T.now()},prev=keep&&game&&game.p;
   if(k==='ttt'){g.b=Array(9).fill('-');g.turn='X';g.p=prev?{X:game.p.O||uid,O:game.p.X||'-'}:{X:uid,O:'-'};g.win='-'}
@@ -948,12 +999,14 @@ function renderGame(){
   let foot='<button data-act="new">New game</button>';
   if(g.type==='ttt'){
     $('#gstat').textContent=turnText(g,['X','O'],{X:'X',O:'O'});
-    B.innerHTML=`<div class="ttt">${g.b.map((v,i)=>{v=empty(v)?'':v;return`<button data-i="${i}" class="${esc(v)}" aria-label="Square ${i+1} ${esc(v)}">${esc(v)}</button>`}).join('')}</div>`;
+    const wl=empty(g.win)||g.win==='draw'?[]:(winLine(g.b,LINES)||[]);
+    B.innerHTML=`<div class="ttt">${g.b.map((v,i)=>{v=empty(v)?'':v;return`<button data-i="${i}" class="${esc(v)}${wl.includes(i)?' won':''}" aria-label="Square ${i+1} ${esc(v)}">${esc(v)}</button>`}).join('')}</div>`;
     if(!empty(g.win))foot='<button class="pri" data-act="rematch">Rematch</button><button data-act="share">Share 📸</button>'+foot;
   }
   if(g.type==='c4'){
     $('#gstat').textContent=turnText(g,['R','Y'],{R:'red',Y:'yellow'});
-    B.innerHTML=`<div class="c4">${g.b.map((v,i)=>`<button data-i="${i}" class="${empty(v)?'':esc(v)}" aria-label="Column ${i%7+1}"></button>`).join('')}</div><p class="mut" style="text-align:center">Tap a column to drop your disc</p>`;
+    const wl4=empty(g.win)||g.win==='draw'?[]:(winLine(g.b,C4L)||[]);
+    B.innerHTML=`<div class="c4">${g.b.map((v,i)=>`<button data-i="${i}" class="${empty(v)?'':esc(v)}${wl4.includes(i)?' won':''}" aria-label="Column ${i%7+1}"></button>`).join('')}</div><p class="mut" style="text-align:center">Tap a column to drop your disc</p>`;
     if(!empty(g.win))foot='<button class="pri" data-act="rematch">Rematch</button><button data-act="share">Share 📸</button>'+foot;
   }
   if(g.type==='rps'){
@@ -1421,6 +1474,86 @@ function watchDaily(){
 }
 setInterval(()=>{if(R&&streakDay&&streakDay!==dayKey()){dailyOpen=null;watchDaily()}},60000);
 
+/* ================= celebrations ================= */
+let celeKey='',toastT2=0;
+function winLine(b,lines){for(const l of lines){const v=b[l[0]];if(!empty(v)&&l.every(i=>b[i]===v))return l}return null}
+function tune(notes,gap=.12,type='triangle'){if(!actx||muted())return;try{notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
+function confetti(kind){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=$('#confetti'),x=cv.getContext('2d'),W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,s=devicePixelRatio;
+  const cols=['#ff9f62','#ff7272','#9a62f5','#ffbf3c','#2ec27e','#5b8def','#ff6fa8'];
+  const P=Array.from({length:kind==='hearts'?60:170},()=>({x:Math.random()*W,y:-Math.random()*H*.6,vx:(Math.random()-.5)*4*s,vy:(2+Math.random()*4)*s,r:(4+Math.random()*6)*s,a:Math.random()*6,va:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const end=performance.now()+3800;
+  (function f(t){x.clearRect(0,0,W,H);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05*s;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;
+    if(kind==='hearts'){x.font=(p.r*3)+'px sans-serif';x.fillText('💖',0,0)}else x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});
+    if(t<end&&!$('#cele').hidden)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(performance.now());
+}
+function showCele(emo,title,sub,kind,again){
+  $('#ceemo').textContent=emo;$('#cetitle').textContent=title;$('#cesub').textContent=sub;
+  $('#ceagain').hidden=!again;$('#cele').hidden=false;confetti(kind);
+  try{navigator.vibrate&&navigator.vibrate(kind==='lose'?[80]:[60,40,60,40,160])}catch(e){}
+}
+function ctoast(m){const t=$('#ctoast');t.textContent=m;t.hidden=false;clearTimeout(toastT2);toastT2=setTimeout(()=>t.hidden=true,3200)}
+function checkResult(old,g){
+  if(!g||!g.type)return;
+  const nm=id=>id===uid?'You':(members[id]?.n||'Friend');
+  if(g.type==='ttt'||g.type==='c4'||g.type==='ludo'){
+    if(empty(g.win)||(old&&old.at===g.at&&old.win===g.win))return;
+    const key=g.type+g.at+g.win;if(celeKey===key)return;celeKey=key;
+    const gn=GLABEL[g.type];
+    if(g.win==='draw'){tune([523,659,523],.15);return showCele('🤝',"It's a draw!",gn+' · go again?','confetti',true)}
+    const w=g.type==='ludo'?g.seats[g.win]:g.p[g.win];
+    const players=g.type==='ludo'?(g.order||[]).map(c=>g.seats[c]):Object.values(g.p||{});
+    if(w===uid){tune([523,659,784,1047,784,1047],.11);showCele('🏆','You win!',gn+' · '+players.filter(p=>p&&p!==uid&&!empty(p)).map(nm).join(', ')+' lost this one 😎','confetti',true)}
+    else if(players.includes(uid)){tune([440,392,349],.18,'sine');showCele('🥈',nm(w)+' wins!',gn+' · rematch and take revenge? 😄','lose',true)}
+    else{tune([523,659,784],.12);showCele('🎉',nm(w)+' wins!',gn,'confetti',false)}
+    return;
+  }
+  if(g.type==='rps'&&g.last&&g.last.picks&&JSON.stringify(old&&old.last)!==JSON.stringify(g.last)){
+    const w=Array.isArray(g.last.w)?g.last.w:empty(g.last.w)?[]:[g.last.w];
+    if(!w.length){tune([523,523],.15);return ctoast('🤝 Draw! Go again')}
+    if(w.includes(uid)){tune([659,784,1047],.1);ctoast('🎉 You won the round!')}else{tune([440,349],.18,'sine');ctoast('😅 '+w.map(nm).join(' & ')+' won the round')}
+    return;
+  }
+  if(g.type==='wyr'&&g.rev&&!(old&&old.rev)){
+    const same=new Set(Object.values(g.picks||{}).map(String)).size===1;
+    if(same){tune([659,784,988],.1);showCele('💞','You matched!','Great minds think alike','hearts',false)}else ctoast('😄 Opposites! Next question?');
+  }
+}
+$('#ceclose').onclick=()=>$('#cele').hidden=true;
+$('#cele').addEventListener('click',e=>{if(e.target.id==='cele')$('#cele').hidden=true});
+$('#ceagain').onclick=()=>{$('#cele').hidden=true;if(game)startGame(game.type,true)};
+$('#ceshare').onclick=()=>shareGame();
+
+/* ================= game nudges ================= */
+const GLABEL={ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Would You Rather',ant:'Antakshari'};
+function myTurn(g){
+  if(!g||!g.type)return false;
+  if(g.type==='ttt'||g.type==='c4'){if(!empty(g.win))return false;const w=g.p&&g.p[g.turn];return w===uid||(empty(w)&&!Object.values(g.p||{}).includes(uid))}
+  if(g.type==='ludo')return g.started?(empty(g.win)&&g.seats&&g.seats[g.turn]===uid):!Object.values(g.seats||{}).includes(uid);
+  if(g.type==='rps')return !(g.picks||{})[uid];
+  if(g.type==='wyr')return (g.picks||{})[uid]==null;
+  if(g.type==='ant')return g.lastBy!==uid;
+  return false;
+}
+function gameVisible(){if(document.visibilityState!=='visible')return false;if(narrow())return tab==='play';const r=$('#gpanel').getBoundingClientRect();return r.top<innerHeight-120&&r.bottom>140}
+function gameNudge(old,g){
+  if(!g||!g.type||!g.by||g.by===uid)return;
+  const who=members[g.by]?.n||'Your friend',gn=GLABEL[g.type]||'a game',fresh=!old||old.type!==g.type||old.at!==g.at;
+  let msg;
+  if(fresh)msg=g.type==='ludo'&&!g.started?`<b>${esc(who)}</b> wants to play Ludo · pick a colour`:`<b>${esc(who)}</b> started ${esc(gn)}`;
+  else if(myTurn(g))msg=`Your turn in ${esc(gn)}`;
+  else return;
+  if(gameVisible())return;
+  $('#gnudge').innerHTML=`<div class="knock" role="alert"><span class="rav">🎮</span><span class="kt"><small>Game</small><span>${msg}</span></span><button class="kno" data-gx="1">Later</button><button class="pri" data-gplay="1">Play</button></div>`;
+  $('#gnudge').hidden=false;blip();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+}
+function hideNudge(){const n=$('#gnudge');if(n){n.hidden=true;n.innerHTML=''}}
+$('#gnudge').addEventListener('click',e=>{
+  if(e.target.closest('[data-gx]'))return hideNudge();
+  if(e.target.closest('[data-gplay]')){hideNudge();setTab('play');$('#gpanel').scrollIntoView({behavior:'smooth',block:'start'})}
+});
+
 /* ================= your rooms ================= */
 const RKEY='yaarana-rooms';
 function getRooms(){try{return JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){return[]}}
@@ -1449,7 +1582,7 @@ $('#rlist').addEventListener('click',e=>{
   if(b.dataset.room){$('#jcode').value=b.dataset.room;enter(b.dataset.room)}
 });
 const goHome=()=>{if(R)T.update(R+'/members/'+uid,{vis:false});history.replaceState(null,'',location.pathname);location.reload()};
-$('#home').onclick=goHome;$('#home').onkeydown=e=>{if(e.key==='Enter')goHome()};
+
 /* ================= account (optional Google sign-in) ================= */
 const GSVG='<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 function renderAcct(){
@@ -1486,6 +1619,66 @@ async function boot(){
   if(code&&myName)start();
 }
 
+
+/* ================= menu ================= */
+const muted=()=>{try{return localStorage.getItem('yaarana-mute')==='1'}catch(e){return false}};
+let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+let leaveArm=0;
+function menuItems(){
+  const pushOn='Notification' in window&&Notification.permission==='granted';
+  const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  return [
+    {k:'invite',ic:'💌',t:'Invite people',s:'Room code '+code},
+    {k:'appr',ic:'🔒',t:'Ask before letting people in',s:'New people wait for approval',sw:!!meta.approve},
+    {sep:1},
+    {k:'notif',ic:'🔔',t:'Notifications',s:pushOn?'On for this device':isIOS&&!standalone?'Add to Home Screen first (iPhone)':'Get alerts for messages and calls',sw:pushOn},
+    {k:'sound',ic:'🔊',t:'Sounds',s:'Chimes for messages, games and wins',sw:!muted()},
+    ...(inst?[]:[{k:'install',ic:'📲',t:'Add Yaarana to Home Screen',s:'Opens like an app, full screen'}]),
+    {sep:1},
+    {k:'streak',ic:'🔥',t:'Share our streak',s:streakN?streakN+'-day streak':'Start one by chatting daily'},
+    {k:'rooms',ic:'🏠',t:'All rooms',s:'Switch to another room'},
+    {k:'help',ic:'💬',t:'Help & feedback',s:'Send a message to the Yaarana team'},
+    {sep:1},
+    {k:'leave',ic:'🚪',t:leaveArm>Date.now()?'Tap again to leave':'Leave this room',s:'Removes you from this room',danger:1}
+  ];
+}
+function renderMenu(){
+  const g=T.live&&T.auth&&T.auth.currentUser&&!T.auth.currentUser.isAnonymous?T.auth.currentUser:null;
+  $('#macct').innerHTML=`<span class="rav">${esc((myName.trim()[0]||'?').toUpperCase())}</span><div><b>${esc(myName)}</b><small>${g?esc('Signed in · '+(g.email||'Google')):'Guest on this device'}</small></div>`+(T.live&&T.auth?(g?'':`<button class="gbtn" data-m="google">${GSVG}Sign in</button>`):'');
+  $('#mlist').innerHTML=menuItems().map(i=>i.sep?'<div class="msep"></div>':`<button class="mi${i.danger?' danger':''}" data-m="${i.k}"><span class="ic">${i.ic}</span><span class="tx">${esc(i.t)}<small>${esc(i.s)}</small></span>${i.sw!==undefined?`<span class="sw${i.sw?' on':''}"></span>`:''}</button>`).join('');
+}
+$('#menubtn').onclick=()=>{leaveArm=0;renderMenu();$('#menusheet').hidden=false};
+$('#mnclose').onclick=()=>$('#menusheet').hidden=true;
+$('#menusheet').addEventListener('click',async e=>{
+  if(e.target.id==='menusheet')return $('#menusheet').hidden=true;
+  const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.m,close=()=>$('#menusheet').hidden=true;
+  if(k==='invite'){close();$('#invite').click()}
+  if(k==='appr'){$('#appr').checked=!meta.approve;$('#appr').onchange();renderMenu()}
+  if(k==='notif'){
+    if(!('Notification' in window)){ctoast(isIOS?'On iPhone: tap Share, then Add to Home Screen, and open Yaarana from there to turn on notifications.':'This browser doesn’t support notifications.');return close()}
+    if(Notification.permission==='granted'){ctoast('To turn them off, use your phone settings for yaarana.app');return}
+    let p='denied';try{p=await Notification.requestPermission()}catch(x){}
+    if(p==='granted'){registerPush();hideBar()}else ctoast('Notifications are blocked. Allow them in browser settings.');
+    renderMenu();
+  }
+  if(k==='sound'){try{localStorage.setItem('yaarana-mute',muted()?'0':'1')}catch(x){}renderMenu();if(!muted())blip()}
+  if(k==='install'){
+    if(installEvt){installEvt.prompt();installEvt=null;close()}
+    else{close();ctoast(isIOS?'Tap Share ⬆️ then “Add to Home Screen”':'Open your browser menu ⋮ then “Add to Home screen”')}
+  }
+  if(k==='streak'){close();$('#streak').click()}
+  if(k==='rooms'){close();goHome()}
+  if(k==='help'){close();location.href='mailto:junejainc@gmail.com?subject='+encodeURIComponent('Yaarana feedback')}
+  if(k==='google'){close();googleIn()}
+  if(k==='leave'){
+    if(leaveArm<Date.now()){leaveArm=Date.now()+4000;return renderMenu()}
+    post('👋 '+myName+' left the room',1);
+    try{await T.remove(R+'/members/'+uid)}catch(x){}
+    try{localStorage.setItem(RKEY,JSON.stringify(getRooms().filter(r=>r.code!==code)))}catch(x){}
+    if(T.live&&T.auth&&T.auth.currentUser)T.remove('users/'+uid+'/rooms/'+code).catch(()=>{});
+    R='';history.replaceState(null,'',location.pathname);location.reload();
+  }
+});
 
 /* ================= go ================= */
 boot();
