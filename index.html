@@ -304,7 +304,7 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 .chess .lm{background:#fff0cf}.chess .dk.lm{background:#fbe2b0}.chess .sel{background:#ffd6c9!important}.chess .ck{background:radial-gradient(#ff5c5c,#ff5c5c55 70%)!important}
 .chess .to::after{content:'';width:26%;height:26%;border-radius:50%;background:#9b84d977}
 .chess .tocap::after{content:'';position:absolute;inset:6%;border-radius:50%;box-shadow:inset 0 0 0 4px #9b84d999}
-.chess .pc{font-size:min(9vw,40px);line-height:1;font-family:'Segoe UI Symbol','Apple Symbols','DejaVu Sans',serif;font-variant-emoji:text}.chess .pc.pw{color:#fff;-webkit-text-stroke:1.4px #3b2463;text-shadow:0 2px 2px #0003}.chess .pc.pb{color:#4a3470}
+.chess{container-type:inline-size}.chess .pc{font-size:min(9vw,40px,10cqw);line-height:1;font-family:'Segoe UI Symbol','Apple Symbols','DejaVu Sans',serif;font-variant-emoji:text}.chess .pc.pw{color:#fff;-webkit-text-stroke:1.4px #3b2463;text-shadow:0 2px 2px #0003}.chess .pc.pb{color:#4a3470}
 /* new games */
 .plist{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .pchip{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--pc,#ddd) 35%,#fff);font-size:14px}
@@ -371,9 +371,10 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 .upick{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;font-weight:700;color:var(--plum)}
 .upick button{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;background:var(--uc)}
 .ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,320px);margin:0 auto}
-.ttt button{aspect-ratio:1;border-radius:22px;font-size:48px;font-weight:800;background:#faf7fd}
+.ttt{container-type:inline-size}
+.ttt button{aspect-ratio:1;border-radius:min(22px,7cqw);font-size:min(48px,14cqw);min-height:0;padding:0;font-weight:800;background:#faf7fd}
 .ttt .X{color:var(--acc)}.ttt .O{color:var(--sup)}
-.c4{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:min(100%,420px);margin:0 auto;background:linear-gradient(160deg,#e9e1ff,#dcd0fb);padding:10px;border-radius:22px;box-shadow:0 10px 26px #b9a6ee44}
+.c4{display:grid;grid-template-columns:repeat(7,1fr);gap:min(6px,1.5vw);width:min(100%,420px);margin:0 auto;background:linear-gradient(160deg,#e9e1ff,#dcd0fb);padding:10px;border-radius:22px;box-shadow:0 10px 26px #b9a6ee44}
 .c4 button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:#fff;box-shadow:inset 0 3px 6px #7b68ee22}
 .c4 .R{background:var(--grad);box-shadow:inset 0 -3px 0 #0002}.c4 .Y{background:linear-gradient(135deg,#ffc46b,#ffa52e);box-shadow:inset 0 -3px 0 #0002}
 .big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -466,6 +467,20 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
   main[data-tab=play] .plist.sm{flex-wrap:nowrap;overflow-x:auto;margin-bottom:0}main[data-tab=play] .plist.sm .pchip{min-height:30px;flex:none;padding:4px 10px}
   main[data-tab=play] .dtools{flex-wrap:nowrap;overflow-x:auto;margin-top:6px}main[data-tab=play] .dtools [data-x=dcol]{width:30px;height:30px;flex:none}main[data-tab=play] .dtools .sz{flex:none;min-height:30px}
   main[data-tab=play] .vprog{margin-bottom:2px}main[data-tab=play] .tbar{margin:2px 0 6px}main[data-tab=play] #dgf{margin-top:6px}main[data-tab=play] .dgl{margin-top:6px}
+  /* board games: board on the left, dice and buttons in a side column */
+  main[data-tab=play] .gscroll.side{display:grid;grid-template-columns:minmax(0,1fr) 92px;grid-template-rows:auto auto 1fr;grid-template-areas:"stat stat" "board die" "board foot";column-gap:8px;align-content:start}
+  .gscroll.side>h2{display:none}
+  .gscroll.side>#picks{grid-column:1/-1}
+  .gscroll.side>#gstat{grid-area:stat}
+  .gscroll.side>#gboard{display:contents}
+  .gscroll.side #lboard,.gscroll.side .chess,.gscroll.side .c4,.gscroll.side .ttt{grid-area:board;margin:0!important;justify-self:center;align-self:start}
+  .gscroll.side .c4+p{display:none}
+  .gscroll.side .lbar{grid-area:die;flex-direction:column;gap:6px;margin:0 0 8px;align-items:center}
+  .gscroll.side .lnote{max-width:none;text-align:center;font-size:12px;line-height:1.25}
+  .gscroll.side>#gfoot{grid-area:foot;flex-direction:column;flex-wrap:nowrap;overflow:visible;margin:0;padding:0;gap:6px;align-self:start}
+  .gscroll.side>#gfoot button{width:100%;white-space:normal!important;min-height:34px;padding:4px 6px;font-size:12px;line-height:1.2;border-radius:14px}
+  /* the room never scrolls as a page on phones */
+  #app:not([hidden]){position:fixed;inset:0;height:auto!important}
   .gswitch{display:none}main[data-tab=play] #gpanel.has .gswitch{display:inline-flex}
   body[data-tab=play] #vchat{display:none}
   #gpanel.has:not(.pick) #picks{display:none!important}
@@ -588,7 +603,7 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 #lv.mirror{transform:scaleX(-1)}
 #tiles{position:absolute;inset:0;display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:2px;background:radial-gradient(circle at 50% 35%,#ff9f6244,transparent 60%),linear-gradient(160deg,#3a2540,#251a2b)}
 #callui:not(.big) .tile:not(:first-child){display:none}
-#callui.big #tiles[data-n="3"],#callui.big #tiles[data-n="4"]{grid-template-columns:1fr 1fr}
+#callui.big #tiles[data-n="3"],#callui.big #tiles[data-n="4"],#callui.big #tiles[data-n="5"]{grid-template-columns:1fr 1fr}
 .tile{position:relative;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#ff9f6244,transparent 60%),linear-gradient(160deg,#3a2540,#251a2b)}
 .tile video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover}
 .tav{width:56px;height:56px;border-radius:50%;display:none;place-items:center;font-size:24px;font-weight:800;color:#fff;background:var(--grad);box-shadow:0 0 0 8px #ffffff14}
@@ -683,6 +698,9 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
     </div>
   </div>
 
+  <div class="sheet" id="dsheet" hidden>
+    <div role="dialog" aria-modal="true" aria-label="Today's question"><div id="dslot"></div><button type="button" id="dclose">Done</button></div>
+  </div>
   <div class="sheet" id="cardsheet" hidden>
     <div role="dialog" aria-modal="true" aria-labelledby="csh">
       <h3 id="csh">Your Story card</h3>
@@ -1175,7 +1193,6 @@ const GAMES=[
   {k:'gts',n:'Guess the Song 🎧',d:'Name it before others'},
   {k:'tod',n:'Truth or Dare 😈',d:'Cute or bold'},
   {k:'dg',n:'Draw & Guess 🎨',d:'Best with 3+'},
-  {k:'snl',n:'Snakes & Ladders 🐍',d:'2 to 4 players'},
   {k:'uno',n:'Last Card 🃏',d:'Colours, +2, +4, Wild'},
   {k:'tp',n:'Teen Patti ♠️',d:'Chips only, no money'},
   {k:'chess',n:'Chess ♟️',d:'Classic, 2 players'},
@@ -1289,10 +1306,11 @@ function fitBoard(){
     const nh=Math.max(140,hgt-over-2);b.style.width=Math.floor(w*nh/hgt)+'px';b.style.marginLeft=b.style.marginRight='auto'});
 }
 addEventListener('resize',()=>fitBoard());
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(narrow()&&!(a&&a.matches('input,textarea'))&&(scrollY||scrollX))scrollTo(0,0)},150));
 function renderGame(){
   const g=game,B=$('#gboard'),F=$('#gfoot');
   document.querySelectorAll('#picks button').forEach(b=>b.classList.toggle('on',!!g&&b.dataset.g===g.type));
-  $('#gpanel').classList.toggle('has',!!(g&&g.type));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
+  $('#gpanel').classList.toggle('has',!!(g&&g.type));$('#gscroll').classList.toggle('side',!!g&&(['chess','ttt','c4'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
   if(!g||!g.type){B.innerHTML='';F.innerHTML='';$('#gstat').textContent='Pick a game to start';return}
   let foot='<button data-act="new">New game</button>';
   if(g.type==='ttt'){
@@ -2006,8 +2024,8 @@ $('#gboard').addEventListener('click',e=>{
 });
 
 /* ================= calls (up to 4 people) ================= */
-const MAXC=4;
-let C=null,callParts={},inCall=false,callId=null,callKind='video',local=null,pcs={},tiles={},unsubs=[],seenIce=new Set(),pend={},handling=new Set(),facing='user',callStart=0,iceCache=null,duckVol=null,incoming=null,ringT=0,ringTone=0,timerI=0;
+const MAXC=6;
+let C=null,callParts={},inCall=false,callId=null,callKind='video',local=null,pcs={},tiles={},unsubs=[],seenIce=new Set(),pend={},handling=new Set(),facing='user',callStart=0,iceCache=null,duckVol=null,incoming=null,ringT=0,ringTone=0,timerI=0,hbI=0;
 const declined=new Set();
 const CAM_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3zM3 3l18 18"/></svg>';
 const CAM_ON=$('#ccam').innerHTML,MIC_ON=$('#cmic').innerHTML;
@@ -2025,13 +2043,16 @@ async function getIce(){
   return base;
 }
 const media=k=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:k==='audio'?false:{facingMode:facing,width:{ideal:640},height:{ideal:480}}});
-const peersInCall=()=>Object.fromEntries(Object.entries(callParts).filter(([k,x])=>k!==uid&&x&&x.id===callId));
-const countIn=id=>Object.values(callParts).filter(x=>x&&x.id===id).length;
+const freshP=x=>x&&T.now()-(x.t||0)<75000;
+const peersInCall=()=>Object.fromEntries(Object.entries(callParts).filter(([k,x])=>k!==uid&&freshP(x)&&x.id===callId));
+const countIn=id=>Object.entries(callParts).filter(([k,x])=>k!==uid&&freshP(x)&&x.id===id).length+(inCall&&callId===id?1:0);
 const pnameAny=id=>callParts[id]?.n||members[id]?.n||'Friend';
 function startTimer(){clearInterval(timerI);$('#ctime').hidden=false;const f=()=>{if(!callStart)return;const s=Math.floor((Date.now()-callStart)/1000);$('#ctime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};f();timerI=setInterval(f,1000)}
 function showCall(){
   const ui=$('#callui');ui.hidden=false;ui.classList.toggle('audio',callKind==='audio');$('#ctime').hidden=true;
   $('#lv').srcObject=local;$('#lv').play().catch(()=>{});
+  if(narrow()){const v=document.querySelector('#player .vid').getBoundingClientRect();ui.style.transition='none';ui.style.transform='';
+    requestAnimationFrame(()=>{const r=ui.getBoundingClientRect();ui.style.transform=`translate(${Math.round(v.left+6-r.left)}px, ${Math.round(v.top+6-r.top)}px)`})}
   $('#cmic').innerHTML=MIC_ON;$('#ccam').innerHTML=CAM_ON;$('#cmic').classList.remove('off');$('#ccam').classList.remove('off');
   layoutTiles();
 }
@@ -2057,13 +2078,20 @@ function duck(on){
   if(!on&&duckVol!=null){player.setVolume(duckVol);duckVol=null}
 }
 function tip(){if(M&&M.pl){$('#ctip').hidden=false;setTimeout(()=>$('#ctip').hidden=true,7000)}}
-async function connectTo(p,initiator){
-  if(pcs[p])return pcs[p];
-  const pc=new RTCPeerConnection({iceServers:await getIce()});
+const pcsP={};
+function connectTo(p,initiator){
+  if(pcs[p])return Promise.resolve(pcs[p]);
+  if(pcsP[p])return pcsP[p];
+  return pcsP[p]=connectTo2(p,initiator).finally(()=>{delete pcsP[p]});
+}
+async function connectTo2(p,initiator){
+  const ice=await getIce();if(pcs[p])return pcs[p];
+  const pc=new RTCPeerConnection({iceServers:ice});
   if(!inCall){pc.close();return null}
   pcs[p]=pc;pend[p]=pend[p]||[];
   local.getTracks().forEach(t=>pc.addTrack(t,local));
   pc.ontrack=e=>addTile(p,e.streams[0]);
+  tuneBitrate();
   const id=callId;
   pc.onicecandidate=e=>{if(e.candidate&&inCall&&callId===id)T.push(R+'/cice/'+id+'/'+uid+'~'+p,JSON.parse(JSON.stringify(e.candidate.toJSON())))};
   pc.onconnectionstatechange=()=>{
@@ -2071,15 +2099,18 @@ async function connectTo(p,initiator){
     if(s==='connected'){cstat('');if(!callStart){callStart=Date.now();startTimer()}duck(true)}
     if(s==='failed'){removePeer(p);if(!Object.keys(pcs).length){cstat("Couldn't connect on this network");setTimeout(()=>hangup(),2500)}}
   };
-  if(initiator){const o=await pc.createOffer();await pc.setLocalDescription(o);T.set(R+'/sig/'+id+'/'+uid+'~'+p,{o:{type:o.type,sdp:o.sdp}})}
+  if(initiator&&pc.signalingState==='stable'){const o=await pc.createOffer();await pc.setLocalDescription(o);T.set(R+'/sig/'+id+'/'+uid+'~'+p,{o:{type:o.type,sdp:o.sdp}})}
   return pc;
 }
 async function setRemote(p,d){const pc=pcs[p];if(!pc)return;await pc.setRemoteDescription(d);(pend[p]||[]).splice(0).forEach(c=>pc.addIceCandidate(c).catch(()=>{}))}
 async function onSig(v){
   for(const[key,x]of Object.entries(v)){
     const[a,b]=key.split('~');if(!x)continue;
-    if(b===uid&&x.o&&!x.a&&!handling.has(key)){
-      handling.add(key);
+    const hk=key+':'+(x.r||0);
+    if(b===uid&&x.o&&!x.a&&!handling.has(hk)){
+      handling.add(hk);
+      const ex=pcs[a];
+      if(ex&&ex.signalingState==='have-local-offer'){if(uid<a)continue;try{await ex.setLocalDescription({type:'rollback'})}catch(e){}}
       try{const pc=await connectTo(a,false);if(!pc)continue;await setRemote(a,x.o);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);T.update(R+'/sig/'+callId+'/'+key,{a:{type:ans.type,sdp:ans.sdp}})}catch(e){console.warn(e)}
     }
     if(a===uid&&x.a&&pcs[b]&&!pcs[b].remoteDescription&&!handling.has(key+'a')){handling.add(key+'a');setRemote(b,x.a).catch(()=>{})}
@@ -2094,6 +2125,23 @@ function onIce(v){
     }
   }
 }
+const offT={};
+function heal(){
+  // self-repair for group calls: resend unanswered offers and connect to anyone we missed
+  const here=peersInCall();
+  for(const p of Object.keys(here)){
+    const pc=pcs[p];
+    if(!pc){if(uid<p)connectTo(p,true);continue}
+    if(pc.signalingState==='have-local-offer'&&pc.localDescription){offT[p]=(offT[p]||0)+1;if(offT[p]>=2){offT[p]=0;T.set(R+'/sig/'+callId+'/'+uid+'~'+p,{o:{type:pc.localDescription.type,sdp:pc.localDescription.sdp},r:Date.now()})}}
+    else offT[p]=0;
+    if(['failed','closed'].includes(pc.connectionState)){removePeer(p);if(uid<p)connectTo(p,true)}
+  }
+}
+function tuneBitrate(){
+  // in bigger calls send lighter video so every phone can keep up
+  const n=Object.keys(pcs).length,max=n>=3?220000:n===2?450000:900000;
+  for(const pc of Object.values(pcs))for(const s of pc.getSenders()){if(!s.track||s.track.kind!=='video')continue;try{const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=max;s.setParameters(p).catch(()=>{})}catch(e){}}
+}
 function removePeer(p){try{pcs[p]&&pcs[p].close()}catch(e){}delete pcs[p];removeTile(p)}
 function syncParts(){
   if(!inCall)return;
@@ -2106,6 +2154,7 @@ async function enterCall(id,kind){
   callId=id;callKind=kind;inCall=true;
   await T.set(R+'/callp/'+uid,{n:myName,id,t:T.now()});
   T.onDisc(R+'/callp/'+uid,null);
+  clearInterval(hbI);let tick=0;hbI=setInterval(()=>{if(!inCall||!R)return;tick++;if(tick%4===0)T.set(R+'/callp/'+uid,{n:myName,id:callId,t:T.now()});heal()},5000);
   unsubs.push(T.on(R+'/sig/'+id,v=>onSig(v||{})));
   unsubs.push(T.on(R+'/cice/'+id,v=>onIce(v||{})));
   showCall();renderOngoing();
@@ -2125,7 +2174,7 @@ async function startCall(kind){
 }
 async function joinCall(v){
   hideIncoming();if(!v||inCall)return;declined.add(v.id);
-  if(countIn(v.id)>=MAXC){toast('This call is full (4 people max).');alert2('This call is full (4 people max).');return}
+  if(countIn(v.id)>=MAXC){alert2('This call is full ('+MAXC+' people max).');return}
   const kind=v.kind==='audio'?'audio':'video';
   try{local=await media(kind)}catch(e){T.update(R+'/call/dec',{[uid]:true});alert2(kind==='audio'?'Allow the microphone to join voice calls.':'Allow camera and microphone to join video calls.');return}
   await enterCall(v.id,kind);cstat('Connecting…');
@@ -2145,7 +2194,7 @@ function hangup(){
   leave();
 }
 function leave(){
-  clearTimeout(ringT);clearInterval(timerI);
+  clearTimeout(ringT);clearInterval(timerI);clearInterval(hbI);
   unsubs.splice(0).forEach(u=>{try{u()}catch(e){}});
   Object.keys(pcs).forEach(removePeer);Object.keys(tiles).forEach(removeTile);
   if(local)local.getTracks().forEach(t=>t.stop());local=null;
@@ -2326,16 +2375,17 @@ function renderDaily(){
   const others=ans.filter(([k])=>k!==uid);
   $('#dlist').innerHTML=mine?ans.map(([k,v])=>`<li><b>${esc(k===uid?'You':(members[k]?.n||'Friend'))}</b> ${esc(v.a)}</li>`).join('')+(others.length?'':'<li class="mut">Waiting for the others to answer… their answers appear here.</li>'):(others.length?`<li class="mut">${others.length} answered. Answer to see what they said 👀</li>`:'');
   $('#dshare').hidden=!(mine&&others.length);
-  if(dailyOpen===null)dailyOpen=false;
+  dailyOpen=true;
   box.classList.toggle('min',!dailyOpen);
   const st=mine?(others.length?'Answers in ✓':'Answered ✓'):(others.length?others.length+' answered 👀':'Tap to answer');
-  $('#dtop .dl').innerHTML=dailyOpen?`Today's question · <span>${esc(st)}</span> <span class="dx">▲</span>`:`💬 <b>${esc(qOfDay())}</b> <span>· ${esc(st)}</span>`;
+  $('#dtop .dl').innerHTML=dailyOpen?`Today's question · <span>${esc(st)}</span>`:`💬 <b>${esc(qOfDay())}</b> <span>· ${esc(st)}</span>`;
   box.hidden=false;
 }
-$('#dtop').onclick=e=>{if(e.target.closest('#streak'))return;dailyOpen=!dailyOpen;renderDaily()};
+$('#dslot').append($('#daily'));
+$('#dclose').onclick=()=>$('#dsheet').hidden=true;$('#dsheet').addEventListener('click',e=>{if(e.target.id==='dsheet')$('#dsheet').hidden=true});
 $('#dform').addEventListener('submit',e=>{e.preventDefault();const v=$('#dans').value.trim().slice(0,140);if(!v)return;$('#dans').value='';dailyOpen=true;T.set(R+'/daily/'+dayKey()+'/'+uid,{a:v,t:T.now()});markDay()});
 $('#dshare').onclick=()=>{const ans=Object.entries(daily).filter(([,v])=>v&&v.a);shareCard({emoji:'💬',title:qOfDay(),sub:'Our answers',lines:ans.map(([k,v])=>realName(k)+': '+v.a)})};
-$('#streak').onclick=()=>{if(streakN>=2)shareCard({emoji:'🔥',title:`${streakN}-day streak!`,sub:Object.keys(members).map(realName).slice(0,4).join(' & '),lines:['Chatting, vibing & playing every day']});else toast('Chat, play or answer the daily question together every day to build a streak 🔥')};
+$('#streak').onclick=()=>{if(streakN>=2)shareCard({emoji:'🔥',title:`${streakN}-day streak!`,sub:Object.keys(members).map(realName).slice(0,4).join(' & '),lines:['Chatting, vibing & playing every day']});else ctoast('🔥 Chat, play or answer the daily question together every day to build a streak')};
 let streakDay='';
 function watchDaily(){
   const k=dayKey();if(streakDay===k)return;streakDay=k;
@@ -2552,6 +2602,7 @@ function menuItems(){
     {k:'sound',ic:'🔊',t:'Sounds',s:'Chimes for messages, games and wins',sw:!muted()},
     ...(inst?[]:[{k:'install',ic:'📲',t:'Add Yaarana to Home Screen',s:'Opens like an app, full screen'}]),
     {sep:1},
+    {k:'daily',ic:'💬',t:"Today's question",s:daily[uid]?'Answered ✓ See what others said':'Answer together to keep your streak'},
     {k:'streak',ic:'🔥',t:'Share our streak',s:streakN?streakN+'-day streak':'Start one by chatting daily'},
     {k:'newroom',ic:'➕',t:'Create a new room',s:'Start a fresh room for another group'},
     {k:'rooms',ic:'🏠',t:'All rooms',s:'Switch to another room'},
@@ -2587,6 +2638,7 @@ $('#menusheet').addEventListener('click',async e=>{
     else{close();ctoast(isIOS?'Tap Share ⬆️ then “Add to Home Screen”':'Open your browser menu ⋮ then “Add to Home screen”')}
   }
   if(k==='streak'){close();$('#streak').click()}
+  if(k==='daily'){close();renderDaily();$('#dsheet').hidden=false}
   if(k==='rooms'){close();goHome()}
   if(k==='help'){close();location.href='mailto:junejainc@gmail.com?subject='+encodeURIComponent('Yaarana feedback')}
   if(k==='google'){close();googleIn()}
