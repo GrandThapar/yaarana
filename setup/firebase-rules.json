@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && (data.child('meta/approve').val() !== true || data.child('members/' + auth.uid).exists())",
+        ".write": "auth != null && (data.child('meta/approve').val() !== true || data.child('members/' + auth.uid).exists())",
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (data.exists() || root.child('rooms/' + $room + '/meta/approve').val() !== true)"
+          }
+        },
+        "knock": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && !newData.child('st').exists()"
+          }
+        },
+        "msgs": { ".indexOn": ["t"] }
+      }
+    },
+    "cache": {
+      "$key": { ".read": "auth != null", ".write": "auth != null" }
+    },
+    "users": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" }
+    }
+  }
+}
