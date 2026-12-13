@@ -372,6 +372,11 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 .upick{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;font-weight:700;color:var(--plum)}
 .upick button{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;background:var(--uc)}
 .ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,320px);margin:0 auto}
+.dwb{display:block;width:min(100%,440px);aspect-ratio:1;margin:0 auto;background:#efe6fb;border-radius:16px;touch-action:manipulation}
+.dwb .dc{fill:#fffaf6;cursor:pointer}.dwb .dc.ga{fill:#ffe1dc}.dwb .dc.gb{fill:#e6dcfb}.dwb .dc.can{fill:#ffd9cc;stroke:#ff8a70;stroke-width:.5}
+.dwb .dw{filter:drop-shadow(0 .3px .4px #0003)}.dwb .dwp{opacity:.9;stroke:#fff;stroke-width:.4;animation:dwblink 1s ease-in-out infinite}@keyframes dwblink{50%{opacity:.45}}.dwb .dwp.bad{fill:#bbb!important;opacity:.6}
+.dwb .dp{stroke:#fff;stroke-width:.8;pointer-events:none;filter:drop-shadow(0 .6px .8px #0004)}.dwb .dp.cur{stroke:#fff3a8;stroke-width:1}
+.dwinfo{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.dwinfo span{display:flex;align-items:center;gap:5px;padding:4px 8px;white-space:nowrap;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pc) 40%,#fff);font-size:12.5px;font-weight:700}.dwinfo i{width:10px;height:10px;border-radius:50%;background:var(--pc)}
 .ttt{container-type:inline-size}
 .ttt button{aspect-ratio:1;border-radius:min(22px,7cqw);font-size:min(48px,14cqw);min-height:0;padding:0;font-weight:800;background:#faf7fd}
 .ttt .X{color:var(--acc)}.ttt .O{color:var(--sup)}
@@ -474,12 +479,30 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
   .gscroll.side>#picks{grid-column:1/-1}
   .gscroll.side>#gstat{grid-area:stat}
   .gscroll.side>#gboard{display:contents}
-  .gscroll.side #lboard,.gscroll.side .chess,.gscroll.side .c4,.gscroll.side .ttt{grid-area:board;margin:0!important;justify-self:center;align-self:start}
+  .gscroll.side #lboard,.gscroll.side .chess,.gscroll.side .c4,.gscroll.side .ttt,.gscroll.side .dwb{grid-area:board;margin:0!important;justify-self:center;align-self:start}
   .gscroll.side .c4+p{display:none}
+  .gscroll.side .dwinfo{grid-area:die;flex-direction:column;align-items:stretch;margin:0 0 8px}
   .gscroll.side .lbar{grid-area:die;flex-direction:column;gap:6px;margin:0 0 8px;align-items:center}
   .gscroll.side .lnote{max-width:none;text-align:center;font-size:12px;line-height:1.25}
   .gscroll.side>#gfoot{grid-area:foot;flex-direction:column;flex-wrap:nowrap;overflow:visible;margin:0;padding:0;gap:6px;align-self:start}
   .gscroll.side>#gfoot button{width:100%;white-space:normal!important;min-height:34px;padding:4px 6px;font-size:12px;line-height:1.2;border-radius:14px}
+  /* card games: table on the left, action buttons in a side column */
+  main[data-tab=play] .gscroll.side2{display:grid;grid-template-columns:minmax(0,1fr) 92px;column-gap:8px;align-content:start}
+  .gscroll.side2>h2{display:none}.gscroll.side2>#picks{grid-column:1/-1}
+  .gscroll.side2>#gstat{grid-column:1/-1}
+  .gscroll.side2>#gboard{grid-column:1;min-width:0}
+  .gscroll.side2>#gfoot{grid-column:2;grid-row:2/span 3;flex-direction:column;flex-wrap:nowrap;overflow:visible;margin:0;padding:0;gap:6px;align-self:start}
+  .gscroll.side2>#gfoot button{width:100%;white-space:normal!important;min-height:36px;padding:4px 6px;font-size:12.5px;line-height:1.2;border-radius:14px}
+  main[data-tab=play] .tpot{grid-template-columns:auto auto 1fr;align-items:baseline;gap:8px;padding:6px 12px;border-radius:14px;text-align:left}
+  main[data-tab=play] .tpot b{font-size:22px}main[data-tab=play] .tpot span{text-align:right}
+  main[data-tab=play] .tplist{gap:5px;margin:6px 0}
+  main[data-tab=play] .tpp{padding:5px 10px;border-radius:14px}main[data-tab=play] .tpn small{font-size:11.5px}
+  main[data-tab=play] .pcard{width:22px;height:31px;font-size:10px;border-radius:5px}main[data-tab=play] .pcard i{font-size:11px}
+  main[data-tab=play] .pcard.bg{width:42px;height:58px;font-size:17px;border-radius:9px}main[data-tab=play] .pcard.bg i{font-size:19px}
+  main[data-tab=play] .tlog{margin:4px 0;font-size:12.5px}main[data-tab=play] .myh{gap:4px;margin-top:2px}main[data-tab=play] .res{margin-top:6px;padding:8px 10px;font-size:13px}
+  main[data-tab=play] .uopp{gap:4px}main[data-tab=play] .uopp .pchip{min-height:30px;padding:3px 10px;font-size:12.5px}
+  main[data-tab=play] .utable{gap:12px;margin:8px 0 2px}main[data-tab=play] .uc{width:48px;height:70px;font-size:19px;border-radius:11px}main[data-tab=play] .uc.top{width:56px;height:82px;font-size:22px}
+  main[data-tab=play] .uhand .uc{width:44px;height:64px;font-size:17px}main[data-tab=play] .uhand{padding:8px 2px 6px}
   /* the room never scrolls as a page on phones */
   #app:not([hidden]){position:fixed;inset:0;height:auto!important}
   .gswitch{display:none}main[data-tab=play] #gpanel.has .gswitch{display:inline-flex}
@@ -1206,6 +1229,7 @@ $('#queue').addEventListener('click',e=>{
 /* ================= games ================= */
 const GAMES=[
   {k:'ludo',n:'Ludo',d:'2 to 4 players'},
+  {k:'wall',n:'Deewar 🧱',d:'Race across, block with walls'},
   {k:'gts',n:'Guess the Song 🎧',d:'Name it before others'},
   {k:'tod',n:'Truth or Dare 😈',d:'Cute or bold'},
   {k:'dg',n:'Draw & Guess 🎨',d:'Best with 3+'},
@@ -1251,6 +1275,7 @@ function startGame(k,keep){
   if(LOBBY[k]){g.pl=keep&&game&&game.pl?arr(game.pl):[uid];g.started=false;if(k==='tp'&&keep&&game&&game.chips){g.chips=game.chips;g.dealer=game.dealer??-1}}
   if(k==='tod'){g.cur=uid;g.kind='-';g.lvl=(keep&&game&&game.lvl)||'cute';g.seen=[]}
   if(k==='gts')g.phase='setup';
+  if(k==='wall'){g.p=prev?{A:game.p.B||uid,B:game.p.A||'-'}:{A:uid,B:'-'};g.turn='A';g.win='-';g.pos={A:[DN-1,4],B:[0,4]};g.walls=[];g.wl={A:DWALLS,B:DWALLS};dwMode=false;dwPrev=null}
   if(k==='ludo'){g.seats=keep&&game&&game.seats?{...game.seats}:{R:uid,G:'-',Y:'-',B:'-'};g.started=false;g.win='-'}
   if(keep&&game&&game.bh)g.bh=game.bh;
   saveGame(g);
@@ -1313,7 +1338,7 @@ function antPlay(song){
 function fitBoard(){
   // phones: shrink the board so the whole game fits without scrolling
   const S=$('#gscroll');if(!S)return;
-  const b=S.querySelector('#lboard,.chess,.snl,.c4,.ttt,#dgc');if(!b)return;
+  const b=S.querySelector('#lboard,.chess,.snl,.c4,.ttt,.dwb,#dgc');if(!b)return;
   if(!(narrow()&&tab==='play')){b.style.width='';return}
   if(b.style.width&&+b.dataset.fit===S.clientHeight&&S.scrollHeight<=S.clientHeight+1)return;
   b.style.width='';b.dataset.fit=S.clientHeight;
@@ -1326,7 +1351,8 @@ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.active
 function renderGame(){
   const g=game,B=$('#gboard'),F=$('#gfoot');
   document.querySelectorAll('#picks button').forEach(b=>b.classList.toggle('on',!!g&&b.dataset.g===g.type));
-  $('#gpanel').classList.toggle('has',!!(g&&g.type));$('#gscroll').classList.toggle('side',!!g&&!$('#gpanel').classList.contains('pick')&&(['chess','ttt','c4'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
+  $('#gpanel').classList.toggle('has',!!(g&&g.type));{const s2=!!g&&!$('#gpanel').classList.contains('pick')&&['tp','uno'].includes(g.type)&&!!g.started;$('#gscroll').classList.toggle('side2',s2)}
+  $('#gscroll').classList.toggle('side',!!g&&!$('#gpanel').classList.contains('pick')&&(['chess','ttt','c4','wall'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
   if(!g||!g.type){B.innerHTML='';F.innerHTML='';$('#gstat').textContent='Pick a game to start';return}
   let foot='<button data-act="new">New game</button>';
   if(g.type==='ttt'){
@@ -1760,10 +1786,118 @@ function unoRender(g,B){
   return (!empty(g.win)?'<button class="pri" data-act="rematch">Rematch</button><button data-act="share">Share 📸</button>':'')+(myT&&g.drew?'<button class="pri" data-x="upass">Pass</button>':'')+offBtn(g)+'<button data-act="new">New game</button>';
 }
 
+/* ================= Deewar (race across, block with walls) ================= */
+const DN=9,DWALLS=10,DCOL={A:'#ff6b6b',B:'#8b6cf0'};
+let dwMode=false,dwPrev=null;
+const dwKey=w=>w.o+w.r+'-'+w.c;
+function dwSet(ws){const s=new Set();for(const w of ws)s.add(dwKey(w));return s}
+function dwBlocked(S,r,c,dr,dc){
+  if(dr===1)return S.has('h'+r+'-'+c)||S.has('h'+r+'-'+(c-1));
+  if(dr===-1)return S.has('h'+(r-1)+'-'+c)||S.has('h'+(r-1)+'-'+(c-1));
+  if(dc===1)return S.has('v'+r+'-'+c)||S.has('v'+(r-1)+'-'+c);
+  return S.has('v'+r+'-'+(c-1))||S.has('v'+(r-1)+'-'+(c-1));
+}
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]],inD=(r,c)=>r>=0&&r<DN&&c>=0&&c<DN;
+function dwDist(S,from,goal){ // shortest path length to the goal row, ignoring pawns
+  const q=[[from[0],from[1],0]],seen=new Set([from[0]*DN+from[1]]);
+  while(q.length){const[r,c,d]=q.shift();if(r===goal)return d;
+    for(const[dr,dc]of DIRS){const nr=r+dr,nc=c+dc;if(!inD(nr,nc)||dwBlocked(S,r,c,dr,dc)||seen.has(nr*DN+nc))continue;seen.add(nr*DN+nc);q.push([nr,nc,d+1])}}
+  return 99;
+}
+const dwGoal=k=>k==='A'?0:DN-1;
+function dwMoves(g,k){
+  const S=dwSet(arr(g.walls)),me=obj(g.pos)[k],op=obj(g.pos)[k==='A'?'B':'A'],out=[];
+  for(const[dr,dc]of DIRS){const nr=me[0]+dr,nc=me[1]+dc;if(!inD(nr,nc)||dwBlocked(S,me[0],me[1],dr,dc))continue;
+    if(nr===op[0]&&nc===op[1]){ // jump over the other pawn, or sideways if a wall is behind it
+      const jr=nr+dr,jc=nc+dc;
+      if(inD(jr,jc)&&!dwBlocked(S,nr,nc,dr,dc))out.push([jr,jc]);
+      else for(const[sr,sc]of dr?[[0,1],[0,-1]]:[[1,0],[-1,0]]){const xr=nr+sr,xc=nc+sc;if(inD(xr,xc)&&!dwBlocked(S,nr,nc,sr,sc))out.push([xr,xc])}
+    }else out.push([nr,nc]);}
+  return out;
+}
+function dwWallOk(g,w){
+  if(w.r<0||w.r>DN-2||w.c<0||w.c>DN-2)return false;
+  const ws=arr(g.walls),S=dwSet(ws);
+  if(S.has(dwKey(w)))return false;
+  if(w.o==='h'&&(S.has('h'+w.r+'-'+(w.c-1))||S.has('h'+w.r+'-'+(w.c+1))||S.has('v'+w.r+'-'+w.c)))return false;
+  if(w.o==='v'&&(S.has('v'+(w.r-1)+'-'+w.c)||S.has('v'+(w.r+1)+'-'+w.c)||S.has('h'+w.r+'-'+w.c)))return false;
+  S.add(dwKey(w));const p=obj(g.pos);
+  return dwDist(S,p.A,0)<99&&dwDist(S,p.B,DN-1)<99;
+}
+function dwMove(g,k,to,by){
+  const pos={...obj(g.pos),[k]:to},win=to[0]===dwGoal(k)?k:'-';
+  const n={...g,pos,p:{...g.p,[k]:by},turn:k==='A'?'B':'A',win,last:'m'};saveGame(n);dwPrev=null;dwMode=false;
+  if(win!=='-')post('🏆 '+(isBot(by)?BOTN[by]:myName)+' won Deewar',1);
+}
+function dwPlace(g,k,w,by){
+  const wl={...obj(g.wl)};if((wl[k]??DWALLS)<=0||!dwWallOk(g,w))return false;wl[k]=(wl[k]??DWALLS)-1;
+  saveGame({...g,walls:[...arr(g.walls),{o:w.o,r:w.r,c:w.c,k}],wl,p:{...g.p,[k]:by},turn:k==='A'?'B':'A',last:'w'});dwPrev=null;dwMode=false;return true;
+}
+function dwTap(r,c){
+  const g=game;if(!g||g.type!=='wall'||!empty(g.win))return;const k=mySeat(g,['A','B']);if(k!==g.turn)return;
+  if(dwMode){dwPrev={o:dwPrev?dwPrev.o:'h',r:Math.min(r,DN-2),c:Math.min(c,DN-2)};renderGame();return}
+  if(dwMoves(g,k).some(m=>m[0]===r&&m[1]===c))dwMove(g,k,[r,c],uid);
+}
+function dwBoard(g){
+  const k=mySeat(g,['A','B']),myT=empty(g.win)&&k===g.turn,flip=g.p.B===uid&&g.p.A!==uid,pos=obj(g.pos);
+  const mv=myT&&!dwMode?dwMoves(g,k):[],T=(r,c)=>flip?[DN-1-r,DN-1-c]:[r,c];
+  let s='';
+  for(let r=0;r<DN;r++)for(let c=0;c<DN;c++){const[y,x]=T(r,c),goalA=r===0,goalB=r===DN-1,can=mv.some(m=>m[0]===r&&m[1]===c);
+    s+=`<rect class="dc${goalA?' ga':''}${goalB?' gb':''}${can?' can':''}" data-x="dwtap" data-v="${r},${c}" x="${x*10+.6}" y="${y*10+.6}" width="8.8" height="8.8" rx="1.6"/>`}
+  const wrect=(w,cls,col)=>{let x,y,W,H;
+    if(w.o==='h'){const[y0,x0]=T(w.r,w.c),[y1,x1]=T(w.r+1,w.c+1);x=Math.min(x0,x1)*10+.4;y=(Math.max(y0,y1))*10-1;W=19.2;H=2}
+    else{const[y0,x0]=T(w.r,w.c),[y1,x1]=T(w.r+1,w.c+1);x=(Math.max(x0,x1))*10-1;y=Math.min(y0,y1)*10+.4;W=2;H=19.2}
+    return`<rect class="${cls}" x="${x}" y="${y}" width="${W}" height="${H}" rx="1" fill="${col}"/>`};
+  for(const w of arr(g.walls))s+=wrect(w,'dw',DCOL[w.k]||'#3b2463');
+  if(dwMode&&dwPrev)s+=wrect(dwPrev,'dwp'+(dwWallOk(g,dwPrev)?'':' bad'),DCOL[k]);
+  for(const kk of['A','B']){const p=pos[kk];if(!p)continue;const[y,x]=T(p[0],p[1]);s+=`<circle class="dp${kk===g.turn&&empty(g.win)?' cur':''}" cx="${x*10+5}" cy="${y*10+5}" r="3.3" fill="${DCOL[kk]}"/>`}
+  return`<svg class="dwb" viewBox="0 0 90 90" role="img" aria-label="Deewar board">${s}</svg>`;
+}
+function wallRender(g,B){
+  const k=mySeat(g,['A','B']),myT=empty(g.win)&&k===g.turn,wl=obj(g.wl),left=wl[k]??DWALLS;
+  const lbl={A:'coral',B:'purple'};
+  $('#gstat').textContent=turnText(g,['A','B'],lbl)+(myT?(dwMode?' · tap a square to place a wall':' · move or place a wall'):'');
+  B.innerHTML=dwBoard(g)+`<div class="dwinfo">${['A','B'].map(kk=>`<span style="--pc:${DCOL[kk]}" title="${esc(empty(g.p[kk])?'Open':pname(g.p[kk]))}"><i></i>${esc(kk===k?'You':empty(g.p[kk])?'Open':pname(g.p[kk]).split(' ')[0])} 🧱${wl[kk]??DWALLS}</span>`).join('')}</div>`;
+  let f='';
+  if(myT){
+    if(!dwMode)f+=`<button class="pri" data-x="dwwall" ${left<=0?'disabled':''}>🧱 Place wall (${left})</button>`;
+    else{f+=`<button data-x="dwrot">↻ Turn wall</button><button class="pri" data-x="dwok" ${dwPrev&&dwWallOk(g,dwPrev)?'':'disabled'}>✓ Place</button><button data-x="dwcancel">✕ Cancel</button>`}
+  }
+  if(empty(g.win)&&['A','B'].some(kk=>empty(g.p[kk])))f=GOLUBTN+f;
+  if(!empty(g.win))f='<button class="pri" data-act="rematch">Rematch</button><button data-act="share">Share 📸</button>'+f;
+  return f+(dwMode?'':'<button data-act="new">New game</button>');
+}
+function dwAct(a,v){
+  const g=game;if(!g||g.type!=='wall')return;const k=mySeat(g,['A','B']);
+  if(a==='dwtap'){const[r,c]=String(v).split(',').map(Number);dwTap(r,c)}
+  if(a==='dwwall'){dwMode=true;const p=obj(g.pos)[g.turn==='A'?'B':'A']||[4,4];dwPrev={o:'h',r:Math.min(Math.max(g.turn==='A'?p[0]:p[0]-1,0),DN-2),c:Math.min(Math.max(p[1]-1,0),DN-2)};renderGame()}
+  if(a==='dwrot'&&dwPrev){dwPrev={...dwPrev,o:dwPrev.o==='h'?'v':'h'};renderGame()}
+  if(a==='dwcancel'){dwMode=false;dwPrev=null;renderGame()}
+  if(a==='dwok'&&dwPrev&&k===g.turn){if(!dwPlace(g,k,dwPrev,uid))ctoast('A wall can’t go there')}
+}
+function botWall(){
+  const g=game;if(!g||g.type!=='wall'||!empty(g.win))return;const k=g.turn,id=g.p[k];if(!isBot(id))return;
+  const o=k==='A'?'B':'A',S=dwSet(arr(g.walls)),pos=obj(g.pos),myD=dwDist(S,pos[k],dwGoal(k)),opD=dwDist(S,pos[o],dwGoal(o)),left=obj(g.wl)[k]??DWALLS;
+  // block when the other player is ahead or about to win
+  if(left>0&&(opD<myD||opD<=2)&&Math.random()<.85){
+    let best=null,bv=0;
+    for(let r=0;r<DN-1;r++)for(let c=0;c<DN-1;c++)for(const ori of['h','v']){
+      if(Math.abs(r-pos[o][0])>2||Math.abs(c-pos[o][1])>2)continue;
+      const w={o:ori,r,c};if(!dwWallOk(g,w))continue;const S2=dwSet([...arr(g.walls),w]);
+      const v=(dwDist(S2,pos[o],dwGoal(o))-opD)-(dwDist(S2,pos[k],dwGoal(k))-myD)*.8+Math.random()*.3;
+      if(v>bv){bv=v;best=w}}
+    if(best&&bv>=1){dwPlace(g,k,best,id);return}
+  }
+  const mv=dwMoves(g,k);let bm=mv[0],bd=99;
+  for(const m of mv){const d=m[0]===dwGoal(k)?-1:dwDist(S,m,dwGoal(k))+Math.random()*.4;if(d<bd){bd=d;bm=m}}
+  if(bm)dwMove(g,k,bm,id);
+}
+
 /* ================= new games: wiring ================= */
-const NEWG={snl:snlRender,tod:todRender,gts:gtsRender,dg:dgRender,tp:tpRender,uno:unoRender};
+const NEWG={wall:wallRender,snl:snlRender,tod:todRender,gts:gtsRender,dg:dgRender,tp:tpRender,uno:unoRender};
 function newAct(a,v){
   const g=game;if(!g)return;
+  if(['dwtap','dwwall','dwrot','dwok','dwcancel'].includes(a))return dwAct(a,v);
   if(['join','leave','unbot','addbot','start'].includes(a))return lobbyAct(a,v);
   if(a==='skipoff')return skipOff();
   if(a==='sroll')return snlRoll();
@@ -1809,7 +1943,7 @@ function g2Tick(){
 const GOLUBTN='<button class="pri golu" data-act="golu">Play with Golu 🐼</button>';
 function addGolu(){
   const g=game;if(!g)return;
-  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'){const ks=g.type==='ttt'?['X','O']:g.type==='c4'?['R','Y']:['w','b'],p={...g.p};
+  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'){const ks=g.type==='ttt'?['X','O']:g.type==='c4'?['R','Y']:g.type==='wall'?['A','B']:['w','b'],p={...g.p};
     if(!ks.some(k=>p[k]===uid)){const f=ks.find(k=>empty(p[k]));if(!f)return;p[f]=uid}
     const e=ks.find(k=>empty(p[k]));if(!e)return;p[e]='golu';saveGame({...g,p,bh:uid});ctoast('🐼 Golu joined. Go easy on him!')}
   if(g.type==='rps'){saveGame({...g,bot:true,bh:uid,picks:{}});ctoast('🐼 Golu is ready. Make your pick!')}
@@ -1866,6 +2000,7 @@ function botTick(){
   if((g.type==='ttt'||g.type==='c4')&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botPlace;wait=650+Math.random()*600}
   if(g.type==='ludo'&&g.started&&empty(g.win)&&isBot(g.seats[g.turn])){act=botLudo;wait=g.rolled?700:900}
   if(g.type==='chess'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botChess;wait=700}
+  if(g.type==='wall'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botWall;wait=900}
   if(g.type==='snl'&&g.started&&empty(g.win)&&isBot(arr(g.pl)[g.turn])){act=snlRoll;wait=1000}
   if(g.type==='uno'&&g.started&&empty(g.win)&&isBot(arr(g.pl)[g.turn])){act=unoBot;wait=1100}
   if(g.type==='tp'&&g.started&&g.phase==='bet'&&isBot(arr(g.pl)[g.turn])){act=tpBot;wait=1300}
@@ -2370,13 +2505,13 @@ async function shareCard(o){
 }
 $('#cclose').onclick=()=>$('#cardsheet').hidden=true;
 $('#cardsheet').addEventListener('click',e=>{if(e.target.id==='cardsheet')$('#cardsheet').hidden=true});
-const GNAME={gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Would You Rather'};
+const GNAME={wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Would You Rather'};
 function shareGame(){
   const g=game;if(!g)return;
   if((g.type==='snl'||g.type==='uno')&&!empty(g.win)){const gn=GNAME[g.type];return shareCard({emoji:g.type==='snl'?'🐍':'🃏',title:g.win===uid?`I won ${gn}! 🏆`:`${realName(g.win)} won ${gn}! 🏆`,sub:'Beat '+arr(g.pl).filter(k=>k!==g.win).map(realName).join(', ')})}
   if(g.type==='gts'||g.type==='dg'||g.type==='tp'){const sc=g.type==='tp'?obj(g.chips):obj(g.sc),ids=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]);return shareCard({emoji:{gts:'🎧',dg:'🎨',tp:'♠️'}[g.type],title:GNAME[g.type]+' leaderboard',sub:ids.slice(0,4).map(k=>realName(k)+' '+sc[k]+(g.type==='tp'?' chips':'')).join(' · ')})}
-  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'){
-    const keys=g.type==='ttt'?['X','O']:g.type==='c4'?['R','Y']:['w','b'],a=realName(g.p[keys[0]]),b=realName(g.p[keys[1]]);
+  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'){
+    const keys=g.type==='ttt'?['X','O']:g.type==='c4'?['R','Y']:g.type==='wall'?['A','B']:['w','b'],a=realName(g.p[keys[0]]),b=realName(g.p[keys[1]]);
     if(g.win==='draw')return shareCard({emoji:'🤝',title:`${a} and ${b} drew at ${GNAME[g.type]}`,sub:'Rematch tonight?'});
     const w=g.p[g.win],l=g.p[keys.find(k=>k!==g.win)];
     return shareCard({emoji:'🏆',title:w===uid?`I beat ${realName(l)} at ${GNAME[g.type]}! 😎`:`${realName(w)} beat ${realName(l)} at ${GNAME[g.type]}`,sub:'Think you can do better?'});
@@ -2472,7 +2607,7 @@ function checkResult(old,g){
   }
   if(g.type==='gts'&&g.phase==='rev'&&!(old&&old.phase==='rev'&&old.r===g.r&&old.at===g.at)){const m=obj(g.ans)[uid],s=arr(g.pool)[g.a]||{};if(m&&m.o===g.a){tune([659,784,988],.1);ctoast('🎯 Correct!')}else if(m)ctoast('😭 Nope! It was '+(s.ti||'').slice(0,40));return}
   if(g.type==='dg'&&g.phase==='rev'&&!(old&&old.phase==='rev'&&old.r===g.r&&old.at===g.at)){ctoast('🎨 It was “'+(g.word||'')+'”');return}
-  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='ludo'){
+  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'||g.type==='ludo'){
     if(empty(g.win)||(old&&old.at===g.at&&old.win===g.win))return;
     const key=g.type+g.at+g.win;if(celeKey===key)return;celeKey=key;
     const gn=GLABEL[g.type];
@@ -2507,10 +2642,10 @@ $('#ceagain').onclick=()=>{$('#cele').hidden=true;if(game)startGame(game.type,tr
 $('#ceshare').onclick=()=>shareGame();
 
 /* ================= game nudges ================= */
-const GLABEL={gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Vibe Check',ant:'Antakshari'};
+const GLABEL={wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Vibe Check',ant:'Antakshari'};
 function myTurn(g){
   if(!g||!g.type)return false;
-  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'){if(!empty(g.win))return false;const w=g.p&&g.p[g.turn];return w===uid||(empty(w)&&!Object.values(g.p||{}).includes(uid))}
+  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'){if(!empty(g.win))return false;const w=g.p&&g.p[g.turn];return w===uid||(empty(w)&&!Object.values(g.p||{}).includes(uid))}
   if(g.type==='ludo')return g.started?(empty(g.win)&&g.seats&&g.seats[g.turn]===uid):!Object.values(g.seats||{}).includes(uid);
   if(g.type==='rps')return !(g.picks||{})[uid];
   if(g.type==='wyr')return (g.picks||{})[uid]==null;
