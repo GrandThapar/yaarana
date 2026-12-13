@@ -167,7 +167,24 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
 #player.mini #pp{width:48px;height:48px}
 @media(max-width:820px){#player .in{grid-template-columns:minmax(0,1fr);gap:8px}
   #player .now{display:none}#mtitle{font-size:17px;-webkit-line-clamp:1;margin-top:0}#mby{margin:0 0 4px;font-size:12.5px}
-  #player .ctl{margin:4px 0 6px;gap:12px}#player .pills button{min-height:34px}}
+  #player .ctl{margin:4px 0 6px;gap:12px}#player .pills button{min-height:34px}
+  /* phone: player on top half, chat on bottom half, no page scrolling */
+  #app:not([hidden]){height:100dvh!important;min-height:0!important;overflow:hidden}
+  #player{padding:8px 12px 0}
+  #player .in{padding:8px;gap:6px}
+  #player .vid{max-height:none;border-radius:14px}
+  #player .in>div:last-child{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:center}
+  #player .in>div:last-child>*{grid-column:1/-1}
+  #mtitle{font-size:16px}#mby{margin:0;font-size:12px}
+  #pbox:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+  #pbox .times{display:contents}#tcur{order:0}#prog{order:1}#tdur{order:2}
+  #player .ctl{grid-column:1!important;justify-content:flex-start;margin:0;gap:2px}
+  #player .pills{grid-column:2!important;margin:0}
+  #player #pp{width:46px;height:46px}#player #pp svg{width:22px;height:22px}#player .ib{width:40px;height:40px}#player .ib svg{width:22px;height:22px}
+  .tabs{margin:8px 12px 0!important}
+  main{flex:1 1 0!important;min-height:0!important;padding:8px 12px 10px!important;grid-template-rows:minmax(0,1fr)}
+  .panel{height:auto!important;min-height:0!important}
+}
 #minibar{position:fixed;left:50%;transform:translateX(-50%);top:var(--hh,62px);z-index:4;width:min(calc(100% - 20px),560px);display:flex;align-items:center;gap:6px;padding:6px 6px 6px 8px;border-radius:18px;background:#fffdfef0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px #7b68ee2e,inset 0 0 0 1px #efe6f6;animation:up .2s ease backwards}
 #minibar[hidden]{display:none}
 .mbt{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:10px;padding:0 6px;background:transparent;box-shadow:none;text-align:left}
@@ -886,7 +903,7 @@ const target=m=>Math.max(0,(m.pos||0)+(m.pl?(T.now()-(m.at||0))/1000:0));
 function loadYT(){
   window.onYouTubeIframeAPIReady=()=>{
     player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,controls:0,rel:0,modestbranding:1,disablekb:1,fs:0,iv_load_policy:3},
-      events:{onReady:()=>{ytReady=true;applyMusic();renderMusic()},onStateChange:onYTState,onError:onYTErr}});
+      events:{onReady:()=>{['playVideo','pauseVideo','seekTo','loadVideoById','cueVideoById','stopVideo'].forEach(f=>{const o=player[f].bind(player);player[f]=(...a)=>{ownT=Date.now();return o(...a)}});ytReady=true;applyMusic();renderMusic()},onStateChange:onYTState,onError:onYTErr}});
   };
   const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=ytFail;document.head.append(s);
   setTimeout(()=>{if(!ytReady)ytFail()},15000);
@@ -928,7 +945,15 @@ function renderMusic(){
   $('#nxt').disabled=!M;
   $('#joinm').hidden=!(M&&M.pl&&!unlocked&&ytReady);
 }
+let ownT=0;
 function onYTState(e){
+  // someone used YouTube's own controls on the video: share that with everyone
+  if(M&&curVid===M.v&&unlocked&&Date.now()-ownT>1500&&document.visibilityState==='visible'&&(e.data===1||e.data===2)){
+    const ct=player.getCurrentTime()||0;
+    if(e.data===2&&M.pl)setTimeout(()=>{if(M&&M.pl&&curVid===M.v&&document.visibilityState==='visible'&&Date.now()-ownT>1500&&player.getPlayerState()===2)setM({...M,pl:false,pos:player.getCurrentTime()||ct,at:T.now()})},600);
+    else if(e.data===1&&!M.pl)setM({...M,pl:true,pos:ct,at:T.now()});
+    else if(e.data===1&&M.pl&&Math.abs(ct-target(M))>3)setM({...M,pos:ct,at:T.now()});
+  }
   if(e.data===1&&M&&M.v===curVid&&!M.ti){const ti=cleanTitle(player.getVideoData()?.title||'');if(ti)T.update(R+'/music',{ti})}
   if(e.data===0)next(curVid);
 }
