@@ -20,4 +20,4 @@ self.VAPID_KEY = "BAv0tRjnULvfpDHgg5sKfCXnys2TQtRetjwX2rr1LyJlBs8bZai356PA-ILqL9
 
 // 4) Address of your Cloudflare helper, e.g. "https://yaarana.yourname.workers.dev"
 //    (sends notifications and helps calls connect on strict mobile networks).
-self.WORKER_URL = "";
+self.WORKER_URL = "https://yaarana.junejainc.workers.dev";
