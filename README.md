@@ -2,7 +2,7 @@
 
 Chat · Listen · Play together. A web app for chatting, listening to YouTube songs in sync, playing games (Ludo, Tic-tac-toe, Connect Four, Rock Paper Scissors, Would You Rather, Antakshari) and voice/video calls with your people.
 
-Live: https://grandthapar.github.io/yaarana/
+Live: https://yaarana.app/
 
 - `config.js` holds the Firebase, YouTube, Web Push and helper settings.
 - `setup/firebase-rules.json` are the Realtime Database security rules.
