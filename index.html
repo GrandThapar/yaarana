@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17121f">
 <title>Yaarana</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,8 @@
 #vtog{display:none}
 :root{color-scheme:light;--bg:#fdf7f6;--card:#ffffff;--ink:#2b1838;--ink2:#5e4a6b;--mut:#9b8aa6;--line:#efe3ee;--acc:#f8655a;--acc2:#ff9a62;--sup:#8457f2;--plum:#4a1d6e;--lil:#f3eefe;--blush:#fff2ec;--sun:#ffb547;--ok:#20c08a;
 --grad:linear-gradient(135deg,#ff9f62 0%,#ff7272 42%,#9a62f5 100%);--sh1:0 1px 2px #2a10300a,0 4px 14px #2a10300d;--sh2:0 2px 6px #2a10300d,0 18px 40px #f8655a1f;--glow:0 6px 18px #d46aa04d;--r:24px}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+input,textarea,select{font-size:max(16px,1em)}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vw 50vh at 0% 0%,#ffe2cf 0,transparent 70%),radial-gradient(55vw 50vh at 100% 15%,#ebe1ff 0,transparent 70%),radial-gradient(60vw 45vh at 50% 110%,#ffe6ea 0,transparent 70%)}
@@ -1105,6 +1106,7 @@ function renderChat(){
   if(atBottom||firstChat||justSent){box.scrollTop=box.scrollHeight;firstChat=false;justSent=false}
 }
 const hasBot=g=>!!g&&(!!g.bot||Object.values(obj(g.p)).some(isBot)||arr(g.pl).some(isBot)||Object.values(obj(g.seats)).some(isBot));
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 function post(x,s){if(!R)return;if(s&&/^(🏆|🤝)/.test(String(x))&&hasBot(game))return;if(!s){pushAll('msg',myName,String(x));markDay()}return T.push(R+'/msgs',{u:uid,n:myName,t:T.now(),x:String(x).slice(0,1000),...(s?{s:1}:{})})}
 ['😂','💀','😭','🥹','🫶','🔥','✨','👀','🫠','❤️'].forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.onclick=()=>{justSent=true;post(e)};$('#emo').append(b)});
 {const more=document.createElement('button');more.type='button';more.className='emore';more.textContent='＋';more.setAttribute('aria-label','More emojis');$('#emo').append(more);
