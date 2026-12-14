@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <style>
+#vtog{display:none}
 :root{color-scheme:light;--bg:#fdf7f6;--card:#ffffff;--ink:#2b1838;--ink2:#5e4a6b;--mut:#9b8aa6;--line:#efe3ee;--acc:#f8655a;--acc2:#ff9a62;--sup:#8457f2;--plum:#4a1d6e;--lil:#f3eefe;--blush:#fff2ec;--sun:#ffb547;--ok:#20c08a;
 --grad:linear-gradient(135deg,#ff9f62 0%,#ff7272 42%,#9a62f5 100%);--sh1:0 1px 2px #2a10300a,0 4px 14px #2a10300d;--sh2:0 2px 6px #2a10300d,0 18px 40px #f8655a1f;--glow:0 6px 18px #d46aa04d;--r:24px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -225,7 +226,7 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
           <button class="ib" id="fwd" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v3.8h-3.8"/><text x="11.7" y="15.2" font-size="6.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="800" font-family="system-ui">10</text></svg></button>
           <button class="ib" id="nxt" aria-label="Next song"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6.2v11.6c0 .8.9 1.3 1.6.8l8.2-5.8a1 1 0 0 0 0-1.6L7.6 5.4C6.9 4.9 6 5.4 6 6.2z"/><rect x="16.5" y="5.5" width="2.4" height="13" rx="1.2"/></svg></button>
         </div>
-        <div class="pills"><button id="sbtn">+ Add songs</button></div>
+        <div class="pills"><button id="sbtn">+ Add songs</button><button type="button" id="vtog" class="ib" aria-label="Minimise video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
       </div>
     </div>
   </section>
@@ -513,6 +514,19 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
   #gpanel.has #picks button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;font-size:13.5px;white-space:nowrap}
   #gpanel.has #picks button span{display:none}
   #gpanel.has .gscroll>h2{display:none}
+  .mopen.off{opacity:.45;filter:grayscale(1)}
+  body.gmin main[data-tab=play] .gscroll{display:none}
+  body.gmin main[data-tab=play] .gchat{flex:1 1 0;height:auto}
+  #vtog svg{transition:transform .2s}body.vmin #vtog svg{transform:rotate(180deg)}
+  #vtog{display:grid;width:40px;height:40px;min-height:0;padding:0;place-items:center}
+  body.vmin #player .vid{display:none!important}
+  body.vmin #player .in{display:flex!important;align-items:center;gap:8px;padding:6px 8px 6px 14px}
+  body.vmin #player .in>div:last-child{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;width:100%;min-width:0}
+  body.vmin #mtitle{display:-webkit-box!important;-webkit-line-clamp:1;flex:1;min-width:0;font-size:14.5px!important;margin:0;order:0}
+  body.vmin #mby,body.vmin #pbox,body.vmin #back,body.vmin #fwd,body.vmin #player .now,body.vmin #sbtn{display:none!important}
+  body.vmin #player .ctl{flex-direction:row!important;gap:6px!important;margin:0!important}
+  body.vmin #player .pills{margin:0!important;display:flex;gap:6px}
+  body.vmin #player #pp{width:42px!important;height:42px!important}body.vmin #player .ib{width:40px!important;height:40px!important}
   .mopen{position:relative;width:42px;height:42px;min-height:0;padding:0;flex:none;font-size:18px;display:grid;place-items:center}
   .mopen i{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px #fff}
   #mmsgs{display:grid;gap:4px;margin-bottom:8px;max-height:96px;overflow:hidden;cursor:pointer}
@@ -521,7 +535,8 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
   #mmsgs .mm b{color:var(--plum);font-weight:700}
   #mmsgs .mm.e{font-size:22px;background:none;padding:0 4px}
   #mmsgs:empty{display:none}
-  #mchatf input{min-height:42px;font-size:16px}#mchatf button{min-height:42px;width:42px;padding:0;display:grid;place-items:center}#mchatf svg{width:20px;height:20px}
+  #mchatf input{min-height:42px;font-size:16px}
+  .mchat .mopen{width:38px;height:38px;font-size:16px}#mchatf button{min-height:42px;width:42px;padding:0;display:grid;place-items:center}#mchatf svg{width:20px;height:20px}
 }
 </style>
     <section class="panel card" id="gpanel">
@@ -533,7 +548,7 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
       <div class="gfoot" id="gfoot"></div>
       </div>
       <div class="gchat" id="gchat" role="log" aria-label="Chat"></div>
-      <div class="mchat" id="mchat"><button type="button" class="mopen" id="mopen" aria-label="Show or hide chat">💬<i id="mdot" hidden></i></button><form class="send" id="mchatf"><input type="text" id="mtxt" placeholder="Chat while you play…" maxlength="1000" autocomplete="off" enterkeyhint="send"><button class="pri" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 19.6 20.4 12.6a.7.7 0 0 0 0-1.2L3.6 4.4a.6.6 0 0 0-.8.8L5.5 11 13 12l-7.5 1-2.7 5.8a.6.6 0 0 0 .8.8z"/></svg></button></form></div>
+      <div class="mchat" id="mchat"><button type="button" class="mopen" id="gtog" aria-label="Show or hide game">🎮</button><button type="button" class="mopen" id="mopen" aria-label="Show or hide chat">💬<i id="mdot" hidden></i></button><form class="send" id="mchatf"><input type="text" id="mtxt" placeholder="Chat while you play…" maxlength="1000" autocomplete="off" enterkeyhint="send"><button class="pri" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 19.6 20.4 12.6a.7.7 0 0 0 0-1.2L3.6 4.4a.6.6 0 0 0-.8.8L5.5 11 13 12l-7.5 1-2.7 5.8a.6.6 0 0 0 .8.8z"/></svg></button></form></div>
     </section>
   </main>
 
@@ -978,7 +993,22 @@ function renderMini(){
     if(!mine&&$('#gchat').classList.contains('off'))$('#mdot').hidden=false;
   });
 }
-$('#mopen').onclick=()=>{$('#mdot').hidden=true;const g=$('#gchat');g.classList.toggle('off');if(!g.classList.contains('off'))g.scrollTop=g.scrollHeight;fitBoard()};
+function setPane(k,on){
+  const B=document.body;
+  if(k==='chat'){$('#gchat').classList.toggle('off',!on);if(on){$('#mdot').hidden=true;$('#gchat').scrollTop=$('#gchat').scrollHeight}}
+  if(k==='game')B.classList.toggle('gmin',!on);
+  // never hide both: hiding one brings the other back
+  if(!on&&k==='chat'&&B.classList.contains('gmin'))B.classList.remove('gmin');
+  if(!on&&k==='game'&&$('#gchat').classList.contains('off'))$('#gchat').classList.remove('off');
+  $('#gtog').classList.toggle('off',B.classList.contains('gmin'));$('#mopen').classList.toggle('off',$('#gchat').classList.contains('off'));
+  if(game)renderGame();setTimeout(fitBoard,30);
+}
+$('#mopen').onclick=()=>setPane('chat',$('#gchat').classList.contains('off'));
+$('#gtog').onclick=()=>setPane('game',document.body.classList.contains('gmin'));
+$('#vtog').onclick=e=>{e.stopPropagation();const m=!document.body.classList.contains('vmin');document.body.classList.toggle('vmin',m);
+  $('#vtog').setAttribute('aria-label',m?'Show video':'Minimise video');
+  if(m&&M&&M.pl)ctoast('🎧 Video minimised. The song is paused for you only; open it again to rejoin');
+  applyMusic();setTimeout(fitBoard,60)};
 $('#mchatf').addEventListener('submit',e=>{e.preventDefault();const v=$('#mtxt').value.trim();if(!v)return;justSent=true;post(v);$('#mtxt').value='';$('#gchat').classList.remove('off')});
 
 /* ================= tabs & sheet ================= */
@@ -1039,6 +1069,7 @@ function applyMusic(){
   if(curVid!==M.v){curVid=M.v;if(M.pl&&unlocked)player.loadVideoById(M.v,t);else player.cueVideoById(M.v,t);return}
   if(!unlocked)return;
   const st=player.getPlayerState(),ct=player.getCurrentTime()||0;
+  if(document.body.classList.contains('vmin')){if(st===1||st===3)player.pauseVideo();return}
   if(M.pl){if(st!==1&&st!==3)player.playVideo();if(Math.abs(ct-t)>2)player.seekTo(t,true)}
   else{if(st===1||st===3)player.pauseVideo();if(Math.abs(ct-t)>2)player.seekTo(t,true)}
 }
@@ -1351,8 +1382,8 @@ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.active
 function renderGame(){
   const g=game,B=$('#gboard'),F=$('#gfoot');
   document.querySelectorAll('#picks button').forEach(b=>b.classList.toggle('on',!!g&&b.dataset.g===g.type));
-  $('#gpanel').classList.toggle('has',!!(g&&g.type));{const s2=!!g&&!$('#gpanel').classList.contains('pick')&&['tp','uno'].includes(g.type)&&!!g.started;$('#gscroll').classList.toggle('side2',s2)}
-  $('#gscroll').classList.toggle('side',!!g&&!$('#gpanel').classList.contains('pick')&&(['chess','ttt','c4','wall'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
+  $('#gpanel').classList.toggle('has',!!(g&&g.type));{const s2=!!g&&!$('#gchat').classList.contains('off')&&!$('#gpanel').classList.contains('pick')&&['tp','uno'].includes(g.type)&&!!g.started;$('#gscroll').classList.toggle('side2',s2)}
+  $('#gscroll').classList.toggle('side',!!g&&!$('#gchat').classList.contains('off')&&!$('#gpanel').classList.contains('pick')&&(['chess','ttt','c4','wall'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
   if(!g||!g.type){B.innerHTML='';F.innerHTML='';$('#gstat').textContent='Pick a game to start';return}
   let foot='<button data-act="new">New game</button>';
   if(g.type==='ttt'){
