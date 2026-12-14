@@ -124,6 +124,8 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f
 #join label{font-weight:700;font-size:13px;color:var(--ink2);padding-left:6px}
 #create{min-height:52px;font-size:16px}
 .or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:4px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.legal{font-size:12px;color:var(--mut);margin:-6px 0 0;text-align:center;line-height:1.4}.legal a{color:var(--mut);text-decoration:underline}
+.agechk{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:14.5px;line-height:1.45;cursor:pointer}.agechk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#ff7a59}
 .jrow{display:flex;gap:8px}.jrow input{text-transform:uppercase;letter-spacing:.18em;font-weight:700}
 .jrow input{min-width:0;flex:1}#jpaste{flex:none;width:48px;padding:0;font-size:18px}
 .myrooms{width:100%;padding:14px;text-align:left}
@@ -150,6 +152,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f
       <label for="jname" id="jnl">Your name</label>
       <input type="text" id="jname" maxlength="24" placeholder="What should they call you?">
       <button type="button" class="pri" id="create">Create a new room</button>
+      <p class="legal">By continuing you confirm you're 18+ and agree to the <a href="terms.html">Terms</a> &amp; <a href="privacy.html">Privacy Policy</a></p>
       <div class="or">or join your friend</div>
       <div class="jrow"><input type="text" id="jcode" maxlength="80" placeholder="Code or link" aria-label="Room code or invite link"><button type="button" id="jpaste" aria-label="Paste invite">📋</button><button id="jgo">Join</button></div>
       <div id="jerr" role="alert"></div>
@@ -175,6 +178,13 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
 #invite{flex:none;min-height:40px;padding:0 16px}
 @media(max-width:480px){header .hamb{width:36px;height:36px}header .in{gap:6px;padding:10px 10px}.brand{height:28px}#status{max-width:none}#invite{padding:0 12px}}
 </style>
+  <div class="sheet" id="agesheet" hidden>
+    <div role="dialog" aria-modal="true" aria-labelledby="ageh"><h3 id="ageh">Before you start 👋</h3>
+      <p class="mut" style="margin:6px 0 14px">Yaarana is for people aged 18 and above.</p>
+      <label class="agechk"><input type="checkbox" id="age18"><span>I'm <b>18 or older</b> and I agree to the <a href="terms.html" target="_blank">Terms of Use</a> and <a href="privacy.html" target="_blank">Privacy Policy</a></span></label>
+      <button type="button" class="pri" id="ageok" disabled style="width:100%;margin-top:14px">Continue</button>
+    </div>
+  </div>
 <div id="app" hidden>
   <div class="banner" id="demo" hidden>Demo mode: not connected yet. Open this page in two tabs to try it.</div>
   <div class="banner" id="conn" hidden>Reconnecting…</div>
@@ -911,7 +921,13 @@ const hashParts=location.hash.slice(1).split('-');
 let code=cleanCode(hashParts[0]),joinInv=String(hashParts[1]||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16),isNewRoom=false,meta={};
 $('#jname').value=myName;$('#jcode').value=code;
 if(code){$('#jgo').classList.add('pri');$('#create').classList.remove('pri')}
+const ageOk=()=>{try{return localStorage.getItem('yaarana-18')==='1'}catch(e){return true}};
+let ageNext=null;
+function askAge(fn){ageNext=fn;$('#age18').checked=false;$('#ageok').disabled=true;$('#agesheet').hidden=false}
+$('#age18').onchange=()=>{$('#ageok').disabled=!$('#age18').checked};
+$('#ageok').onclick=()=>{try{localStorage.setItem('yaarana-18','1')}catch(e){}$('#agesheet').hidden=true;const f=ageNext;ageNext=null;if(f)f()};
 function enter(c){
+  if(!ageOk()){askAge(()=>enter(c));return}
   const n=$('#jname').value.trim().slice(0,24);
   if(!n){$('#jerr').textContent='Type your name first';$('#jname').focus();return}
   if(c.length<4){$('#jerr').textContent='Room codes have at least 4 letters';$('#jcode').focus();return}
@@ -2868,7 +2884,7 @@ async function boot(){
     await pullRooms();
   }
   renderAcct();renderRooms();setHomeMode();
-  if(code&&myName)start();
+  if(code&&myName){if(ageOk())start();else askAge(start)}
   else if(myName){let nw=null;try{nw=sessionStorage.getItem('yaarana-new');sessionStorage.removeItem('yaarana-new')}catch(e){}if(nw){$('#jname').value=myName;$('#create').click()}}
 }
 
@@ -2901,6 +2917,7 @@ function menuItems(){
     {k:'sound',ic:'🔊',t:'Sounds',s:'Chimes for messages, games and wins',sw:!muted()},
     ...(inst?[]:[{k:'install',ic:'📲',t:'Add Yaarana to Home Screen',s:'Opens like an app, full screen'}]),
     {k:'help',ic:'💬',t:'Help & feedback',s:'Send a message to the Yaarana team'},
+    {k:'legal',ic:'📄',t:'Privacy & terms',s:'How we handle your data, and the rules'},
     ...(T.live&&T.auth&&gUser?[{sep:1},{k:'signout',ic:'🚪',t:'Sign out',s:'Removes your rooms list from this device',danger:1}]:[])
   ];
   return [
@@ -2917,6 +2934,7 @@ function menuItems(){
     {k:'newroom',ic:'➕',t:'Create a new room',s:'Start a fresh room for another group'},
     {k:'rooms',ic:'🏠',t:'All rooms',s:'Switch to another room'},
     {k:'help',ic:'💬',t:'Help & feedback',s:'Send a message to the Yaarana team'},
+    {k:'legal',ic:'📄',t:'Privacy & terms',s:'How we handle your data, and the rules'},
     {sep:1},
     {k:'leave',ic:'🚪',t:leaveArm>Date.now()?'Tap again to leave':'Leave this room',s:'Removes you from this room',danger:1}
   ];
@@ -2951,6 +2969,7 @@ $('#menusheet').addEventListener('click',async e=>{
   if(k==='streak'){close();$('#streak').click()}
   if(k==='daily'){close();renderDaily();$('#dsheet').hidden=false}
   if(k==='rooms'){close();goHome()}
+  if(k==='legal'){close();window.open('privacy.html','_blank');return}
   if(k==='help'){close();location.href='mailto:junejainc@gmail.com?subject='+encodeURIComponent('Yaarana feedback')}
   if(k==='google'){close();googleIn()}
   if(k==='newroom'){close();if(R){try{sessionStorage.setItem('yaarana-new','1')}catch(e){}goHome()}else $('#create').click()}
