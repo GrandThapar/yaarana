@@ -659,7 +659,7 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
       <div class="gfoot" id="gfoot"></div>
       </div>
       <div class="gchat" id="gchat" role="log" aria-label="Chat"></div>
-      <div class="mchat" id="mchat"><button type="button" class="mopen" id="gtog" aria-label="Show or hide game">🎮</button><button type="button" class="mopen" id="mopen" aria-label="Show or hide chat">💬<i id="mdot" hidden></i></button><form class="send" id="mchatf"><input type="text" id="mtxt" placeholder="Chat while you play…" maxlength="1000" autocomplete="off" enterkeyhint="send"><button class="pri" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 19.6 20.4 12.6a.7.7 0 0 0 0-1.2L3.6 4.4a.6.6 0 0 0-.8.8L5.5 11 13 12l-7.5 1-2.7 5.8a.6.6 0 0 0 .8.8z"/></svg></button></form></div>
+      <div class="mchat" id="mchat"><button type="button" class="mopen" id="gtog" aria-label="Show or hide game" hidden>🎮</button><button type="button" class="mopen" id="mopen" aria-label="Open chat">💬<i id="mdot" hidden></i></button><form class="send" id="mchatf"><input type="text" id="mtxt" placeholder="Chat while you play…" maxlength="1000" autocomplete="off" enterkeyhint="send"><button class="pri" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 19.6 20.4 12.6a.7.7 0 0 0 0-1.2L3.6 4.4a.6.6 0 0 0-.8.8L5.5 11 13 12l-7.5 1-2.7 5.8a.6.6 0 0 0 .8.8z"/></svg></button></form></div>
     </section>
   </main>
 
@@ -1153,7 +1153,8 @@ function setPane(k,on){
   $('#gtog').classList.toggle('off',B.classList.contains('gmin'));$('#mopen').classList.toggle('off',$('#gchat').classList.contains('off'));
   if(game)renderGame();setTimeout(fitBoard,30);
 }
-$('#mopen').onclick=()=>document.body.classList.contains('gbig')&&$('#gchat').clientHeight<40?(setBig(false),setPane('chat',true)):setPane('chat',$('#gchat').classList.contains('off'));
+$('#mopen').onclick=()=>{$('#mdot').hidden=true;setTab('chat')};
+setPane('chat',true);document.body.classList.remove('gmin');
 $('#gtog').onclick=()=>setPane('game',document.body.classList.contains('gmin'));
 $('#vtog').onclick=e=>{e.stopPropagation();const m=!document.body.classList.contains('vmin');document.body.classList.toggle('vmin',m);
   $('#vtog').setAttribute('aria-label',m?'Show video':'Minimise video');
@@ -1164,7 +1165,7 @@ $('#mchatf').addEventListener('submit',e=>{e.preventDefault();const v=$('#mtxt')
 /* ================= tabs & sheet ================= */
 function setBig(on){document.body.classList.toggle('gbig',on);$('#gbig').setAttribute('aria-label',on?'Make the game smaller':'Make the game bigger');if(on)document.body.classList.remove('gmin');if(game)renderGame();setTimeout(fitBoard,40);setTimeout(fitBoard,250);setTimeout(()=>{const c=$('#gchat');c.scrollTop=c.scrollHeight},320)}
 $('#gbig').onclick=e=>{e.stopPropagation();setBig(!document.body.classList.contains('gbig'))};
-function setTab(t){if(t!=='play'&&document.body.classList.contains('gbig'))setBig(false);if(t==='play')hideNudge();tab=t;document.body.dataset.tab=t;if(t==='play')setTimeout(fitBoard,60);if(t==='play')setTimeout(()=>{const g=$('#gchat');if(g)g.scrollTop=g.scrollHeight},50);$('#main').dataset.tab=t;$('#tchat').setAttribute('aria-selected',t==='chat');$('#tplay').setAttribute('aria-selected',t==='play');if(t==='play')$('#gdot').hidden=true;if(t==='chat'){firstChat=true;renderChat();markSeen();$('#mdot').hidden=true}}
+function setTab(t){if(t==='chat'){const d=document.getElementById('mdot');if(d)d.hidden=true}if(t!=='play'&&document.body.classList.contains('gbig'))setBig(false);if(t==='play')hideNudge();tab=t;document.body.dataset.tab=t;if(t==='play')setTimeout(fitBoard,60);if(t==='play')setTimeout(()=>{const g=$('#gchat');if(g)g.scrollTop=g.scrollHeight},50);$('#main').dataset.tab=t;$('#tchat').setAttribute('aria-selected',t==='chat');$('#tplay').setAttribute('aria-selected',t==='play');if(t==='play')$('#gdot').hidden=true;if(t==='chat'){firstChat=true;renderChat();markSeen();$('#mdot').hidden=true}}
 $('#tchat').onclick=()=>setTab('chat');$('#tplay').onclick=()=>setTab('play');
 const roomLink=()=>location.origin+location.pathname+'#'+code;
 const inviteText=()=>`Come hang out with me on Yaarana 🎵🎮\n${roomLink()}\n\nHave Yaarana on your home screen? Open it and join with code ${code}`;
