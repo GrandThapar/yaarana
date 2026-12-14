@@ -295,9 +295,20 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
     </section>
 
 <style>
-.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .picks button{min-height:64px;border-radius:18px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:10px 14px;background:#fff;font-weight:700}
 .picks button span{font-size:12px;font-weight:500;color:var(--mut)}
+.gcat-h{grid-column:1/-1;font-family:Quicksand,sans-serif;font-weight:800;font-size:15px;color:var(--plum);margin:6px 2px -2px}
+.picks .gcard{position:relative;overflow:hidden;min-height:132px;justify-content:flex-end;gap:2px;padding:12px 12px 10px;background:linear-gradient(150deg,var(--g1),var(--g2));box-shadow:0 6px 16px #7b68ee14,inset 0 0 0 1.5px #ffffffaa;animation:gin .35s ease both;animation-delay:var(--d);transition:transform .15s}
+.picks .gcard:active{transform:scale(.96)}
+.picks .gcard .gi{position:absolute;top:8px;left:10px;font-size:38px;line-height:1;filter:drop-shadow(0 4px 6px #0002);color:inherit;transition:transform .25s}
+.picks .gcard:hover .gi{transform:rotate(-8deg) scale(1.08)}
+.picks .gcard b{font-size:15.5px;color:var(--plum);line-height:1.2}
+.picks .gcard span{color:#6d5a86;line-height:1.3}
+.picks .gcard .gmeta{font-size:11px;font-weight:700;color:#7a6a92;margin-top:4px}
+.picks .gcard .gtag{position:absolute;top:10px;right:8px;font-style:normal;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:#fff;color:var(--acc);box-shadow:0 2px 6px #0001}
+.picks .gcard.on{box-shadow:inset 0 0 0 2.5px var(--acc),0 8px 20px #f8655a33}
+@keyframes gin{from{opacity:0;transform:translateY(8px) scale(.97)}}
 .picks button.on{box-shadow:inset 0 0 0 2px var(--acc),0 6px 16px #f8655a22;background:var(--blush)}
 #gstat{font-family:Quicksand,sans-serif;font-weight:700;font-size:24px;margin:2px 0 14px;color:var(--plum)}
 .chess{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,440px);margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px #b9a6ee33,inset 0 0 0 1px #eee6fb}
@@ -506,14 +517,14 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
   main[data-tab=play] .uhand .uc{width:44px;height:64px;font-size:17px}main[data-tab=play] .uhand{padding:8px 2px 6px}
   /* the room never scrolls as a page on phones */
   #app:not([hidden]){position:fixed;inset:0;height:auto!important}
-  .gswitch{display:none}main[data-tab=play] #gpanel.has .gswitch{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .gback{width:100%;min-height:42px;margin:0 0 12px}
+  .gswitch{display:none}main[data-tab=play] #gpanel.has:not(.pick) #gfoot .gswitch,main[data-tab=play] #gpanel.pick .gback{display:inline-flex;align-items:center;justify-content:center;gap:4px}
   body[data-tab=play] #vchat{display:none}
   #gpanel.has:not(.pick) #picks{display:none!important}
-  #gpanel.has #picks{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 -16px 6px;padding:2px 16px 6px;scrollbar-width:none}
-  #gpanel.has #picks::-webkit-scrollbar{display:none}
-  #gpanel.has #picks button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;font-size:13.5px;white-space:nowrap}
-  #gpanel.has #picks button span{display:none}
-  #gpanel.has .gscroll>h2{display:none}
+  #gpanel.has:not(.pick) .gscroll>h2{display:none}
+  #gpanel.pick #gstat,#gpanel.pick #gboard,#gpanel.pick #gfoot{display:none!important}
+  #gpanel.pick .gscroll{display:block!important}
+  #gpanel.pick .gchat{display:none!important}
   .mopen.off{opacity:.45;filter:grayscale(1)}
   body.gmin main[data-tab=play] .gscroll{display:none}
   body.gmin main[data-tab=play] .gchat{flex:1 1 0;height:auto}
@@ -542,6 +553,7 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
     <section class="panel card" id="gpanel">
       <div class="gscroll" id="gscroll">
       <h2>Games</h2>
+      <button type="button" class="gswitch gback" id="gback">← Back to your game</button>
       <div class="picks" id="picks"></div>
       <div id="gstat">Pick a game to start</div>
       <div id="gboard"></div>
@@ -1307,8 +1319,25 @@ const RPS={r:'✊',p:'✋',s:'✌️'},RPSN={r:'Rock',p:'Paper',s:'Scissors'},be
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const C4L=(()=>{const L=[];for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){const l=[];for(let k=0;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>5||cc<0||cc>6)break;l.push(rr*7+cc)}if(l.length===4)L.push(l)}return L})();
 const randL=()=>'ABCDEFGHIJKLMNOPRSTUVY'[Math.floor(Math.random()*22)];
-$('#picks').innerHTML=GAMES.map(g=>`<button data-g="${g.k}">${g.n}<span>${g.d}</span></button>`).join('');
-$('#picks').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#gpanel').classList.remove('pick');startGame(b.dataset.g)}});
+const GMETA={
+  gts:{c:'party',i:'🎧',n:'Guess the Song',d:'Name the song before your friends',p:'2+',t:'⭐ Exclusive',g:['#ffd9e8','#e7dcff']},
+  tod:{c:'party',i:'😈',n:'Truth or Dare',d:'Cute or bold, you choose',p:'2+',t:'🌶️ Spicy',g:['#ffe0e6','#ffd7c7']},
+  dg:{c:'party',i:'🎨',n:'Draw & Guess',d:'Doodle it, they guess it',p:'3+',g:['#dff4ff','#e9e0ff']},
+  ludo:{c:'party',i:'🎲',n:'Ludo',d:'The desi classic',p:'2–4',t:'🔥 Popular',b:1,g:['#ffe3d6','#fff1c9']},
+  uno:{c:'party',i:'🃏',n:'Last Card',d:'+2, +4, Wild, chaos',p:'2–4',b:1,g:['#e3f6e9','#fff4c7']},
+  tp:{c:'party',i:'♠️',n:'Teen Patti',d:'Chips only, no money',p:'2–6',b:1,g:['#e4f7ee','#e8e4ff']},
+  wall:{c:'brain',i:'🧱',n:'Deewar',d:'Race across, block with walls',p:'2',t:'✨ New',b:1,g:['#ffe7d9','#e8ddff']},
+  chess:{c:'brain',i:'♟️',n:'Chess',d:'Outsmart your yaar',p:'2',b:1,g:['#f1ecfb','#fff3ea']},
+  c4:{c:'brain',i:'🔴',n:'Connect Four',d:'Drop discs, line up 4',p:'2',b:1,g:['#ffe6e6','#fff2cc']},
+  ttt:{c:'brain',i:'❌',n:'Tic-tac-toe',d:'Quick X and O',p:'2',b:1,g:['#ffeae4','#ece4ff']},
+  wyr:{c:'two',i:'💞',n:'Vibe Check',d:'10 questions, see your match %',p:'2',t:'💘 For couples',g:['#ffdfee','#ffe9df']},
+  rps:{c:'two',i:'✊',n:'Rock Paper Scissors',d:'Best of many, keep score',p:'2',b:1,g:['#e8f1ff','#f3e7ff']}
+};
+const GCATS=[['party','🎉 Party games'],['brain','🧠 Brain games'],['two','💞 Just you two']];
+$('#picks').innerHTML=GCATS.map(([c,lbl])=>`<div class="gcat-h">${lbl}</div>`+GAMES.filter(g=>(GMETA[g.k]||{}).c===c).map((g,i)=>{const m=GMETA[g.k];
+  return`<button data-g="${g.k}" class="gcard" style="--g1:${m.g[0]};--g2:${m.g[1]};--d:${i*40}ms"><span class="gi" aria-hidden="true">${m.i}</span><b>${esc(m.n)}</b><span>${esc(m.d)}</span><small class="gmeta">👥 ${m.p}${m.b?' · 🐼 Golu':''}</small>${m.t?`<em class="gtag">${m.t}</em>`:''}</button>`}).join('')).join('');
+$('#picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#gpanel').classList.remove('pick');if(game&&game.type===b.dataset.g){renderGame();return}startGame(b.dataset.g)});
+$('#gback').onclick=()=>{$('#gpanel').classList.remove('pick');renderGame()};
 function saveGame(g){g={...g,by:uid};const old=game;game=g;setTimeout(()=>checkResult(old,g),250);renderGame();markDay();hideNudge();T.set(R+'/game',g)}
 function startGame(k,keep){
   const g={type:k,at:T.now()},prev=keep&&game&&game.p;
