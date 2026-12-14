@@ -2346,11 +2346,11 @@ function g2Tick(){
 
 /* ================= Super Over (timing cricket) ================= */
 const SO={balls:6,wk:2};
-let soAt=null,soAnim=null,soLast='',soAuto=false;
+let soAt=null,soLast='',soAuto=false,soCv=null,soS=null,soRAF=0,soNextT=0;
 function soInn(g,k){const x=obj(obj(g.inn)[k]);return{r:x.r||0,w:x.w||0,b:arr(x.b)}}
 function soDone(g,k){const i=soInn(g,k);if(i.b.length>=SO.balls||i.w>=SO.wk)return true;if(k===g.order[1]&&g.tgt!=null&&i.r>=g.tgt)return true;return false}
-function soSeed(g,n){let x=(Math.abs(g.at|0)+n*7919+(g.turn==='A'?13:71))%2147483647;x=(x*48271)%2147483647;return x/2147483647}
-function soDelivery(g,n){const r=soSeed(g,n),r2=soSeed(g,n+101);return{T:950+Math.round(r*650),line:r2<.42?'stumps':r2<.71?'off':'leg',name:r<.33?'Yorker':r<.66?'Good length':'Bouncer'}}
+function soSeed(g,n,k){let x=(Math.abs(g.at|0)+n*7919+((k||g.turn)==='A'?13:71))%2147483647;x=(x*48271)%2147483647;return x/2147483647}
+function soDelivery(g,n,k){const r=soSeed(g,n,k),r2=soSeed(g,n+101,k);return{T:900+Math.round(r*600),line:r2<.42?'stumps':r2<.71?'off':'leg',name:r<.33?'Yorker':r<.66?'Good length':'Bouncer'}}
 function soOutcome(dt,line){const a=Math.abs(dt);
   if(a<=55)return'6';if(a<=105)return Math.random()<.65?'4':'6';if(a<=160)return Math.random()<.5?'2':'4';
   if(a<=230)return Math.random()<.22?'W':(Math.random()<.5?'1':'2');
@@ -2367,7 +2367,7 @@ function soApply(g,k,o){
 function soPlay(o){const g=game;if(!g||g.type!=='crk'||!empty(g.win))return;const k=g.turn;
   const p={...g.p};if(empty(p[k])&&!Object.values(p).includes(uid))p[k]=uid;
   saveGame(soApply({...g,p},k,o))}
-const soW=()=>{const c=document.querySelector('.crk');return c};
+const soW=()=>soCv&&soCv.isConnected?soCv:null;
 let soBg=null,soBgW=0;
 function soRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function soBackground(W){
@@ -2482,56 +2482,73 @@ function soDraw(st){
     c.fillStyle=st.col||'#fff';c.fillText(st.txt,W/2,W*.56);c.globalAlpha=1}
   if(st.hint){c.font=`800 ${Math.round(W*.045)}px system-ui,sans-serif`;c.textAlign='center';c.fillStyle='#fff';c.strokeStyle='#000a';c.lineWidth=W*.01;c.strokeText(st.hint,W/2,W*.5);c.fillText(st.hint,W/2,W*.5)}
 }
-const SOTXT={'6':['SIX! 🔥','#ffd166'],'4':['FOUR! 💥','#7cf'],'2':['2 runs','#fff'],'1':['1 run','#fff'],'0':['Dot ball','#fff'],'W':['OUT! 😱','#ff6b6b']};
-function soShow(o,how){const[txt,col]=SOTXT[o]||['',''];const t0=performance.now();
-  const lift=o==='6'||o==='4',dir=Math.random()<.5?-1:1;
-  cancelAnimationFrame(soAnim);const f=now=>{const p=Math.min(1,(now-t0)/900);
-    const st={txt:how==='bowled'?'BOWLED! 😱':how==='caught'?'CAUGHT! 😱':txt,col,ta:p*3,bowled:how==='bowled',fp:Math.min(1,p*2),swing:o==='0'||how==='bowled'?0:Math.min(1,p*4)};
-    if(lift){const q=p;st.ball={x:.48+dir*q*.6,y:.74-q*(o==='6'?.7:.25),sy:.8-q*.05,r:.012+q*(o==='6'?.012:.004)};}
-    soDraw(st);if(p<1)soAnim=requestAnimationFrame(f)};soAnim=requestAnimationFrame(f)}
-let soLive=null;
-function soBowl(){
-  const g=game;if(!g||g.type!=='crk'||!empty(g.win)||soLive)return;const k=g.turn;if(g.p[k]!==uid&&!(empty(g.p[k])&&!Object.values(g.p).includes(uid)))return;
-  const n=soInn(g,k).b.length,d=soDelivery(g,n),start=performance.now()+900,end=d.line==='stumps'?.86:d.line==='off'?.8:.8;
-  const xEnd=d.line==='stumps'?.5:d.line==='off'?.56:.44;
-  soLive={start,T:d.T,line:d.line,tap:null,done:false};$('#gstat').textContent=d.name+' coming… tap to hit! 🏏';
-  cancelAnimationFrame(soAnim);
-  const f=now=>{if(!soLive)return;const L=soLive;
-    if(now<L.start){soDraw({phase:'run',p:(now-(L.start-900))/900,hint:'Get ready…'});soAnim=requestAnimationFrame(f);return}
-    const t=(now-L.start)/L.T;
-    if(L.tap!=null){const dt=L.tap-(L.start+L.T),o=soOutcome(dt,L.line);soLive=null;
-      const how=o==='W'?(Math.abs(dt)>230&&L.line==='stumps'?'bowled':'caught'):'';soShow(o,how);setTimeout(()=>soPlay(o),950);return}
-    if(t>1.25){soLive=null;const o=L.line==='stumps'?'W':'0';soShow(o,o==='W'?'bowled':'');setTimeout(()=>soPlay(o),950);return}
-    const tt=Math.min(t,1.25),bounce=.62,y=tt<bounce?.36+(.66-.36)*(tt/bounce):.66+(.84-.66)*((tt-bounce)/(1-bounce)),hop=tt<bounce?-Math.sin(tt/bounce*Math.PI)*.05:-Math.sin(Math.min(1,(tt-bounce)/(1-bounce))*Math.PI)*.035;
-    const x=.5+(xEnd-.5)*tt,r=.006+.01*tt;
-    soDraw({ball:{x,y:y+hop,sy:y,r},swing:0});soAnim=requestAnimationFrame(f)};
-  soAnim=requestAnimationFrame(f);
-}
-function soTap(){if(soLive&&soLive.tap==null&&performance.now()>soLive.start)soLive.tap=performance.now()}
-function soBallsHTML(i){return Array.from({length:SO.balls},(_,j)=>{const o=i.b[j];return`<i class="sob ${o==null?'':o==='W'?'w':o==='4'||o==='6'?'sb4':''}">${o==null?'':o==='W'?'W':o}</i>`}).join('')}
+const SOTXT={'6':['SIX! 🔥','#ffd166'],'4':['FOUR! 💥','#8fd3ff'],'2':['2 runs','#fff'],'1':['1 run','#fff'],'0':['Dot ball','#fff'],'W':['OUT! 😱','#ff6b6b']};
+const SO_RUN=750;
+function soBallPos(d,f){
+  // release from the bowler's hand, bounce at 62%, reach the batter at f=1, carry on to the stumps after
+  const xEnd=d.line==='stumps'?.5:d.line==='off'?.555:.445,x=.5+(xEnd-.5)*Math.min(f,1.3),bounce=.62;
+  let y,hop;if(f<bounce){y=.31+(.66-.31)*(f/bounce);hop=-.045*Math.sin(Math.PI*f/bounce)-.02*(1-f/bounce)}
+  else{const q=(f-bounce)/(1-bounce);y=.66+(.86-.66)*q;hop=-.035*Math.sin(Math.min(1,q)*Math.PI*.9)}
+  return{x,y:y+hop,sy:y,r:.006+.011*Math.min(f,1.3)}}
+function soCanvas(){if(!soCv){soCv=document.createElement('canvas');soCv.className='crk';soCv.setAttribute('aria-label','Cricket pitch');
+  soCv.addEventListener('pointerdown',e=>{e.preventDefault();soTap()})}return soCv}
+function soMine(g){const k=g&&g.turn;return !!g&&g.type==='crk'&&empty(g.win)&&k&&(g.p[k]===uid||(empty(g.p[k])&&!Object.values(g.p).includes(uid)))}
+function soStart(seq){soS={...seq,t0:performance.now(),tap:null,res:null};if(seq.kind==='live')$('#gstat').textContent=seq.d.name+' coming… tap to hit! 🏏';cancelAnimationFrame(soRAF);soRAF=requestAnimationFrame(soStep)}
+function soBowl(){const g=game;if(!soMine(g)||soS)return;clearTimeout(soNextT);const k=g.turn;soStart({kind:'live',k,d:soDelivery(g,soInn(g,k).b.length,k)})}
+function soTap(){const g=game;if(!soS){if(soMine(g)){soAuto=true;soBowl();renderGame()}return}
+  if(soS.kind==='live'&&soS.tap==null&&!soS.res&&performance.now()>soS.t0+SO_RUN)soS.tap=performance.now()}
+function soStep(now){
+  const S=soS;if(!S){soIdle();return}
+  const e=now-S.t0;
+  if(e<SO_RUN){soDraw({phase:'run',p:e/SO_RUN});soRAF=requestAnimationFrame(soStep);return}
+  const f=(e-SO_RUN)/S.d.T,ideal=S.t0+SO_RUN+S.d.T;
+  if(!S.res){
+    if(S.kind==='live'){
+      if(S.tap!=null&&now>=Math.min(ideal,S.tap+150)){const dt=S.tap-ideal,o=soOutcome(dt,S.d.line);
+        S.res={o,at:now,from:soBallPos(S.d,Math.min(f,1.05)),how:o==='W'?(Math.abs(dt)>230?(S.d.line==='stumps'?'bowled':'caught'):'caught'):'',pass:o==='0'};}
+      else if(f>1.28){const o=S.d.line==='stumps'?'W':'0';S.res={o,at:now,from:soBallPos(S.d,f),how:o==='W'?'bowled':'',pass:1}}
+    }else if(f>=1){const o=S.o,swing=!(o==='0'&&Math.random()<.5)&&!(o==='W'&&S.d.line==='stumps');
+      if(swing)S.tap=now-90;S.res={o,at:now,from:soBallPos(S.d,1),how:o==='W'?(S.d.line==='stumps'&&!swing?'bowled':'caught'):'',pass:o==='0'||(o==='W'&&!swing)}}
+  }
+  const swing=S.tap!=null?Math.min(1,(now-S.tap)/170):0;
+  if(!S.res){soDraw({ball:soBallPos(S.d,f),swing});soRAF=requestAnimationFrame(soStep);return}
+  const R0=S.res,re=now-R0.at,o=R0.o,[txt0,col]=SOTXT[o]||['',''],txt=R0.how==='bowled'?'BOWLED! 😱':R0.how==='caught'?'CAUGHT! 😱':txt0;
+  const st={swing:S.tap!=null?Math.max(swing,1):0,txt:re>160?txt:'',col,ta:(re-160)/220};
+  const fr=R0.from;
+  if(R0.how==='bowled'||R0.pass){const q=Math.min(1,re/300);const p=soBallPos(S.d,1.05+q*.25);st.ball=p;if(R0.how==='bowled'){st.bowled=true;st.fp=Math.min(1,Math.max(0,(re-120)/350))}}
+  else if(R0.how==='caught'){const q=Math.min(1,re/700);st.ball={x:fr.x+.12*q,y:fr.y-.32*Math.sin(q*Math.PI*.8),sy:fr.sy-.1*q,r:fr.r*(1-.3*q)}}
+  else{const dir=S.dir||(S.dir=(Math.random()<.5?-1:1)*(.6+Math.random()*.6)),q=Math.min(1,re/(o==='6'?900:700)),up=o==='6'?.75:o==='4'?.18:.08,dist=o==='6'?.65:o==='4'?.7:.35;
+    st.ball={x:fr.x+dir*dist*q,y:fr.y-up*Math.sin(q*Math.PI*(o==='6'?.55:.5))-.2*q,sy:fr.sy-.45*q,r:fr.r*(1+(o==='6'?.8:0)*Math.sin(q*Math.PI))}}
+  soDraw(st);
+  if(re>1250&&!S.done){S.done=true;if(S.kind==='live')soPlay(o)}
+  if(re>1500){soS=null;soIdle();return}
+  soRAF=requestAnimationFrame(soStep)}
+function soIdle(){const g=game;if(!g||g.type!=='crk')return;soDraw({hint:soMine(g)?(soAuto?'':'Tap here to face the ball'):''})}
+function soBallsHTML(i){return Array.from({length:SO.balls},(_,j)=>{const o=i.b[j];return`<i class="sob ${o==null?'':o==='W'?'w':o==='4'||o==='6'?'sb4':''}">${o==null?'':o}</i>`}).join('')}
 function crkRender(g,B){
-  if(soAt!==g.at){soAt=g.at;soLive=null;soLast=g.last?g.b:'';cancelAnimationFrame(soAnim)}
+  if(soAt!==g.at){soAt=g.at;soS=null;soAuto=false;soLast=g.b||0;cancelAnimationFrame(soRAF)}
   const [k1,k2]=g.order,me=Object.keys(g.p).find(k=>g.p[k]===uid),nm=k=>k===me?(myName||'You').split(' ')[0]:empty(g.p[k])?'Open':pname(g.p[k]).split(' ')[0];
-  const i1=soInn(g,k1),i2=soInn(g,k2),k=g.turn,mine=empty(g.win)&&(g.p[k]===uid||(empty(g.p[k])&&!Object.values(g.p).includes(uid)));
+  const i1=soInn(g,k1),i2=soInn(g,k2),k=g.turn,mine=soMine(g);
   let st;
   if(!empty(g.win))st=g.win==='draw'?"It's a tie! 🤝 Super Over again?":g.p[g.win]===uid?'You win the Super Over! 🏆':pname(g.p[g.win])+' wins! 🏆';
-  else if(mine)st=(k===k2?`Chase ${g.tgt} · need ${Math.max(0,g.tgt-i2.r)} off ${SO.balls-i2.b.length} · `:'')+'Tap BAT, then tap the pitch to hit';
+  else if(mine)st=(k===k2?`Chase ${g.tgt} · need ${Math.max(0,g.tgt-i2.r)} off ${SO.balls-i2.b.length} · `:'')+(soS&&soS.kind==='live'?'tap to hit! 🏏':'Tap the pitch to face the ball 🏏');
   else st=(empty(g.p[k])?'Waiting for someone to bat':nm(k)+(isBot(g.p[k])?' 🐼':'')+' is batting')+(k===k2&&g.tgt!=null?` · needs ${Math.max(0,g.tgt-i2.r)} off ${SO.balls-i2.b.length}`:'');
   $('#gstat').textContent=st;
   const row=(kk,i,lbl)=>`<div class="sorow${kk===k&&empty(g.win)?' on':''}"><b>${esc(nm(kk))}</b><span>${i.r}/${i.w}</span><small>${lbl}</small><div class="sobs">${soBallsHTML(i)}</div></div>`;
-  B.innerHTML=`<canvas class="crk" aria-label="Cricket pitch"></canvas><div class="soboard">${row(k1,i1,'1st innings')}${row(k2,i2,g.tgt!=null?'Target '+g.tgt:'2nd innings')}</div>`;
-  requestAnimationFrame(()=>{const cv=soW();if(cv&&!cv.dataset.on){cv.dataset.on=1;cv.addEventListener('pointerdown',e=>{e.preventDefault();soTap()})}
-    if(g.last&&g.b!==soLast){soLast=g.b;if(g.p[g.last.k]!==uid)soShow(g.last.o,g.last.o==='W'?'bowled':'');else if(!soLive)soDraw({});
-      if(mine&&soAuto&&g.p[g.last.k]===uid&&g.last.k===k)setTimeout(()=>{const gg=game;if(gg&&gg.type==='crk'&&gg.turn===k&&empty(gg.win)&&!soLive)soBowl()},1400);else if(!mine)soAuto=false}
-    else if(!soLive)soDraw({hint:mine?'Tap BAT to face the ball':''})});
+  B.innerHTML=`<div class="soboard">${row(k1,i1,'1st innings')}${row(k2,i2,g.tgt!=null?'Target '+g.tgt:'2nd innings')}</div>`;B.prepend(soCanvas());
+  if(g.last&&(g.b||0)!==soLast){soLast=g.b||0;const L=g.last;
+    if(g.p[L.k]!==uid)soStart({kind:'replay',k:L.k,d:soDelivery(g,L.n-1,L.k),o:L.o});
+    else if(mine&&soAuto&&L.k===k){clearTimeout(soNextT);soNextT=setTimeout(()=>{if(soMine(game)&&!soS)soBowl()},900)}
+    else if(!mine)soAuto=false}
+  requestAnimationFrame(()=>{if(!soS)soIdle()});
   let f='';
-  if(mine&&!soLive&&!soAuto)f+='<button class="pri" data-x="sobat">🏏 BAT</button>';
+  if(mine&&!soS&&!soAuto)f+='<button class="pri" data-x="sobat">🏏 BAT</button>';
   if(empty(g.win)&&Object.values(g.p).some(v=>empty(v)))f+=GOLUBTN;
   if(!empty(g.win))f+='<button class="pri" data-act="rematch">Rematch</button>';
   return f+'<button data-act="new">New game</button>';
 }
-function botCrk(){const g=game;if(!g||g.type!=='crk'||!empty(g.win))return;const k=g.turn;if(!isBot(g.p[k]))return;
-  const r=Math.random(),o=r<.28?'0':r<.52?'1':r<.64?'2':r<.8?'4':r<.89?'6':'W';soShow(o,o==='W'?'bowled':'');setTimeout(()=>{const gg=game;if(gg&&gg.type==='crk'&&gg.b===g.b)saveGame(soApply(gg,k,o))},900)}
+function botCrk(){const g=game;if(!g||g.type!=='crk'||!empty(g.win))return;if(soS){setTimeout(botCrk,700);return}const k=g.turn;if(!isBot(g.p[k]))return;
+  const r=Math.random(),o=r<.28?'0':r<.52?'1':r<.64?'2':r<.8?'4':r<.89?'6':'W';saveGame(soApply(g,k,o))}
 
 /* ================= Carrom (flick the striker, pocket your coins) ================= */
 const CR={rc:.032,rs:.042,pk:.046,pc:.046,base:{A:.82,B:.18},bx:[.22,.78],fr:.97,e:.85,ew:.72,sub:4};
@@ -2758,7 +2775,7 @@ function botTick(){
   if(g.type==='chess'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botChess;wait=700}
   if(g.type==='wall'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botWall;wait=900}
   if(g.type==='crm'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botCrm;wait=1400}
-  if(g.type==='crk'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botCrk;wait=g.b?2300:1500}
+  if(g.type==='crk'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botCrk;wait=g.b?3200:1200}
   if(g.type==='snl'&&g.started&&empty(g.win)&&isBot(arr(g.pl)[g.turn])){act=snlRoll;wait=1000}
   if(g.type==='uno'&&g.started&&empty(g.win)&&isBot(arr(g.pl)[g.turn])){act=unoBot;wait=1100}
   if(g.type==='tp'&&g.started&&g.phase==='bet'&&isBot(arr(g.pl)[g.turn])){act=tpBot;wait=1300}
