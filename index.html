@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17121f">
+<meta name="theme-color" content="#f8fbfa">
 <title>Yaarana</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,10 +96,10 @@ html[data-theme=dark] #ctoast{background:#3a2d55;color:#fff;box-shadow:0 10px 30
 html[data-theme=dark] .lbar .lnote{color:#cdbfe0}
 </style>
 <script>
-(function(){var t='dark';try{t=localStorage.getItem('yaarana-theme')||'dark'}catch(e){}
+(function(){var t='light';try{t=localStorage.getItem('yaarana-theme')||'light'}catch(e){}
 var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
 document.documentElement.dataset.theme=d?'dark':'light';
-var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f':'#fdf7f6';})();
+var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f':'#f8fbfa';})();
 </script>
 </head>
 <body>
@@ -3248,9 +3248,9 @@ $('#jname').addEventListener('change',()=>{const n=$('#jname').value.trim().slic
 const muted=()=>{try{return localStorage.getItem('yaarana-mute')==='1'}catch(e){return false}};
 let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 let leaveArm=0;
-function themePref(){try{return localStorage.getItem('yaarana-theme')||'dark'}catch(e){return'dark'}}
+function themePref(){try{return localStorage.getItem('yaarana-theme')||'light'}catch(e){return'light'}}
 function themeLabel(){return{light:'Light ☀️ · tap to switch',dark:'Dark 🌙 · tap to switch',auto:'Auto 🌓 · follows your phone'}[themePref()]}
-function applyTheme(){const t=themePref(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f':'#fdf7f6'}
+function applyTheme(){const t=themePref(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f':'#f8fbfa'}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 function menuItems(){
   const pushOn='Notification' in window&&Notification.permission==='granted';
@@ -3306,7 +3306,7 @@ $('#menusheet').addEventListener('click',async e=>{
     if(p==='granted'){registerPush();hideBar()}else ctoast('Notifications are blocked. Allow them in browser settings.');
     renderMenu();
   }
-  if(k==='theme'){const order=['light','dark','auto'];let t='dark';try{t=localStorage.getItem('yaarana-theme')||'dark'}catch(x){}t=order[(order.indexOf(t)+1)%3];try{localStorage.setItem('yaarana-theme',t)}catch(x){}applyTheme();renderMenu();return}
+  if(k==='theme'){const order=['light','dark','auto'];let t='light';try{t=localStorage.getItem('yaarana-theme')||'light'}catch(x){}t=order[(order.indexOf(t)+1)%3];try{localStorage.setItem('yaarana-theme',t)}catch(x){}applyTheme();renderMenu();return}
   if(k==='sound'){try{localStorage.setItem('yaarana-mute',muted()?'0':'1')}catch(x){}renderMenu();if(!muted())blip()}
   if(k==='install'){
     if(installEvt){installEvt.prompt();installEvt=null;close()}
