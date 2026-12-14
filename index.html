@@ -816,6 +816,9 @@ html[data-theme=dark] #gbig:not(.x){background:linear-gradient(135deg,#3a2550,#2
 #addlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:#faf7fd}
 #addlist li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#addlist li small{display:block;font-weight:600;color:var(--mut);font-size:12px}
 #addlist li button{min-height:38px;padding:0 16px}
+html[data-theme=dark] #addlist li.addsec,#addlist li.addsec{background:none!important}
+#addlist .addsec{background:none!important;padding:6px 4px 0;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+#addlist .kickb{background:transparent!important;color:#ff6b6b!important;box-shadow:inset 0 0 0 1.5px #ff6b6b!important;font-weight:800}
 #cctl{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;z-index:2}
 #cctl button{width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;background:#ffffff2e;color:#fff;box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #cctl button svg{width:18px;height:18px}
@@ -886,7 +889,7 @@ html[data-theme=dark] #gbig:not(.x){background:linear-gradient(135deg,#3a2550,#2
   </div>
 
   <div class="sheet" id="addsheet" hidden>
-    <div role="dialog" aria-modal="true" aria-labelledby="addh"><h3 id="addh">Add to call</h3><ul id="addlist"></ul><button type="button" id="addclose">Done</button></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="addh"><h3 id="addh">People in the call</h3><ul id="addlist"></ul><button type="button" id="addclose">Done</button></div>
   </div>
   <div class="sheet" id="dsheet" hidden>
     <div role="dialog" aria-modal="true" aria-label="Today's question"><div id="dslot"></div><button type="button" id="dclose">Done</button></div>
@@ -2732,14 +2735,23 @@ async function joinCall(v){
 function renderAdd(){
   const inc=new Set(Object.keys(peersInCall()));const ring=(C&&C.ring)||{};
   const list=Object.entries(members).filter(([k,m])=>k!==uid&&m&&m.n&&!inc.has(k));
-  $('#cadd').hidden=!inCall||!list.length;
+  const inl=[...inc].filter(k=>k!==uid);
+  $('#cadd').hidden=!inCall||(!list.length&&!inl.length);
   if($('#addsheet').hidden)return;
-  $('#addlist').innerHTML=list.length?list.map(([k,m])=>{const rung=ring[k]&&T.now()-ring[k]<45000;return`<li><span class="rav">${esc(ini(m.n))}</span><b>${esc(m.n)}<small>${m.on?'In the room now':'Away · gets a notification'}</small></b><button class="pri" data-ring="${esc(k)}" ${rung?'disabled':''}>${rung?'Ringing…':'Ring'}</button></li>`}).join(''):'<li class="mut">Everyone in this room is already on the call</li>';
+  const nm=k=>(members[k]&&members[k].n)||'Friend';
+  const on=inl.map(k=>`<li><span class="rav">${esc(ini(nm(k)))}</span><b>${esc(nm(k))}<small>On the call</small></b><button class="kickb" data-kick="${esc(k)}">Remove</button></li>`).join('');
+  const off=list.map(([k,m])=>{const rung=ring[k]&&T.now()-ring[k]<45000;return`<li><span class="rav">${esc(ini(m.n))}</span><b>${esc(m.n)}<small>${m.on?'In the room now':'Away · gets a notification'}</small></b><button class="pri" data-ring="${esc(k)}" ${rung?'disabled':''}>${rung?'Ringing…':'Ring'}</button></li>`}).join('');
+  $('#addlist').innerHTML=(on?'<li class="addsec">On the call</li>'+on:'')+(off?'<li class="addsec">Add to call</li>'+off:'')||'<li class="mut">No one else here yet</li>';
 }
 $('#cadd').onclick=e=>{e.stopPropagation();$('#addsheet').hidden=false;renderAdd()};
 $('#cadd').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
 $('#addclose').onclick=()=>$('#addsheet').hidden=true;$('#addsheet').addEventListener('click',e=>{if(e.target.id==='addsheet')$('#addsheet').hidden=true});
-$('#addlist').addEventListener('click',e=>{const b=e.target.closest('[data-ring]');if(!b||!C)return;const k=b.dataset.ring;
+$('#addlist').addEventListener('click',e=>{
+  const x=e.target.closest('[data-kick]');if(x&&C&&inCall){const k=x.dataset.kick,n=(members[k]&&members[k].n)||'them';
+    if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Sure?';setTimeout(()=>{if(x.isConnected){x.dataset.sure='';x.textContent='Remove'}},3000);return}
+    T.update(R+'/call/kick',{[k]:{id:callId,by:uid,t:T.now()}});x.disabled=true;x.textContent='Removed';ctoast('Removed '+n+' from the call');return}
+  const b=e.target.closest('[data-ring]');if(!b||!C)return;const k=b.dataset.ring;
+  if(C.kick&&C.kick[k])T.remove(R+'/call/kick/'+k);
   T.update(R+'/call/ring',{[k]:T.now()});if(C.dec&&C.dec[k])T.remove(R+'/call/dec/'+k);
   if(pushReady())fetch(String(window.WORKER_URL).replace(/\/$/,'')+'/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:code,to:k,from:uid,title:myName,body:(callKind==='audio'?'📞':'📹')+' wants you to join the call',kind:'call'})}).catch(()=>{});
   b.disabled=true;b.textContent='Ringing…';ctoast('📞 Ringing '+(members[k]?.n||'them'))});
@@ -2791,6 +2803,7 @@ function onCall(v){
   if(!C){if(incoming)hideIncoming();if(inCall)leave();renderOngoing();return}
   if(incoming&&(incoming.id!==C.id||!['ringing','live'].includes(C.st)))hideIncoming();
   if(inCall&&C.id!==callId)leave();
+  if(inCall&&C.kick&&C.kick[uid]&&C.kick[uid].id===callId){const by=C.kick[uid].by;T.remove(R+'/call/kick/'+uid);hangup();ctoast('You were removed from the call'+(members[by]?' by '+members[by].n:''));return}
   if(['ended','missed'].includes(C.st)){if(inCall&&C.id===callId){cstat('Call ended');setTimeout(()=>leave(),800)}renderOngoing();return}
   if(inCall&&C.from===uid&&C.st==='ringing'){
     const others=Object.entries(members).filter(([k,m])=>k!==uid&&m&&m.on).map(([k])=>k);
