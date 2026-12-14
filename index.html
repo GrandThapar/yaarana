@@ -2198,6 +2198,7 @@ function crSim(coins,st){
   }};
   return S;
 }
+function crFreeX(coins,y,pref){const ok=x=>coins.every(o=>Math.hypot(o.x-x,o.y-y)>=CR.rc+CR.rs+.002);for(let d=0;d<=.6;d+=.004){for(const x of[pref-d,pref+d]){if(x>=CR.bx[0]&&x<=CR.bx[1]&&ok(x))return +x.toFixed(4)}}return pref}
 function crRun(coins,st){const S=crSim(coins,st);while(!S.done)S.step();return S}
 function crPlace(list){ // a free spot near the centre for a returned coin
   for(let ring=0;ring<8;ring++){const n=ring?ring*6:1;for(let i=0;i<n;i++){const a=i*2*Math.PI/n,x=.5+ring*CR.rc*2.1*Math.cos(a),y=.5+ring*CR.rc*2.1*Math.sin(a);
@@ -2280,14 +2281,14 @@ function crMount(){
   const up=e=>{const g=game;if(!g)return;
     if(crAim){const a=crAim;crAim=null;const d=Math.hypot(a.dx,a.dy),pw=Math.min(1,d/.28);
       if(pw>.08&&crMine(g)){const sy=CR.base[g.turn];
-        if(!arr(g.coins).every(o=>Math.hypot(o.x-crSX,o.y-sy)>=CR.rc+CR.rs)){ctoast('Move the striker off the coin first');crDraw();return}
+        crSX=crFreeX(arr(g.coins),sy,crSX);
         const sp=.014+.07*pw;crShoot(g,g.turn,{x:+crSX.toFixed(5),y:sy,vx:+(-a.dx/d*sp).toFixed(6),vy:+(-a.dy/d*sp).toFixed(6)});return}}
-    crMove=false;crDraw()};
+    if(crMove&&g.coins){crSX=crFreeX(arr(g.coins),CR.base[g.turn],crSX)}crMove=false;crDraw()};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{crAim=null;crMove=false;crDraw()});
 }
 function crmRender(g,B){
   if(crAt!==g.at){crAt=g.at;crSeen=g.shot?g.shot.k:null;crAnim=null}
-  const tk=g.at+':'+g.b+':'+g.turn;if(tk!==crTurnKey){crTurnKey=tk;crSX=.5}
+  const tk=g.at+':'+g.b+':'+g.turn;if(tk!==crTurnKey){crTurnKey=tk;crSX=crFreeX(arr(g.coins),CR.base[g.turn],.5)}
   const k=mySeat(g,['A','B']),pot=obj(g.pot),q=g.q||'';
   const lbl={A:'white ⚪',B:'black ⚫'};
   $('#gstat').textContent=turnText(g,['A','B'],lbl)+(crMine(g)?' · pull back to shoot 🎯':'');
