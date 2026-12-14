@@ -1007,8 +1007,8 @@ $('#mopen').onclick=()=>setPane('chat',$('#gchat').classList.contains('off'));
 $('#gtog').onclick=()=>setPane('game',document.body.classList.contains('gmin'));
 $('#vtog').onclick=e=>{e.stopPropagation();const m=!document.body.classList.contains('vmin');document.body.classList.toggle('vmin',m);
   $('#vtog').setAttribute('aria-label',m?'Show video':'Minimise video');
-  if(m&&M&&M.pl)ctoast('🎧 Video minimised. The song is paused for you only; open it again to rejoin');
-  applyMusic();setTimeout(fitBoard,60)};
+  if(m&&M&&M.pl)ctoast('🎧 Song paused for you only. Tap ⌄ or ▶ to bring the video back');
+  applyMusic();renderMusic();setTimeout(fitBoard,60)};
 $('#mchatf').addEventListener('submit',e=>{e.preventDefault();const v=$('#mtxt').value.trim();if(!v)return;justSent=true;post(v);$('#mtxt').value='';$('#gchat').classList.remove('off')});
 
 /* ================= tabs & sheet ================= */
@@ -1075,7 +1075,7 @@ function applyMusic(){
 }
 let playerSeen=true;
 function renderMini2(){
-  const show=!!M&&!playerSeen;$('#minibar').hidden=!show;if(!show)return;
+  const show=!!M&&!playerSeen&&!document.body.classList.contains('vmin');$('#minibar').hidden=!show;if(!show)return;
   const hd=document.querySelector('#app header');if(hd&&hd.offsetHeight)document.documentElement.style.setProperty('--hh',(hd.getBoundingClientRect().bottom+6)+'px');
   $('#mbtitle').textContent=M.gts?'🎧 Guess the song!':(M.ti||'Loading song…');$('#mbby').textContent=M.gts?'Name hidden':M.pl?'Playing for everyone':'Paused';
   $('#minibar').classList.toggle('pl',!!M.pl);
@@ -1094,7 +1094,7 @@ function renderMusic(){
   $('#mtitle').textContent=M?(M.gts?'🎧 Guess the song!':(M.ti||'Loading song…')):'No song yet';
   document.querySelector('#player .vid').classList.toggle('gtsv',!!(M&&M.gts));
   $('#mby').textContent=M?(M.gts?'Song name hidden · Guess in Games':M.by==='Autoplay'?'Autoplay 🎶 from your list':'Added by '+(M.by||'someone')):"Add a song and you'll both hear it";
-  const pl=!!(M&&M.pl);$('#pp').innerHTML=pl?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.8l9-6.2a1 1 0 0 0 0-1.6l-9-6.2c-.7-.5-1.6 0-1.6.8z"/></svg>';$('#pp').setAttribute('aria-label',pl?'Pause':'Play');
+  const pl=!!(M&&M.pl)&&!document.body.classList.contains('vmin');$('#pp').innerHTML=pl?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.8l9-6.2a1 1 0 0 0 0-1.6l-9-6.2c-.7-.5-1.6 0-1.6.8z"/></svg>';$('#pp').setAttribute('aria-label',pl?'Pause':'Play');
   ['#pp','#back','#fwd'].forEach(s=>$(s).disabled=!M);
   $('#nxt').disabled=!M;
   $('#joinm').hidden=!(M&&M.pl&&!unlocked&&ytReady);
@@ -1128,6 +1128,7 @@ const curTime=()=>ytReady&&unlocked?player.getCurrentTime()||0:(M?target(M):0);
 function setM(v){M=v;renderMusic();return T.set(R+'/music',v)}
 $('#joinm').onclick=()=>{unlocked=true;if(ytReady&&curVid)player.playVideo();applyMusic();renderMusic()};
 $('#pp').onclick=()=>{
+  if(document.body.classList.contains('vmin')&&M&&M.pl){$('#vtog').click();return}
   if(!M)return;const ct=curTime();unlocked=true;
   if(ytReady){M.pl?player.pauseVideo():player.playVideo()}
   setM({...M,pl:!M.pl,pos:ct,at:T.now()});
