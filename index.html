@@ -30,6 +30,9 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #7b68ee66;outline-offset:2px}
 .pri{background:var(--grad);color:#fff;box-shadow:var(--glow)}
 input[type=text],input[type=url],input[type=search]{width:100%;min-height:48px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 18px;font-size:16px;box-shadow:var(--sh1);transition:border-color .2s,box-shadow .2s}
+input[type=email],input[type=number],input[type=tel]{width:100%;min-height:48px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 18px;font-size:16px;box-shadow:var(--sh1);-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+html[data-theme=dark] input[type=email],html[data-theme=dark] input[type=number],html[data-theme=dark] input[type=tel]{background:#2a2138!important;color:#f3ecfb;box-shadow:inset 0 0 0 1px #3d3150!important;border-color:#3d3150}
 input:focus{border-color:#ffb3c8;box-shadow:0 0 0 4px #f8655a1a;outline:none}
 input::placeholder{color:var(--mut)}
 a{color:var(--sup)}
@@ -146,6 +149,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f
     <div class="hello" id="hello" hidden><div><h2 id="hhi">Hey 👋</h2><p class="mut">Pick a room or start a new one</p></div><button type="button" id="chname">Change name</button></div>
     <h1 class="jlogo"><img src="logo.svg" alt="Yaarana: Chat, Listen, Play" width="800" height="540"></h1>
     <p class="tag">Baatein, gaane, games. Your little corner to chat, vibe to the same song and play together.</p>
+    <button type="button" class="meetcard card" id="meetbtn"><span class="mcic">🌍</span><span><b>Meet new people</b><small id="meetcount">See who’s online and say hi</small></span><i>›</i></button>
     <div class="myrooms card" id="myrooms" hidden><div class="mrh">Your rooms</div><ul id="rlist"></ul></div>
     <div class="card waitbox" id="waitbox" hidden><div class="wspin"></div><h3 id="wtitle">Asking to join…</h3><p id="wtext" class="mut"></p><button type="button" id="wcancel">Cancel</button></div>
     <form id="joinf" class="card" autocomplete="off">
@@ -186,6 +190,35 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
       <button type="button" class="pri" id="ageok" disabled style="width:100%;margin-top:14px">Continue</button>
     </div>
   </div>
+<div class="sheet" id="profsheet" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="profh" class="profbox">
+    <div class="shead"><h3 id="profh">My profile</h3><button type="button" id="profclose">Close</button></div>
+    <p class="mut profnote" id="profwhy" hidden>Complete your profile to meet new people 🌍</p>
+    <div class="pphoto"><label class="phwrap" for="pfile"><span id="pimg">?</span><i>📷</i></label><input type="file" id="pfile" accept="image/*" hidden><div><b>Photo</b><small>Optional</small><button type="button" id="prmphoto" hidden>Remove photo</button></div></div>
+    <label for="pname">Name</label><input type="text" id="pname" maxlength="24" autocomplete="name" placeholder="What should people call you?">
+    <label for="pemail">Email</label><input type="email" id="pemail" maxlength="80" autocomplete="email" placeholder="you@example.com">
+    <label>Gender</label><div class="pseg" id="pgender"><button type="button" data-g="m">Male</button><button type="button" data-g="f">Female</button><button type="button" data-g="o">Other</button><button type="button" data-g="x">Prefer not to say</button></div>
+    <label for="page">Age</label><input type="number" id="page" min="18" max="99" inputmode="numeric" placeholder="18+">
+    <label for="pmob">Mobile <span class="mut">(optional)</span></label><input type="tel" id="pmob" maxlength="15" autocomplete="tel" inputmode="tel" placeholder="10-digit number">
+    <p class="mut pprivacy">🔒 Email and mobile stay private. Strangers only see your name, photo, age and gender.</p>
+    <div id="perr" role="alert"></div>
+    <button type="button" class="pri" id="psave">Save profile</button>
+  </div>
+</div>
+<div class="sheet" id="meetsheet" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="meeth" class="meetbox">
+    <div class="shead"><h3 id="meeth">🌍 Meet new people</h3><button type="button" id="meetclose">Done</button></div>
+    <p class="mut meetlive"><span class="ldot"></span><b id="meetn">0</b>&nbsp;<span id="meetnl">people online now</span></p>
+    <div class="meetvibe" id="meetvibe"></div>
+    <ul id="meetlist"></ul>
+    <p class="meetoff" id="meetoff" hidden>🙈 You're hidden. Invites from strangers are off, so others can't see you, but you can still say hi. Turn it on in ☰ menu.</p>
+    <p class="mut meetrules">You're visible here while this screen is open. Be kind 🙏 Never share your number, address or passwords. Anyone can be blocked in one tap.</p>
+  </div>
+</div>
+<div class="sheet" id="invsheet" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="invh"><div class="invav" id="invav">?</div><h3 id="invh">Someone wants to chat 👋</h3><p class="mut" id="invsub" style="margin:-4px 0 4px;text-align:center"></p>
+    <button type="button" class="pri" id="invyes">Accept &amp; chat</button><button type="button" id="invno">Not now</button><button type="button" id="invblock" class="kickb2">Block</button></div>
+</div>
 <div id="app" hidden>
   <div class="banner" id="demo" hidden>Demo mode: not connected yet. Open this page in two tabs to try it.</div>
   <div class="banner" id="conn" hidden>Reconnecting…</div>
@@ -839,6 +872,39 @@ html[data-theme=dark] .plopen{background:linear-gradient(135deg,#3a2550,#2a2148)
 .plsongs button{width:34px;min-height:34px;padding:0;flex:none;font-size:14px}
 .plhint{font-size:13px;margin:0}
 .pldel{background:transparent!important;color:#ff6b6b!important;box-shadow:inset 0 0 0 1.5px #ff6b6b!important;min-height:40px}
+
+.meetcard{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:22px;margin:0 0 12px;min-height:72px;background:linear-gradient(135deg,#e7f8f1,#f1ecff)!important;box-shadow:var(--sh1)}
+.meetcard .mcic{font-size:30px}.meetcard b{display:block;font-size:17px}.meetcard small{display:block;font-size:13px;font-weight:600;color:var(--mut)}.meetcard span:nth-child(2){flex:1;min-width:0}.meetcard i{font-style:normal;font-size:26px;color:var(--mut)}
+html[data-theme=dark] .meetcard{background:linear-gradient(135deg,#1f3a33,#2a2148)!important;color:#f3ecfb}
+.meetbox{max-height:88vh;overflow:auto}
+.meetlive{display:flex;align-items:center;margin:-4px 0 0;font-size:14px}.ldot{width:9px;height:9px;border-radius:50%;background:#20c08a;margin-right:8px;box-shadow:0 0 0 4px #20c08a33;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #20c08a11}}
+.meetvibe{display:flex;gap:6px;overflow-x:auto;align-items:center;scrollbar-width:none;font-size:13px}.meetvibe .mut{flex:none;margin-right:2px}.meetvibe button{flex:none;min-height:34px;padding:0 12px;font-size:13px}.meetvibe button.on{background:var(--grad)!important;color:#fff!important}
+#meetlist{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:46vh;overflow:auto}
+#meetlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:var(--lil)}
+#meetlist li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#meetlist li small{display:block;font-weight:600;font-size:12px;color:var(--mut)}
+#meetlist li button{min-height:38px;padding:0 14px;font-size:13.5px;flex:none}
+#meetlist .mempty{background:none;justify-content:center;text-align:center;color:var(--mut);font-size:14px;padding:18px 8px}
+.meetrules{font-size:12.5px;margin:0}
+.meetoff{font-size:13px;margin:0;padding:8px 12px;border-radius:14px;background:#fff4d6;color:#6b4a00}html[data-theme=dark] .meetoff{background:#3a2f12;color:#f5d98a}
+.invav{width:64px;height:64px;border-radius:50%;margin:4px auto 0;display:grid;place-items:center;font-size:28px;font-weight:800;color:#fff;background:var(--grad)}
+#invsheet h3{text-align:center}
+.kickb2{background:transparent!important;color:#ff6b6b!important;box-shadow:none!important;min-height:36px}
+
+.profbox{max-height:90vh;overflow:auto;gap:8px!important}
+.profbox label{font-size:13px;font-weight:800;color:var(--ink2);margin-top:4px}
+.profnote{margin:-4px 0 0;font-weight:700;color:var(--acc)!important}
+.pphoto{display:flex;align-items:center;gap:14px}.pphoto b{display:block}.pphoto small{display:block;color:var(--mut);font-size:12px}
+.pphoto button{min-height:30px;font-size:12px;padding:0 10px;margin-top:4px}
+.phwrap{position:relative;cursor:pointer;margin:0!important}
+#pimg{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;background:var(--grad);background-size:cover;background-position:center}
+.phwrap i{position:absolute;right:-2px;bottom:-2px;font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:var(--sh1);font-size:15px}
+.pseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pseg button{min-height:40px;font-size:13.5px}.pseg button.on{background:var(--grad)!important;color:#fff!important;box-shadow:none!important}
+.pprivacy{font-size:12.5px;margin:2px 0 0}
+#perr{color:#e5484d;font-size:13.5px;font-weight:700;min-height:0}
+.ptag{font-style:normal;font-weight:700;font-size:12.5px;color:var(--mut);margin-left:4px}
+.invav{background-size:cover!important;background-position:center!important}
+#meetlist .rav{background-position:center}
 #addlist{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:50vh;overflow:auto}
 #addlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:#faf7fd}
 #addlist li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#addlist li small{display:block;font-weight:600;color:var(--mut);font-size:12px}
@@ -1012,6 +1078,7 @@ $('#age18').onchange=()=>{$('#ageok').disabled=!$('#age18').checked};
 $('#ageok').onclick=()=>{try{localStorage.setItem('yaarana-18','1')}catch(e){}$('#agesheet').hidden=true;const f=ageNext;ageNext=null;if(f)f()};
 function enter(c){
   if(!ageOk()){askAge(()=>enter(c));return}
+  if(!profDone()){if(!$('#jname').value.trim()&&!myName){$('#jerr').textContent='Type your name first';$('#jname').focus();return}openProfile(true,()=>enter(c));return}
   const n=$('#jname').value.trim().slice(0,24);
   if(!n){$('#jerr').textContent='Type your name first';$('#jname').focus();return}
   if(c.length<4){$('#jerr').textContent='Room codes have at least 4 letters';$('#jcode').focus();return}
@@ -1034,9 +1101,12 @@ let knockOff=null;
 async function start(){
   R='rooms/'+code;
   $('#jerr').textContent='';
+  let sr=null;try{sr=JSON.parse(sessionStorage.getItem('yaarana-sroom')||'null');sessionStorage.removeItem('yaarana-sroom')}catch(e){}
+  if(sr&&sr.code!==code)sr=null;if(sr&&sr.role==='host')isNewRoom=true;
   if(!isNewRoom&&!(await canEnter()))return knock();
   try{await T.update(R+'/members/'+uid,{n:myName,on:true,ty:0,vis:true})}catch(e){return knock()}
-  if(isNewRoom)T.update(R+'/meta',{owner:uid,approve:true,t:T.now()});
+  if(isNewRoom&&!sr)T.update(R+'/meta',{owner:uid,approve:true,t:T.now()});
+  if(sr&&sr.role==='guest'){T.update(R+'/meta',{approve:true,stranger:1});post('👋 '+myName+' and '+(sr.peerN||'a new friend')+' just met on Yaarana. Be kind, and never share personal details. Use ☰ to report or block.',1)}
   enterRoom();
 }
 async function knock(){
@@ -3229,11 +3299,102 @@ async function boot(){
     if(gUser&&!myName&&gUser.displayName){myName=gUser.displayName.trim().split(' ')[0].slice(0,24);$('#jname').value=myName}
     await pullRooms();
   }
-  renderAcct();renderRooms();setHomeMode();
-  if(code&&myName){if(ageOk())start();else askAge(start)}
-  else if(myName){let nw=null;try{nw=sessionStorage.getItem('yaarana-new');sessionStorage.removeItem('yaarana-new')}catch(e){}if(nw){$('#jname').value=myName;$('#create').click()}}
+  renderAcct();renderRooms();setHomeMode();try{strangerBoot()}catch(e){console.warn(e)}pullProfile();
+  if(code&&myName){const go=()=>profDone()?start():openProfile(true,start);if(ageOk())go();else askAge(go)}
+  else if(myName){let nw=null;try{nw=sessionStorage.getItem('yaarana-new');sessionStorage.removeItem('yaarana-new')}catch(e){}if(nw){$('#jname').value=myName;$('#create').click()}else if(!profDone())openProfile(true)}
 }
 
+
+/* ================= profile ================= */
+let prof={};try{prof=JSON.parse(localStorage.getItem('yaarana-prof')||'{}')||{}}catch(e){prof={}}
+const GEN={m:'Male',f:'Female',o:'Other',x:''};const GEM={m:'M',f:'F',o:'Other',x:''};
+function profDone(){return !!(prof.n&&prof.e&&prof.g&&prof.a>=18)}
+function profSummary(){return profDone()?[prof.a,GEN[prof.g]].filter(Boolean).join(' · ')+(prof.ph?' · 📷':''):'Add your details · needed to meet new people'}
+function avHTML(x){return x.ph?`<span class="rav" style="background-image:url(${String(x.ph).replace(/[^\w+/=:;,.-]/g,'')});background-size:cover;color:transparent">.</span>`:`<span class="rav">${esc(ini(x.n))}</span>`}
+function profTag(x){const t=[x.a,GEM[x.g]].filter(Boolean).join(' ');return t?` <em class="ptag">${esc(t)}</em>`:''}
+let profNext=null,profG='',profPh='';
+function openProfile(req,next){profNext=next||null;$('#profwhy').hidden=!req;$('#profwhy').textContent=next===openMeet?'Complete your profile to meet new people 🌍':'Welcome! Tell us a bit about you to get started 👋';$('#profclose').hidden=!!req&&!profDone();
+  const g=T.live&&T.auth&&T.auth.currentUser&&!T.auth.currentUser.isAnonymous?T.auth.currentUser:null;
+  $('#pname').value=prof.n||myName||$('#jname').value.trim()||'';$('#pemail').value=prof.e||(g&&g.email)||'';$('#page').value=prof.a||'';$('#pmob').value=prof.m||'';
+  profG=prof.g||'';profPh=prof.ph||'';paintProf();$('#perr').textContent='';$('#profsheet').hidden=false}
+function paintProf(){document.querySelectorAll('#pgender button').forEach(b=>b.classList.toggle('on',b.dataset.g===profG));
+  const i=$('#pimg');i.textContent=profPh?'':ini($('#pname').value||myName);i.style.backgroundImage=profPh?`url(${profPh})`:'';$('#prmphoto').hidden=!profPh}
+$('#pgender').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;profG=b.dataset.g;paintProf()});
+$('#pname').addEventListener('input',paintProf);
+$('#pfile').addEventListener('change',()=>{const f=$('#pfile').files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
+  img.onload=()=>{const S=160,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(img.width,img.height);
+    x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);profPh=c.toDataURL('image/jpeg',.78);URL.revokeObjectURL(u);paintProf()};
+  img.onerror=()=>{$('#perr').textContent='Couldn’t read that photo. Try another one.'};img.src=u;$('#pfile').value=''});
+$('#prmphoto').onclick=()=>{profPh='';paintProf()};
+$('#psave').onclick=()=>{
+  const n=$('#pname').value.trim().slice(0,24),em=$('#pemail').value.trim().slice(0,80),a=parseInt($('#page').value,10),mob=$('#pmob').value.replace(/[^\d+]/g,'');
+  const err=m=>{$('#perr').textContent=m};
+  if(!n)return err('Add your name');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return err('Add a valid email');
+  if(!profG)return err('Choose a gender option');
+  if(!a)return err('Add your age');
+  if(a<18)return err('Yaarana is only for people 18 and above');
+  if(a>99)return err('Check your age');
+  if(mob&&!/^(\+?\d{10,13})$/.test(mob))return err('Mobile should be 10 digits, or leave it empty');
+  prof={n,e:em,g:profG,a,m:mob||'',ph:profPh||'',t:Date.now()};try{localStorage.setItem('yaarana-prof',JSON.stringify(prof))}catch(x){}
+  myName=n;sset('tp-name',n);$('#jname').value=n;try{setHomeMode()}catch(x){}
+  T.set('users/'+uid+'/profile',prof);T.set('pub/'+uid,{n,g:profG,a,ph:profPh||null,t:T.now()});
+  if(R)T.update(R+'/members/'+uid,{n});
+  $('#profsheet').hidden=true;const nx=profNext;profNext=null;if(nx)nx();else{try{ctoast('✅ Profile saved')}catch(x){}}};
+$('#profclose').onclick=()=>{$('#profsheet').hidden=true;profNext=null};
+async function pullProfile(){try{const v=await T.get('users/'+uid+'/profile');if(v&&(!prof.t||v.t>prof.t)){prof=v;try{localStorage.setItem('yaarana-prof',JSON.stringify(prof))}catch(e){}}}catch(e){}}
+
+/* ================= meet new people (strangers) ================= */
+const strOk=()=>{try{return localStorage.getItem('yaarana-strangers')!=='0'}catch(e){return true}};
+let lobby={},blocked={},myVibe=sget('tp-vibe')||'💬',lobbyHB=0,meetOpen=false,sent={},invShow=null,blockArm=0,invSeen={};
+const VIBES=[['💬','Just chat'],['🎵','Music'],['🎮','Games'],['😂','Memes'],['🌙','Late night']];
+const fresh=x=>x&&x.t&&T.now()-x.t<150000;
+function strPeer(){return Object.keys(members).find(k=>k!==uid)||''}
+function lobbyPeople(){return Object.entries(lobby).filter(([k,x])=>k!==uid&&fresh(x)&&!blocked[k]&&!(x.bl&&x.bl[uid]))}
+function renderMeetCount(){const n=lobbyPeople().length;$('#meetcount').textContent=n?`🟢 ${n} ${n===1?'person':'people'} online now · say hi`:'See who’s online and say hi';$('#meetn').textContent=n;$('#meetnl').textContent=n===1?'person online now':'people online now'}
+function renderMeet(){
+  renderMeetCount();if(!meetOpen)return;$('#meetoff').hidden=strOk();document.querySelector('.meetrules').hidden=!strOk();
+  $('#meetvibe').innerHTML='<span class="mut">Your vibe:</span>'+VIBES.map(([e,t])=>`<button type="button" class="${e===myVibe?'on':''}" data-vibe="${e}">${e} ${t}</button>`).join('');
+  const L=lobbyPeople().sort((a,b)=>b[1].t-a[1].t);
+  $('#meetlist').innerHTML=L.length?L.map(([k,x])=>{const s=sent[k];const lbl=s==='p'?'Waiting…':s==='d'?'Not now':'👋 Say hi';return`<li>${avHTML(x)}<b>${esc(String(x.n||'Someone').slice(0,24))}${profTag(x)}<small>${esc(x.v||'💬')} ${esc((VIBES.find(v=>v[0]===x.v)||VIBES[0])[1])}</small></b><button type="button" class="${s?'':'pri'}" data-hi="${esc(k)}" ${s?'disabled':''}>${lbl}</button></li>`}).join(''):'<li class="mempty">No one else is here right now. Stay a bit, or share Yaarana with friends 🌱</li>';
+}
+function lobbyBeat(){if(!meetOpen)return;if(!strOk()){T.remove('lobby/'+uid);return}T.set('lobby/'+uid,{n:myName,v:myVibe,t:T.now(),g:prof.g||null,a:prof.a||null,ph:prof.ph||null,bl:Object.keys(blocked).length?blocked:null})}
+function openMeet(){
+  const n=$('#jname').value.trim().slice(0,24)||myName;if(!n){$('#jerr').textContent='Type your name first';$('#jname').focus();return}
+  if(!ageOk()){askAge(openMeet);return}
+  if(!profDone()){openProfile(true,openMeet);return}
+  myName=n;sset('tp-name',n);meetOpen=true;$('#meetsheet').hidden=false;lobbyBeat();T.onDisc('lobby/'+uid,null);clearInterval(lobbyHB);lobbyHB=setInterval(lobbyBeat,45000);renderMeet();
+}
+function closeMeet(){meetOpen=false;$('#meetsheet').hidden=true;clearInterval(lobbyHB);T.remove('lobby/'+uid)}
+$('#meetbtn').onclick=openMeet;$('#meetclose').onclick=closeMeet;$('#meetsheet').addEventListener('click',e=>{if(e.target.id==='meetsheet')closeMeet()});
+$('#meetvibe').addEventListener('click',e=>{const b=e.target.closest('[data-vibe]');if(!b)return;myVibe=b.dataset.vibe;sset('tp-vibe',myVibe);lobbyBeat();renderMeet()});
+$('#meetlist').addEventListener('click',e=>{const b=e.target.closest('[data-hi]');if(!b)return;const to=b.dataset.hi;
+  if(Object.values(sent).filter(s=>s==='p').length>=3){b.textContent='Wait for replies first';return}
+  sent[to]='p';T.set('inv/'+to+'/'+uid,{n:myName,v:myVibe,t:T.now(),st:'p',g:prof.g||null,a:prof.a||null,ph:prof.ph||null});renderMeet();
+  const un=T.on('inv/'+to+'/'+uid,v=>{if(!v){return}if(v.st==='a'&&v.room){un();sent[to]='a';T.remove('inv/'+to+'/'+uid);goStranger(v.room,'guest',(lobby[to]&&lobby[to].n)||'')}else if(v.st==='d'){un();sent[to]='d';renderMeet()}});
+  setTimeout(()=>{if(sent[to]==='p'){sent[to]='d';T.remove('inv/'+to+'/'+uid);try{un()}catch(x){}renderMeet()}},120000)});
+function goStranger(c,role,peerN){try{sessionStorage.setItem('yaarana-sroom',JSON.stringify({code:c,role,peerN}))}catch(e){}
+  if(meetOpen){meetOpen=false;clearInterval(lobbyHB);T.remove('lobby/'+uid)}
+  if(R&&code!==c){location.hash=c;location.reload();return}
+  if(myName&&!$('#jname').value)$('#jname').value=myName;isNewRoom=role==='host';code=c;history.replaceState(null,'','#'+c);$('#meetsheet').hidden=true;start()}
+function onInvites(v){
+  if(!strOk()){Object.entries(v||{}).forEach(([k,x])=>{if(x&&x.st==='p')T.update('inv/'+uid+'/'+k,{st:'d'})});return}
+  const list=Object.entries(v||{}).filter(([k,x])=>x&&x.st==='p'&&fresh(x)&&!blocked[k]&&!invSeen[k]);
+  if(!list.length||!$('#invsheet').hidden)return;
+  const[k,x]=list[0];invShow={k,...x};$('#invav').textContent=x.ph?'':ini(x.n);$('#invav').style.backgroundImage=x.ph?`url(${x.ph})`:'';$('#invh').textContent=String(x.n||'Someone').slice(0,24)+(x.a?', '+x.a:'')+' wants to chat 👋';$('#invsub').textContent='Vibe: '+(x.v||'💬')+' '+((VIBES.find(q=>q[0]===x.v)||VIBES[0])[1])+' · a new person from Meet new people';
+  $('#invsheet').hidden=false;try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
+}
+$('#invyes').onclick=()=>{const x=invShow;if(!x)return;$('#invsheet').hidden=true;invSeen[x.k]=1;const c=rid(8).toUpperCase();
+  if(!myName){const n=$('#jname').value.trim().slice(0,24);if(n){myName=n;sset('tp-name',n)}}
+  Promise.resolve(T.update('rooms/'+c+'/meta',{owner:uid,approve:false,stranger:1,t:T.now()})).catch(()=>{}).then(()=>{T.update('inv/'+uid+'/'+x.k,{st:'a',room:c});goStranger(c,'host',x.n)})};
+$('#invno').onclick=()=>{const x=invShow;$('#invsheet').hidden=true;if(x){invSeen[x.k]=1;T.update('inv/'+uid+'/'+x.k,{st:'d'})}};
+$('#invblock').onclick=()=>{const x=invShow;$('#invsheet').hidden=true;if(x){invSeen[x.k]=1;blocked[x.k]=true;T.set('users/'+uid+'/blocked/'+x.k,true);T.update('inv/'+uid+'/'+x.k,{st:'d'});lobbyBeat()}};
+function strangerBoot(){
+  T.on('lobby',v=>{lobby=v||{};renderMeet()});
+  T.on('users/'+uid+'/blocked',v=>{blocked=v||{};renderMeet()});
+  T.on('inv/'+uid,onInvites);
+  setInterval(renderMeetCount,30000);
+}
 
 /* ================= home mode ================= */
 function setHomeMode(){
@@ -3256,10 +3417,12 @@ function menuItems(){
   const pushOn='Notification' in window&&Notification.permission==='granted';
   const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   if(!R)return [
+    {k:'profile',ic:'👤',t:'My profile',s:profSummary()},
     {k:'newroom',ic:'➕',t:'New room',s:'Start a room and invite your people'},
     {k:'rename',ic:'✏️',t:'Change your name',s:myName?'Currently '+myName:'Set your name'},
     {sep:1},
     {k:'theme',ic:'🌓',t:'Theme',s:themeLabel()},
+    {k:'strangers',ic:'🌍',t:'Invites from strangers',s:strOk()?'On · people in Meet new people can say hi':'Off · you can still invite others',sw:strOk()},
     {k:'sound',ic:'🔊',t:'Sounds',s:'Chimes for messages, games and wins',sw:!muted()},
     ...(inst?[]:[{k:'install',ic:'📲',t:'Add Yaarana to Home Screen',s:'Opens like an app, full screen'}]),
     {k:'help',ic:'💬',t:'Help & feedback',s:'Send a message to the Yaarana team'},
@@ -3267,11 +3430,13 @@ function menuItems(){
     ...(T.live&&T.auth&&gUser?[{sep:1},{k:'signout',ic:'🚪',t:'Sign out',s:'Removes your rooms list from this device',danger:1}]:[])
   ];
   return [
+    {k:'profile',ic:'👤',t:'My profile',s:profSummary()},
     {k:'invite',ic:'💌',t:'Invite people',s:'Room code '+code},
     {k:'appr',ic:'🔒',t:'Ask before letting people in',s:'New people wait for approval',sw:!!meta.approve},
     {sep:1},
     {k:'notif',ic:'🔔',t:'Notifications',s:pushOn?'On for this device':isIOS&&!standalone?'Add to Home Screen first (iPhone)':'Get alerts for messages and calls',sw:pushOn},
     {k:'theme',ic:'🌓',t:'Theme',s:themeLabel()},
+    {k:'strangers',ic:'🌍',t:'Invites from strangers',s:strOk()?'On · people in Meet new people can say hi':'Off · you can still invite others',sw:strOk()},
     {k:'sound',ic:'🔊',t:'Sounds',s:'Chimes for messages, games and wins',sw:!muted()},
     ...(inst?[]:[{k:'install',ic:'📲',t:'Add Yaarana to Home Screen',s:'Opens like an app, full screen'}]),
     {sep:1},
@@ -3281,13 +3446,14 @@ function menuItems(){
     {k:'rooms',ic:'🏠',t:'All rooms',s:'Switch to another room'},
     {k:'help',ic:'💬',t:'Help & feedback',s:'Send a message to the Yaarana team'},
     {k:'legal',ic:'📄',t:'Privacy & terms',s:'How we handle your data, and the rules'},
+    ...(meta.stranger?[{sep:1},{k:'report',ic:'🚩',t:'Report this person',s:'Tell the Yaarana team about a problem'},{k:'block',ic:'🚫',t:blockArm>Date.now()?'Tap again to block':'Block & leave',s:'They can’t find or invite you again',danger:1}]:[]),
     {sep:1},
     {k:'leave',ic:'🚪',t:leaveArm>Date.now()?'Tap again to leave':'Leave this room',s:'Removes you from this room',danger:1}
   ];
 }
 function renderMenu(){
   const g=T.live&&T.auth&&T.auth.currentUser&&!T.auth.currentUser.isAnonymous?T.auth.currentUser:null;
-  $('#macct').innerHTML=`<span class="rav">${esc(((myName||'?').trim()[0]||'?').toUpperCase())}</span><div><b>${esc(myName||'Guest')}</b><small>${g?esc('Signed in · '+(g.email||'Google')):'Guest on this device'}</small></div>`+(T.live&&T.auth?(g?'':`<button class="gbtn" data-m="google">${GSVG}Sign in</button>`):'');
+  $('#macct').innerHTML=`<span class="rav"${prof.ph?` style="background-image:url(${prof.ph});background-size:cover;color:transparent"`:''}>${esc(((myName||'?').trim()[0]||'?').toUpperCase())}</span><div><b>${esc(myName||'Guest')}</b><small>${g?esc('Signed in · '+(g.email||'Google')):'Guest on this device'}</small></div>`+(T.live&&T.auth?(g?'':`<button class="gbtn" data-m="google">${GSVG}Sign in</button>`):'');
   $('#mlist').innerHTML=menuItems().map(i=>i.sep?'<div class="msep"></div>':`<button class="mi${i.danger?' danger':''}" data-m="${i.k}"><span class="ic">${i.ic}</span><span class="tx">${esc(i.t)}<small>${esc(i.s)}</small></span>${i.sw!==undefined?`<span class="sw${i.sw?' on':''}"></span>`:''}</button>`).join('');
 }
 document.body.append($('#menusheet'));
@@ -3307,6 +3473,7 @@ $('#menusheet').addEventListener('click',async e=>{
     renderMenu();
   }
   if(k==='theme'){const order=['light','dark','auto'];let t='light';try{t=localStorage.getItem('yaarana-theme')||'light'}catch(x){}t=order[(order.indexOf(t)+1)%3];try{localStorage.setItem('yaarana-theme',t)}catch(x){}applyTheme();renderMenu();return}
+  if(k==='strangers'){try{localStorage.setItem('yaarana-strangers',strOk()?'0':'1')}catch(x){}if(!strOk())T.remove('lobby/'+uid);else lobbyBeat();renderMenu();renderMeet();return}
   if(k==='sound'){try{localStorage.setItem('yaarana-mute',muted()?'0':'1')}catch(x){}renderMenu();if(!muted())blip()}
   if(k==='install'){
     if(installEvt){installEvt.prompt();installEvt=null;close()}
@@ -3319,8 +3486,13 @@ $('#menusheet').addEventListener('click',async e=>{
   if(k==='help'){close();location.href='mailto:junejainc@gmail.com?subject='+encodeURIComponent('Yaarana feedback')}
   if(k==='google'){close();googleIn()}
   if(k==='newroom'){close();if(R){try{sessionStorage.setItem('yaarana-new','1')}catch(e){}goHome()}else $('#create').click()}
+  if(k==='profile'){close();openProfile();return}
   if(k==='rename'){close();$('#join').classList.add('edname');$('#jname').focus()}
   if(k==='signout'){close();googleOut()}
+  if(k==='report'){const pe=strPeer();if(!pe)return;const why=prompt('What happened? (optional)')||'';T.push('reports',{by:uid,who:pe,room:code,why:why.slice(0,300),t:T.now()});ctoast('🚩 Reported. Thank you, we will look into it.');close();return}
+  if(k==='block'){if(blockArm<Date.now()){blockArm=Date.now()+4000;return renderMenu()}const pe=strPeer();if(pe)T.set('users/'+uid+'/blocked/'+pe,true);
+    post('👋 '+myName+' left the chat',1);try{await T.remove(R+'/members/'+uid)}catch(x){}try{localStorage.setItem(RKEY,JSON.stringify(getRooms().filter(r=>r.code!==code)))}catch(x){}
+    if(T.live&&T.auth&&T.auth.currentUser)T.remove('users/'+uid+'/rooms/'+code).catch(()=>{});R='';history.replaceState(null,'',location.pathname);location.reload();return}
   if(k==='leave'){
     if(leaveArm<Date.now()){leaveArm=Date.now()+4000;return renderMenu()}
     post('👋 '+myName+' left the room',1);

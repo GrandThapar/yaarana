@@ -15,14 +15,51 @@
             ".write": "auth != null && auth.uid === $uid && !newData.child('st').exists()"
           }
         },
-        "msgs": { ".indexOn": ["t"] }
+        "msgs": {
+          ".indexOn": [
+            "t"
+          ]
+        }
       }
     },
     "cache": {
-      "$key": { ".read": "auth != null", ".write": "auth != null" }
+      "$key": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
     },
     "users": {
-      "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" }
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "lobby": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.hasChildren(['n','t']) && newData.child('n').isString() && newData.child('n').val().length <= 24)"
+      }
+    },
+    "inv": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".read": "auth != null && (auth.uid === $to || auth.uid === $from)",
+          ".write": "auth != null && (auth.uid === $from || auth.uid === $to)"
+        }
+      }
+    },
+    "reports": {
+      "$id": {
+        ".write": "auth != null && !data.exists() && newData.child('by').val() === auth.uid"
+      }
+    },
+    "pub": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
     }
   }
 }
