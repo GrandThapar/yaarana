@@ -545,6 +545,13 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
   body[data-tab=play] #sbtn{font-size:0;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}
   body[data-tab=play] #sbtn::before{content:'+';font-size:24px;font-weight:700;line-height:1}
   main[data-tab=play] #gstat{font-size:18px;margin:0 0 8px}
+  main[data-tab=play] #gpanel{position:relative}
+  main[data-tab=play] #gpanel.has:not(.pick) #gbig{display:flex}
+  #gbig{position:absolute;top:8px;right:12px;z-index:3;align-items:center;justify-content:center;min-height:0;width:40px;height:40px;padding:0;border-radius:50%;background:linear-gradient(135deg,#ffe9df,#efe6ff);color:#6b3fd1;box-shadow:inset 0 0 0 2px #cdb8ff,0 4px 12px #8457f233}
+  #gbig svg{width:21px;height:21px}#gbig .gbo,body.gbig #gbig .gbi{display:none}body.gbig #gbig .gbo{display:block}
+  body.gbig .tabs,body.gbig #gchat{display:none!important}
+  body.gbig main[data-tab=play] #gstat{font-size:15px;margin:2px 0 6px;padding-right:56px}
+  body.gbig #gbig{background:linear-gradient(135deg,#ff9f62,#a66cff);color:#fff;box-shadow:0 6px 16px #a66cff55}
   main[data-tab=play] .gfoot{margin:8px -16px 0;padding:0 16px 2px;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}main[data-tab=play] .gfoot::-webkit-scrollbar{display:none}main[data-tab=play] .gfoot button{flex:none;white-space:nowrap}
   main[data-tab=play] .gfoot button{min-height:36px;padding:0 12px;font-size:13.5px}
   main[data-tab=play] .ldie{width:50px;height:50px;border-radius:14px}
@@ -618,6 +625,7 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 }
 </style>
     <section class="panel card" id="gpanel">
+      <button type="button" id="gbig" aria-label="Make the game bigger"><svg class="gbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><svg class="gbo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></button>
       <div class="gscroll" id="gscroll">
       <h2>Games</h2>
       <button type="button" class="gswitch gback" id="gback">← Back to your game</button>
@@ -733,6 +741,8 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 #lv.mirror{transform:scaleX(-1)}
 #tiles{position:absolute;inset:0;display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:2px;background:radial-gradient(circle at 50% 35%,#ff9f6244,transparent 60%),linear-gradient(160deg,#3a2540,#251a2b)}
 #callui:not(.big):not(.grp) .tile:not(:first-child){display:none}
+#gbig{display:none}
+html[data-theme=dark] #gbig:not(.x){background:linear-gradient(135deg,#3a2550,#2a2148);color:#e7dcff;box-shadow:inset 0 0 0 2px #6c4fb0,0 4px 12px #0006}html[data-theme=dark] body.gbig #gbig,body.gbig #gbig{background:linear-gradient(135deg,#ff9f62,#a66cff)!important;color:#fff!important;box-shadow:0 6px 16px #a66cff55!important}
 #callui.grp{width:clamp(170px,46vw,280px)}#callui.grp.big{width:auto}
 #callui.grp #tiles{grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:#140f1a}
 #callui.grp .tile{border-radius:10px}#callui.grp.big .tile{border-radius:16px}
@@ -1101,7 +1111,7 @@ function renderMini(){
     const d=document.createElement('div');d.className='vm'+(mine?' me':'')+(emo?' e':'');d.innerHTML=(!mine&&!emo?`<b>${esc(m.n||'Friend')}:</b> `:'')+esc(m.x);
     box.append(d);while(box.children.length>3)box.firstChild.remove();
     setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),450)},7000);
-    if(!mine&&$('#gchat').classList.contains('off'))$('#mdot').hidden=false;
+    if(!mine&&($('#gchat').classList.contains('off')||document.body.classList.contains('gbig')))$('#mdot').hidden=false;
   });
 }
 function setPane(k,on){
@@ -1114,7 +1124,7 @@ function setPane(k,on){
   $('#gtog').classList.toggle('off',B.classList.contains('gmin'));$('#mopen').classList.toggle('off',$('#gchat').classList.contains('off'));
   if(game)renderGame();setTimeout(fitBoard,30);
 }
-$('#mopen').onclick=()=>setPane('chat',$('#gchat').classList.contains('off'));
+$('#mopen').onclick=()=>document.body.classList.contains('gbig')?(setBig(false),setPane('chat',true)):setPane('chat',$('#gchat').classList.contains('off'));
 $('#gtog').onclick=()=>setPane('game',document.body.classList.contains('gmin'));
 $('#vtog').onclick=e=>{e.stopPropagation();const m=!document.body.classList.contains('vmin');document.body.classList.toggle('vmin',m);
   $('#vtog').setAttribute('aria-label',m?'Show video':'Minimise video');
@@ -1123,7 +1133,9 @@ $('#vtog').onclick=e=>{e.stopPropagation();const m=!document.body.classList.cont
 $('#mchatf').addEventListener('submit',e=>{e.preventDefault();const v=$('#mtxt').value.trim();if(!v)return;justSent=true;post(v);$('#mtxt').value='';$('#gchat').classList.remove('off')});
 
 /* ================= tabs & sheet ================= */
-function setTab(t){if(t==='play')hideNudge();tab=t;document.body.dataset.tab=t;if(t==='play')setTimeout(fitBoard,60);if(t==='play')setTimeout(()=>{const g=$('#gchat');if(g)g.scrollTop=g.scrollHeight},50);$('#main').dataset.tab=t;$('#tchat').setAttribute('aria-selected',t==='chat');$('#tplay').setAttribute('aria-selected',t==='play');if(t==='play')$('#gdot').hidden=true;if(t==='chat'){firstChat=true;renderChat();markSeen();$('#mdot').hidden=true}}
+function setBig(on){document.body.classList.toggle('gbig',on);$('#gbig').setAttribute('aria-label',on?'Make the game smaller':'Make the game bigger');if(on)document.body.classList.remove('gmin');if(game)renderGame();setTimeout(fitBoard,40);setTimeout(fitBoard,250)}
+$('#gbig').onclick=e=>{e.stopPropagation();setBig(!document.body.classList.contains('gbig'))};
+function setTab(t){if(t!=='play'&&document.body.classList.contains('gbig'))setBig(false);if(t==='play')hideNudge();tab=t;document.body.dataset.tab=t;if(t==='play')setTimeout(fitBoard,60);if(t==='play')setTimeout(()=>{const g=$('#gchat');if(g)g.scrollTop=g.scrollHeight},50);$('#main').dataset.tab=t;$('#tchat').setAttribute('aria-selected',t==='chat');$('#tplay').setAttribute('aria-selected',t==='play');if(t==='play')$('#gdot').hidden=true;if(t==='chat'){firstChat=true;renderChat();markSeen();$('#mdot').hidden=true}}
 $('#tchat').onclick=()=>setTab('chat');$('#tplay').onclick=()=>setTab('play');
 const roomLink=()=>location.origin+location.pathname+'#'+code;
 const inviteText=()=>`Come hang out with me on Yaarana 🎵🎮\n${roomLink()}\n\nHave Yaarana on your home screen? Open it and join with code ${code}`;
@@ -1513,8 +1525,8 @@ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.active
 function renderGame(){
   const g=game,B=$('#gboard'),F=$('#gfoot');
   document.querySelectorAll('#picks button').forEach(b=>b.classList.toggle('on',!!g&&b.dataset.g===g.type));
-  $('#gpanel').classList.toggle('has',!!(g&&g.type));{const s2=!!g&&!$('#gchat').classList.contains('off')&&!$('#gpanel').classList.contains('pick')&&['tp','uno'].includes(g.type)&&!!g.started;$('#gscroll').classList.toggle('side2',s2)}
-  $('#gscroll').classList.toggle('side',!!g&&!$('#gchat').classList.contains('off')&&!$('#gpanel').classList.contains('pick')&&(['chess','ttt','c4','wall'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
+  $('#gpanel').classList.toggle('has',!!(g&&g.type));{const s2=!!g&&(!$('#gchat').classList.contains('off')||document.body.classList.contains('gbig'))&&!$('#gpanel').classList.contains('pick')&&['tp','uno'].includes(g.type)&&!!g.started;$('#gscroll').classList.toggle('side2',s2)}
+  $('#gscroll').classList.toggle('side',!!g&&(!$('#gchat').classList.contains('off')||document.body.classList.contains('gbig'))&&!$('#gpanel').classList.contains('pick')&&(['chess','ttt','c4','wall'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
   if(!g||!g.type){B.innerHTML='';F.innerHTML='';$('#gstat').textContent='Pick a game to start';return}
   let foot='<button data-act="new">New game</button>';
   if(g.type==='ttt'){
