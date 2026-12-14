@@ -732,7 +732,21 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 #callui.big #lv{width:min(28vw,160px)!important;bottom:104px!important;right:14px!important}
 #lv.mirror{transform:scaleX(-1)}
 #tiles{position:absolute;inset:0;display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:2px;background:radial-gradient(circle at 50% 35%,#ff9f6244,transparent 60%),linear-gradient(160deg,#3a2540,#251a2b)}
-#callui:not(.big) .tile:not(:first-child){display:none}
+#callui:not(.big):not(.grp) .tile:not(:first-child){display:none}
+#callui.grp{width:clamp(170px,46vw,280px)}#callui.grp.big{width:auto}
+#callui.grp #tiles{grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:#140f1a}
+#callui.grp .tile{border-radius:10px}#callui.grp.big .tile{border-radius:16px}
+#callui.grp #tiles[data-t="3"] .tile:first-child,#callui.grp #tiles[data-t="5"] .tile:first-child{grid-column:span 2}
+#callui.grp.big #tiles{gap:6px;padding:calc(62px + env(safe-area-inset-top)) 6px calc(76px + env(safe-area-inset-bottom))}
+#callui.grp:not(.big) #tiles{padding-bottom:50px}
+#callui.grp #lv,#callui.grp.big #lv{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;bottom:0!important;right:0!important;aspect-ratio:auto;border-radius:0;box-shadow:none;z-index:0}
+#callui.grp .tav{display:grid;position:absolute;opacity:.0}#callui.grp.audio .tav{opacity:1}
+#callui.grp:not(.big) .tav{width:34px;height:34px;font-size:15px;box-shadow:none}#callui.grp.big.audio .tav{width:72px;height:72px;font-size:30px}
+#callui.grp .tn{top:auto;bottom:6px;left:8px;right:auto;font-size:11px;background:#0006;padding:1px 7px;border-radius:99px;text-align:left}
+#callui.grp.big .tn{font-size:13.5px;bottom:10px;left:10px;top:auto}
+#callui.grp:not(.big) .tn{display:none}
+#callui.grp.audio .tn,#callui.grp.audio.big .tn{top:auto;bottom:8px;left:0;right:0;margin:auto;width:max-content}
+#callui.grp:not(.big) #cadd{top:auto;bottom:8px;right:6px}
 #callui.big #tiles[data-n="3"],#callui.big #tiles[data-n="4"],#callui.big #tiles[data-n="5"]{grid-template-columns:1fr 1fr}
 .tile{position:relative;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#ff9f6244,transparent 60%),linear-gradient(160deg,#3a2540,#251a2b)}
 .tile video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover}
@@ -2356,8 +2370,16 @@ function showCall(){
   layoutTiles();
 }
 function layoutTiles(){
-  const ids=Object.keys(tiles);$('#tiles').dataset.n=ids.length;
-  $('#more').hidden=ids.length<2;$('#more').textContent='+'+(ids.length-1);
+  const ids=Object.keys(tiles),n=ids.length,grp=n>=2,ui=$('#callui'),lv=$('#lv');
+  $('#tiles').dataset.n=n;$('#tiles').dataset.t=grp?n+1:n;if(ui.classList.contains('grp')!==grp){ui.classList.toggle('grp',grp);setTimeout(()=>dispatchEvent(new Event('resize')),50)}
+  let me=$('#metile');
+  if(grp){
+    if(!me){me=document.createElement('div');me.id='metile';me.className='tile me';me.innerHTML='<div class="tav"></div><div class="tn">You</div>'}
+    me.querySelector('.tav').textContent=ini(myName||'You');
+    if(lv.parentNode!==me)me.prepend(lv);
+    $('#tiles').append(me);
+  }else{if(me){ui.insertBefore(lv,$('#tiles').nextSibling);me.remove()}}
+  $('#more').hidden=true;
 }
 function addTile(p,stream){
   let t=tiles[p];
