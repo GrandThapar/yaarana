@@ -294,7 +294,7 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
           <button class="ib" id="fwd" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v3.8h-3.8"/><text x="11.7" y="15.2" font-size="6.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="800" font-family="system-ui">10</text></svg></button>
           <button class="ib" id="nxt" aria-label="Next song"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6.2v11.6c0 .8.9 1.3 1.6.8l8.2-5.8a1 1 0 0 0 0-1.6L7.6 5.4C6.9 4.9 6 5.4 6 6.2z"/><rect x="16.5" y="5.5" width="2.4" height="13" rx="1.2"/></svg></button>
         </div>
-        <div class="pills"><button id="sbtn">+ Add songs</button><button type="button" id="vtog" class="ib" aria-label="Minimise video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
+        <div class="pills"><button type="button" id="hbtn" class="ib" aria-label="Save to playlist">🤍</button><button id="sbtn">+ Add songs</button><button type="button" id="vtog" class="ib" aria-label="Minimise video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
       </div>
     </div>
   </section>
@@ -813,6 +813,32 @@ html[data-theme=dark] #gbig:not(.x){background:linear-gradient(135deg,#3a2550,#2
 #cadd svg{width:17px;height:17px}#callui:not(.big) #cadd span{display:none}#callui:not(.big) #cadd{width:32px;padding:0;justify-content:center}
 #callui.big #cadd{top:calc(14px + env(safe-area-inset-top));right:14px;height:40px;font-size:14px;padding:0 14px 0 10px}
 #cadd[hidden]{display:none}
+
+#hbtn{font-size:17px;padding:0!important;width:38px;min-width:38px}
+.srow2{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.plopen{min-height:36px;font-size:13.5px;font-weight:800;background:linear-gradient(135deg,#ffe9df,#efe6ff);color:var(--plum)}
+html[data-theme=dark] .plopen{background:linear-gradient(135deg,#3a2550,#2a2148)!important;color:#f3ecfb!important}
+.results .ra .rh{min-height:34px;width:38px;padding:0;font-size:16px}
+#pllist{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:44vh;overflow:auto}
+.plrow{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:16px;min-height:54px}
+.plrow b{flex:1;min-width:0;font-weight:800}.plrow small{display:block;font-weight:600;font-size:12px;color:var(--mut)}
+.plchk{width:24px;height:24px;flex:none;border-radius:8px;display:grid;place-items:center;font-weight:900;box-shadow:inset 0 0 0 2px var(--line);color:#fff}
+.plrow.on .plchk{background:var(--grad);box-shadow:none}
+.plnew{display:grid;grid-template-columns:1fr auto auto;gap:6px}.plnew input{min-width:0}.plnew button{min-height:40px;padding:0 12px;font-size:13px;white-space:nowrap}
+#plview{display:grid;gap:10px}
+.plhd{display:flex;align-items:center;justify-content:space-between;gap:8px}.plhd b{font-size:17px}.plhd button{min-height:34px;font-size:13px;padding:0 12px}
+.plgrid{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plgrid button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;border-radius:18px;min-height:60px}
+.plgrid b{flex:1;min-width:0;font-weight:800}.plgrid small{display:block;font-weight:600;font-size:12px;color:var(--mut)}.plgrid i{font-style:normal;font-size:22px;color:var(--mut)}
+.plic{font-size:24px}
+.plact{display:flex;gap:8px}.plact button{flex:1;min-height:42px;font-size:14px}
+.plsongs{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:46vh;overflow:auto}
+.plsongs li{display:flex;align-items:center;gap:8px;padding:6px;border-radius:14px;background:var(--lil)}
+.plsongs .th{width:56px;height:42px;flex:none;border-radius:10px;background-size:cover;background-position:center}
+.plsongs span{flex:1;min-width:0;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plsongs small{display:block;font-weight:600;font-size:11.5px;color:var(--mut)}
+.plsongs button{width:34px;min-height:34px;padding:0;flex:none;font-size:14px}
+.plhint{font-size:13px;margin:0}
+.pldel{background:transparent!important;color:#ff6b6b!important;box-shadow:inset 0 0 0 1.5px #ff6b6b!important;min-height:40px}
 #addlist{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:50vh;overflow:auto}
 #addlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:#faf7fd}
 #addlist li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#addlist li small{display:block;font-weight:600;color:var(--mut);font-size:12px}
@@ -871,14 +897,20 @@ html[data-theme=dark] #addlist li.addsec,#addlist li.addsec{background:none!impo
     <div role="dialog" aria-modal="true" aria-labelledby="ssh" class="songsheet">
       <div class="shead"><h3 id="ssh">Add a song</h3><button id="sclose">Done</button></div>
       <form class="srow" id="addf"><input type="search" id="link" placeholder="Search songs or paste a link" autocomplete="off" enterkeyhint="search"><button class="pri">Search</button></form>
-      <button type="button" id="paste" style="justify-self:start;min-height:36px;font-size:13.5px">Paste a YouTube link</button>
+      <div class="srow2"><button type="button" id="paste" style="min-height:36px;font-size:13.5px">Paste a YouTube link</button><button type="button" id="plopen" class="plopen">📚 Playlists</button></div>
       <div class="chips" id="chips"></div>
       <div id="addmsg"></div>
       <div class="rh" id="rhead" hidden></div>
       <ul class="results" id="results"></ul>
       <div class="qh" id="qhead"></div>
       <ul id="queue"></ul>
+      <div id="plview" hidden></div>
     </div>
+  </div>
+  <div class="sheet" id="plsheet" hidden>
+    <div role="dialog" aria-modal="true" aria-labelledby="plh"><h3 id="plh">Save to playlist</h3><p class="mut" id="plsong" style="margin:-6px 0 0;font-size:13.5px"></p><ul id="pllist"></ul>
+      <form id="plnew" class="plnew"><input type="text" id="plname" placeholder="New playlist name" maxlength="40" autocomplete="off"><button type="button" class="pri" data-mk="room">For this room</button><button type="button" data-mk="me">Just me</button></form>
+      <button type="button" id="plclose">Done</button></div>
   </div>
 
   <div class="sheet" id="menusheet" hidden>
@@ -1038,6 +1070,8 @@ function enterRoom(){
   });
   T.on(R+'/music',v=>{M=v&&/^[\w-]{11}$/.test(v.v||'')?v:null;applyMusic();renderMusic()});
   T.on(R+'/auto',v=>{auto=(Array.isArray(v)?v:Object.values(v||{})).filter(a=>a&&/^[\w-]{11}$/.test(a.v||''));renderQueue()});
+  T.on(R+'/plist',v=>{roomPL=v||{};renderPL()});
+  T.on('users/'+uid+'/plist',v=>{myPL=v||{};renderPL()});
   T.on(R+'/queue',v=>{queue=Object.entries(v||{}).map(([k,x])=>({k,...x})).filter(q=>/^[\w-]{11}$/.test(q.v||'')).sort((a,b)=>a.t-b.t);renderQueue()});
   T.on(R+'/call',v=>onCall(v));
   watchDaily();T.on(R+'/days',v=>{days=v||{};renderDaily()});
@@ -1245,7 +1279,7 @@ $('#mbtop').onclick=()=>{scrollTo({top:0,behavior:'smooth'})};
  setAH();addEventListener('resize',setAH);addEventListener('orientationchange',rot);try{screen.orientation.addEventListener('change',rot)}catch(e){}
  setHH();addEventListener('resize',setHH);
  try{new IntersectionObserver(es=>{for(const e of es){playerSeen=e.isIntersecting;renderMini2()}},{threshold:0.15}).observe(document.querySelector('#player .vid'))}catch(e){}}
-function renderMusic(){
+function renderMusic(){try{renderPL()}catch(e){}
   $('#empty').hidden=!!M&&ytReady;
   $('#pbox').hidden=!M;
   renderMini2();
@@ -1406,11 +1440,11 @@ async function load(key,ttl,fetcher,label){
   try{
     shown=await cached(key,ttl,fetcher);
     $('#rhead').textContent=shown.length?label+(shown.sample?' (sample results: real search works once the YouTube key is added)':''):'No songs found. Try other words.';
-    $('#results').innerHTML=shown.map((x,i)=>`<li><div class="th" style="background-image:url(https://i.ytimg.com/vi/${encodeURIComponent(x.v)}/mqdefault.jpg)"></div><div class="rt"><b>${esc(x.ti)}</b><span>${esc(x.ch||'')}</span></div><div class="ra"><button class="pri" data-now="${i}">Play now</button><button class="nx" data-nx="${i}">Up next</button></div></li>`).join('');
+    $('#results').innerHTML=shown.map((x,i)=>`<li><div class="th" style="background-image:url(https://i.ytimg.com/vi/${encodeURIComponent(x.v)}/mqdefault.jpg)"></div><div class="rt"><b>${esc(x.ti)}</b><span>${esc(x.ch||'')}</span></div><div class="ra"><button class="pri" data-now="${i}">Play now</button><button class="nx" data-nx="${i}">Up next</button><button class="rh" data-sv="${i}" aria-label="Save to playlist">🤍</button></div></li>`).join('');
   }catch(e){$('#rhead').textContent=e.message}
 }
 $('#results').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;const x=shown[+(b.dataset.now??b.dataset.nx)];if(!x)return;
+  const b=e.target.closest('button');if(!b)return;if(b.dataset.sv!=null){const x=shown[+b.dataset.sv];if(x)openSave(x.v,x.ti);return}const x=shown[+(b.dataset.now??b.dataset.nx)];if(!x)return;
   if(b.dataset.now!=null){const i=+b.dataset.now;playNow(x.v,x.ti);if(!shown.sample)T.set(R+'/auto',[...shown.slice(i+1),...shown.slice(0,i)].slice(0,20).map(s=>({v:s.v,ti:s.ti||''})));closeSongs()}else addNext(x.v,x.ti);
 });
 $('#paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('#link').value=t;$('#addf').requestSubmit()}catch(e){toast('Long-press the search box and choose Paste')}};
@@ -1432,6 +1466,56 @@ $('#queue').addEventListener('click',e=>{
   if(b.dataset.del)T.remove(R+'/queue/'+b.dataset.del);
   if(b.dataset.play){const q=queue.find(x=>x.k===b.dataset.play);if(!q)return;playNow(q.v,q.ti,q.by);T.remove(R+'/queue/'+q.k);closeSongs()}
 });
+
+/* ================= playlists ================= */
+let roomPL={},myPL={},plSong=null,plOpen=null;
+const PLDEF={room:{id:'ours',n:'Our songs ❤️'},me:{id:'mine',n:'My songs ⭐'}};
+const plBase=w=>w==='room'?R+'/plist':'users/'+uid+'/plist';
+function plAll(){
+  const L=[];const add=(w,src)=>{const has={};Object.entries(src||{}).forEach(([id,x])=>{if(x&&typeof x==='object'){has[id]=1;L.push({w,id,n:x.n||(id===PLDEF[w].id?PLDEF[w].n:'Playlist'),t:x.t||0,s:Object.entries(x.s||{}).map(([k,y])=>({k,...y})).filter(y=>/^[\w-]{11}$/.test(y.v||'')).sort((a,b)=>a.t-b.t)})}});
+    if(!has[PLDEF[w].id])L.push({w,id:PLDEF[w].id,n:PLDEF[w].n,t:0,s:[]})};
+  add('room',roomPL);add('me',myPL);
+  return L.sort((a,b)=>(a.w===b.w?0:a.w==='room'?-1:1)||(a.id===PLDEF[a.w].id?-1:b.id===PLDEF[b.w].id?1:a.t-b.t));
+}
+const inPL=(l,v)=>l.s.find(x=>x.v===v);
+function plToggle(w,id,v,ti){const l=plAll().find(x=>x.w===w&&x.id===id);if(!l)return;const ex=inPL(l,v),b=plBase(w)+'/'+id;
+  if(ex){T.remove(b+'/s/'+ex.k);ctoast('Removed from '+l.n)}
+  else{const u={['s/'+v]:{v,ti:ti||'',by:myName,t:T.now()}};if(!l.t)Object.assign(u,{n:l.n,t:T.now()});T.update(b,u);ctoast('💾 Saved to '+l.n)}}
+function openSave(v,ti){plSong={v,ti:ti||''};$('#plsong').textContent=ti||'This song';$('#plsheet').hidden=false;renderPL()}
+function renderPL(){
+  const L=plAll();
+  if(M&&M.v){const saved=L.some(l=>inPL(l,M.v));$('#hbtn').textContent=saved?'❤️':'🤍';$('#hbtn').hidden=false}else $('#hbtn').hidden=true;
+  if(!$('#plsheet').hidden&&plSong){$('#pllist').innerHTML=L.map(l=>{const on=!!inPL(l,plSong.v);return`<li><button type="button" class="plrow${on?' on':''}" data-w="${l.w}" data-id="${esc(l.id)}"><span class="plchk">${on?'✓':''}</span><b>${esc(l.n)}<small>${l.w==='room'?'Shared in this room':'Only you'} · ${l.s.length} song${l.s.length===1?'':'s'}</small></b></button></li>`}).join('')}
+  if(!$('#plview').hidden)renderPLView();
+}
+function renderPLView(){
+  const L=plAll(),V=$('#plview');
+  if(!plOpen){V.innerHTML=`<div class="plhd"><b>📚 Playlists</b><button type="button" data-pl="back">← Search</button></div><ul class="plgrid">${L.map(l=>`<li><button type="button" data-pl="open" data-w="${l.w}" data-id="${esc(l.id)}"><span class="plic">${l.w==='room'?'👥':'🎧'}</span><b>${esc(l.n)}<small>${l.s.length} song${l.s.length===1?'':'s'} · ${l.w==='room'?'this room':'only you'}</small></b><i>›</i></button></li>`).join('')}</ul><p class="mut plhint">Tap 🤍 on any song to save it. Room playlists are shared with everyone here.</p>`;return}
+  const l=L.find(x=>x.w===plOpen.w&&x.id===plOpen.id);if(!l){plOpen=null;return renderPLView()}
+  const def=l.id===PLDEF[l.w].id;
+  V.innerHTML=`<div class="plhd"><button type="button" data-pl="list">← Playlists</button><b>${esc(l.n)}</b></div>`+
+   (l.s.length?`<div class="plact"><button type="button" class="pri" data-pl="all">▶ Play all together</button><button type="button" data-pl="shuf">🔀 Shuffle</button></div><ul class="plsongs">${l.s.map((s,i)=>`<li><div class="th" style="background-image:url(https://i.ytimg.com/vi/${encodeURIComponent(s.v)}/default.jpg)"></div><span>${esc(s.ti||'YouTube song')}<small>${esc(s.by||'')}</small></span><button type="button" data-pl="now" data-i="${i}" aria-label="Play now">▶</button><button type="button" data-pl="nx" data-i="${i}" aria-label="Up next">＋</button><button type="button" data-pl="rm" data-i="${i}" aria-label="Remove">✕</button></li>`).join('')}</ul>`:`<p class="mut plhint">No songs yet. Tap 🤍 next to a song to add it here.</p>`)+
+   (def?'':`<button type="button" class="pldel" data-pl="del">Delete this playlist</button>`);
+}
+function plPlay(list,shuf){if(!list.length)return;const s=shuf?shuffle(list.slice()):list.slice();playNow(s[0].v,s[0].ti);T.set(R+'/auto',s.slice(1,40).map(x=>({v:x.v,ti:x.ti||''})));closeSongs();ctoast('▶ Playing '+s.length+' song'+(s.length>1?'s':'')+' together')}
+function showPL(on){$('#plview').hidden=!on;['#addf','.srow2','#chips','#addmsg','#rhead','#results','#qhead','#queue'].forEach(s=>{const e=$(s);if(e)e.style.display=on?'none':''});if(on){plOpen=null;renderPLView()}}
+$('#plopen').onclick=()=>showPL(true);
+$('#plview').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b)return;const a=b.dataset.pl;
+  if(a==='back'){showPL(false);return}if(a==='list'){plOpen=null;renderPLView();return}
+  if(a==='open'){plOpen={w:b.dataset.w,id:b.dataset.id};renderPLView();$('#plview').scrollIntoView({block:'start'});return}
+  const l=plAll().find(x=>plOpen&&x.w===plOpen.w&&x.id===plOpen.id);if(!l)return;const s=l.s[+b.dataset.i];
+  if(a==='all')plPlay(l.s,false);else if(a==='shuf')plPlay(l.s,true);
+  else if(a==='now'&&s){playNow(s.v,s.ti);T.set(R+'/auto',l.s.slice(+b.dataset.i+1).concat(l.s.slice(0,+b.dataset.i)).slice(0,40).map(x=>({v:x.v,ti:x.ti||''})));closeSongs()}
+  else if(a==='nx'&&s){addNext(s.v,s.ti)}
+  else if(a==='rm'&&s){T.remove(plBase(l.w)+'/'+l.id+'/s/'+s.k)}
+  else if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';return}T.remove(plBase(l.w)+'/'+l.id);plOpen=null;renderPLView()}
+});
+$('#hbtn').onclick=()=>{if(M&&M.v)openSave(M.v,M.ti)};
+$('#pllist').addEventListener('click',e=>{const b=e.target.closest('.plrow');if(!b||!plSong)return;plToggle(b.dataset.w,b.dataset.id,plSong.v,plSong.ti)});
+$('#plnew').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b||!plSong)return;const n=$('#plname').value.trim().slice(0,40);if(!n){$('#plname').focus();return}
+  const w=b.dataset.mk,id='p'+T.now().toString(36);T.set(plBase(w)+'/'+id,{n,t:T.now(),s:{[plSong.v]:{v:plSong.v,ti:plSong.ti,by:myName,t:T.now()}}});$('#plname').value='';ctoast('💾 Saved to '+n)});
+$('#plnew').addEventListener('submit',e=>e.preventDefault());
+$('#plclose').onclick=()=>{$('#plsheet').hidden=true};$('#plsheet').addEventListener('click',e=>{if(e.target.id==='plsheet')$('#plsheet').hidden=true});
 
 /* ================= games ================= */
 const GAMES=[
