@@ -414,6 +414,8 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 @keyframes tdown{to{width:0}}
 .gopt button.ok{box-shadow:inset 0 0 0 2px #2ec27e;background:#eafaf1}.gopt button.no{box-shadow:inset 0 0 0 2px #ff6b6b;background:#fff0f0}
 .gopt button:disabled{opacity:1}
+.crm{display:block;width:100%;max-width:520px;aspect-ratio:1;margin:0 auto;touch-action:none;border-radius:18px;box-shadow:0 10px 26px #2a103033}
+@media(max-width:820px){.gscroll.side .crm{grid-area:board;margin:0!important;justify-self:center;align-self:start}}
 @media(max-width:820px){main[data-tab=play] .gopt{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}main[data-tab=play] .gopt button{min-height:58px!important;padding:8px 10px!important;font-size:14.5px!important;line-height:1.25;border-radius:16px!important;text-align:center!important;justify-content:center;word-break:break-word}main[data-tab=play] .gopt button .mut{font-size:11.5px}}
 .lb{display:grid;gap:6px;margin-top:14px;background:#faf7fd;border-radius:18px;padding:12px 14px}.lb div{display:flex;justify-content:space-between;font-size:14.5px}.lb b{color:var(--plum)}
 .vid.gtsv::after{content:'🎧';position:absolute;inset:0;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,#ffd9cc,#e4d8ff);z-index:2}
@@ -1412,9 +1414,9 @@ $('#queue').addEventListener('click',e=>{
 /* ================= games ================= */
 const GAMES=[
   {k:'ludo',n:'Ludo',d:'2 to 4 players'},
+  {k:'crm',n:'Carrom 🎯',d:'Flick the striker, pocket your coins'},
   {k:'wall',n:'Deewar 🧱',d:'Race across, block with walls'},
   {k:'tod',n:'Truth or Dare 😈',d:'Cute or bold'},
-  {k:'dg',n:'Draw & Guess 🎨',d:'Best with 3+'},
   {k:'uno',n:'Last Card 🃏',d:'Colours, +2, +4, Wild'},
   {k:'tp',n:'Teen Patti ♠️',d:'Chips only, no money'},
   {k:'chess',n:'Chess ♟️',d:'Classic, 2 players'},
@@ -1450,6 +1452,7 @@ const GMETA={
   ludo:{c:'party',i:'🎲',n:'Ludo',d:'The desi classic',p:'2–4',t:'🔥 Popular',b:1,g:['#ffe3d6','#fff1c9']},
   uno:{c:'party',i:'🃏',n:'Last Card',d:'+2, +4, Wild, chaos',p:'2–4',b:1,g:['#e3f6e9','#fff4c7']},
   tp:{c:'party',i:'♠️',n:'Teen Patti',d:'Chips only, no money',p:'2–6',b:1,g:['#e4f7ee','#e8e4ff']},
+  crm:{c:'party',i:'🎯',n:'Carrom',d:'Flick the striker, pocket your coins',p:'2',t:'✨ New',b:1,g:['#ffe9c9','#f6dcc0']},
   wall:{c:'brain',i:'🧱',n:'Deewar',d:'Race across, block with walls',p:'2',t:'✨ New',b:1,g:['#ffe7d9','#e8ddff']},
   chess:{c:'brain',i:'♟️',n:'Chess',d:'Outsmart your yaar',p:'2',b:1,g:['#f1ecfb','#fff3ea']},
   c4:{c:'brain',i:'🔴',n:'Connect Four',d:'Drop discs, line up 4',p:'2',b:1,g:['#ffe6e6','#fff2cc']},
@@ -1475,6 +1478,7 @@ function startGame(k,keep){
   if(LOBBY[k]){g.pl=keep&&game&&game.pl?arr(game.pl):[uid];g.started=false;if(k==='tp'&&keep&&game&&game.chips){g.chips=game.chips;g.dealer=game.dealer??-1}}
   if(k==='tod'){g.cur=uid;g.kind='-';g.lvl=(keep&&game&&game.lvl)||'cute';g.seen=[]}
   if(k==='gts')g.phase='setup';
+  if(k==='crm'){g.p=prev?{A:game.p.B||uid,B:game.p.A||'-'}:{A:uid,B:'-'};g.turn='A';g.win='-';g.coins=crInit();g.pot={w:0,b:0};g.q=null;g.b=0;g.shot=null;g.msg=''}
   if(k==='wall'){g.p=prev?{A:game.p.B||uid,B:game.p.A||'-'}:{A:uid,B:'-'};g.turn='A';g.win='-';g.pos={A:[DN-1,4],B:[0,4]};g.walls=[];g.wl={A:DWALLS,B:DWALLS};dwMode=false;dwPrev=null}
   if(k==='ludo'){g.seats=keep&&game&&game.seats?{...game.seats}:{R:uid,G:'-',Y:'-',B:'-'};g.started=false;g.win='-'}
   if(keep&&game&&game.bh)g.bh=game.bh;
@@ -1538,7 +1542,7 @@ function antPlay(song){
 function fitBoard(){
   // phones: shrink the board so the whole game fits without scrolling
   const S=$('#gscroll');if(!S)return;
-  const b=S.querySelector('#lboard,.chess,.snl,.c4,.ttt,.dwb,#dgc');if(!b)return;
+  const b=S.querySelector('#lboard,.chess,.snl,.c4,.ttt,.dwb,#dgc,.crm');if(!b)return;
   if(!(narrow()&&tab==='play')){b.style.width='';return}
   if(b.style.width&&+b.dataset.fit===S.clientHeight&&S.scrollHeight<=S.clientHeight+1)return;
   b.style.width='';b.dataset.fit=S.clientHeight;
@@ -1552,7 +1556,7 @@ function renderGame(){
   const g=game,B=$('#gboard'),F=$('#gfoot');
   document.querySelectorAll('#picks button').forEach(b=>b.classList.toggle('on',!!g&&b.dataset.g===g.type));
   $('#gpanel').classList.toggle('has',!!(g&&g.type));{const m=g&&GMETA[g.type];if(m){$('#gname .gni').textContent=m.i;$('#gname .gnn').textContent=m.n}}{const s2=!!g&&(!$('#gchat').classList.contains('off')||document.body.classList.contains('gbig'))&&!$('#gpanel').classList.contains('pick')&&['tp','uno'].includes(g.type)&&!!g.started;$('#gscroll').classList.toggle('side2',s2)}
-  $('#gscroll').classList.toggle('side',!!g&&(!$('#gchat').classList.contains('off')||document.body.classList.contains('gbig'))&&!$('#gpanel').classList.contains('pick')&&(['chess','ttt','c4','wall'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
+  $('#gscroll').classList.toggle('side',!!g&&(!$('#gchat').classList.contains('off')||document.body.classList.contains('gbig'))&&!$('#gpanel').classList.contains('pick')&&(['chess','ttt','c4','wall','crm'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
   if(!g||!g.type){B.innerHTML='';F.innerHTML='';$('#gstat').textContent='Pick a game to start';return}
   let foot='<button data-act="new">New game</button>';
   if(g.type==='ttt'){
@@ -2094,7 +2098,7 @@ function botWall(){
 }
 
 /* ================= new games: wiring ================= */
-const NEWG={wall:wallRender,snl:snlRender,tod:todRender,gts:gtsRender,dg:dgRender,tp:tpRender,uno:unoRender};
+const NEWG={crm:crmRender,wall:wallRender,snl:snlRender,tod:todRender,gts:gtsRender,dg:dgRender,tp:tpRender,uno:unoRender};
 function newAct(a,v){
   const g=game;if(!g)return;
   if(['dwtap','dwwall','dwrot','dwok','dwcancel'].includes(a))return dwAct(a,v);
@@ -2139,11 +2143,172 @@ function g2Tick(){
   clearTimeout(g2T);g2T=setTimeout(()=>{g2Key='';act()},at);
 }
 
+/* ================= Carrom (flick the striker, pocket your coins) ================= */
+const CR={rc:.032,rs:.042,pk:.046,pc:.046,base:{A:.82,B:.18},bx:[.22,.78],fr:.97,e:.85,ew:.72,sub:4};
+const CRCOL={w:'#fbf3e4',b:'#2b1d1a',q:'#e2344f'};
+const crOwn=k=>k==='A'?'w':'b';
+const crMine=g=>!!g&&empty(g.win)&&(g.p[g.turn]===uid||(empty(g.p[g.turn])&&!Object.values(g.p||{}).includes(uid)));
+let crSX=.5,crAim=null,crMove=false,crSeen=null,crAt=null,crAnim=null,crTurnKey='';
+function crInit(){
+  const c=[{x:.5,y:.5,c:'q'}],d=CR.rc*2.04,s3=Math.sqrt(3);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;c.push({x:.5+d*Math.cos(a),y:.5+d*Math.sin(a),c:i%2?'b':'w'})}
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;c.push({x:.5+2*d*Math.cos(a),y:.5+2*d*Math.sin(a),c:i%2?'w':'b'})}
+  for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;c.push({x:.5+s3*d*Math.cos(a),y:.5+s3*d*Math.sin(a),c:i%2?'b':'w'})}
+  return c.map(o=>({x:+o.x.toFixed(5),y:+o.y.toFixed(5),c:o.c}));
+}
+const CRPK=[[CR.pc,CR.pc],[1-CR.pc,CR.pc],[CR.pc,1-CR.pc],[1-CR.pc,1-CR.pc]];
+function crSim(coins,st){
+  // deterministic physics (only + - * / sqrt) so every phone replays the same shot
+  const B=coins.map(o=>({x:o.x,y:o.y,vx:0,vy:0,r:CR.rc,m:1,c:o.c,in:false}));
+  B.push({x:st.x,y:st.y,vx:st.vx,vy:st.vy,r:CR.rs,m:2,c:'s',in:false});
+  const pot=[];let n=0;
+  const S={B,pot,done:false,step(){
+    if(this.done)return;n++;
+    for(let s=0;s<CR.sub;s++){
+      for(const o of B){if(o.in)continue;o.x+=o.vx/CR.sub;o.y+=o.vy/CR.sub;
+        if(o.x<o.r){o.x=o.r;o.vx=-o.vx*CR.ew}if(o.x>1-o.r){o.x=1-o.r;o.vx=-o.vx*CR.ew}
+        if(o.y<o.r){o.y=o.r;o.vy=-o.vy*CR.ew}if(o.y>1-o.r){o.y=1-o.r;o.vy=-o.vy*CR.ew}}
+      for(let i=0;i<B.length;i++){const a=B[i];if(a.in)continue;
+        for(let j=i+1;j<B.length;j++){const b=B[j];if(b.in)continue;
+          const dx=b.x-a.x,dy=b.y-a.y,rr=a.r+b.r,d2=dx*dx+dy*dy;if(d2>=rr*rr||d2===0)continue;
+          const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,ov=rr-d,ia=1/a.m,ib=1/b.m,sm=ia+ib;
+          a.x-=nx*ov*ia/sm;a.y-=ny*ov*ia/sm;b.x+=nx*ov*ib/sm;b.y+=ny*ov*ib/sm;
+          const vr=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(vr<=0)continue;
+          const J=(1+CR.e)*vr/sm;a.vx-=J*ia*nx;a.vy-=J*ia*ny;b.vx+=J*ib*nx;b.vy+=J*ib*ny}}
+      for(const o of B){if(o.in)continue;for(const p of CRPK){const dx=o.x-p[0],dy=o.y-p[1];if(dx*dx+dy*dy<CR.pk*CR.pk){o.in=true;o.vx=o.vy=0;pot.push(o.c);break}}}
+    }
+    let moving=false;for(const o of B){if(o.in)continue;o.vx*=CR.fr;o.vy*=CR.fr;if(o.vx*o.vx+o.vy*o.vy<1.6e-7){o.vx=o.vy=0}else moving=true}
+    if(!moving||n>2400)this.done=true;
+  }};
+  return S;
+}
+function crRun(coins,st){const S=crSim(coins,st);while(!S.done)S.step();return S}
+function crPlace(list){ // a free spot near the centre for a returned coin
+  for(let ring=0;ring<8;ring++){const n=ring?ring*6:1;for(let i=0;i<n;i++){const a=i*2*Math.PI/n,x=.5+ring*CR.rc*2.1*Math.cos(a),y=.5+ring*CR.rc*2.1*Math.sin(a);
+    if(list.every(o=>Math.hypot(o.x-x,o.y-y)>=CR.rc*2.02))return{x:+x.toFixed(5),y:+y.toFixed(5)}}}
+  return{x:.5,y:.5};
+}
+function crResolve(g,k,S){
+  const col=crOwn(k),opp=col==='w'?'b':'w',P=S.pot,foul=P.includes('s'),own=P.filter(c=>c===col).length,qIn=P.includes('q');
+  let coins=S.B.filter(o=>!o.in&&o.c!=='s').map(o=>({x:+o.x.toFixed(5),y:+o.y.toFixed(5),c:o.c}));
+  const pot={...obj(g.pot)};pot.w=(pot.w||0)+P.filter(c=>c==='w').length;pot.b=(pot.b||0)+P.filter(c=>c==='b').length;
+  let q=g.q||null,msg='',again=false;
+  const back=c=>{const p=crPlace(coins);coins.push({...p,c})};
+  if(foul){
+    if(qIn)back('q');if(q==='p'+k){q=null;back('q')}
+    if((pot[col]||0)>0){pot[col]--;back(col)}
+    msg='Striker in the pocket, foul 😬';
+  }else{
+    if(q==='p'+k){if(own>0){q=k;msg='Queen covered 👑'}else{q=null;back('q');msg='Queen not covered, back to the centre'}}
+    if(qIn){if(own>0){q=k;msg='Queen pocketed and covered 👑'}else{q='p'+k;msg='Queen! Pocket one of yours next to cover it 👑'}}
+    again=own>0||qIn;
+    if(!msg&&own)msg=own>1?own+' coins in 🔥':'Nice shot 🎯';
+  }
+  if(!msg&&P.filter(c=>c===opp).length)msg='Oops, that was their coin';
+  let win='-';
+  if((pot[col]||0)>=9)win=k;else if((pot[opp]||0)>=9)win=k==='A'?'B':'A';
+  return{coins,pot,q,msg,turn:win==='-'&&again?k:(k==='A'?'B':'A'),win};
+}
+function crShoot(g,k,st){
+  const from=arr(g.coins),S=crRun(from,st),r=crResolve(g,k,S),n=(g.b||0)+1;
+  const p={...g.p};if(empty(p[k])&&!isBot(uid))p[k]=uid;
+  saveGame({...g,p,coins:r.coins,pot:r.pot,q:r.q,turn:r.turn,win:r.win,b:n,msg:r.msg,shot:{k:n,from,s:st,by:k}});
+}
+const crView=(k,x,y)=>k==='B'?[1-x,1-y]:[x,y];
+function crDraw(){
+  const cv=document.querySelector('.crm');const g=game;if(!cv||!g||g.type!=='crm')return;
+  const r=cv.getBoundingClientRect(),dpr=Math.min(3,devicePixelRatio||1),W=Math.round(r.width*dpr);if(!W)return;
+  if(cv.width!==W){cv.width=W;cv.height=W}
+  const c=cv.getContext('2d'),me=mySeat(g,['A','B'])==='B'?'B':'A',pad=W*.055,F=W-2*pad,P=(x,y)=>{const v=crView(me,x,y);return[pad+v[0]*F,pad+v[1]*F]};
+  c.clearRect(0,0,W,W);
+  // frame and board
+  const fr=c.createLinearGradient(0,0,W,W);fr.addColorStop(0,'#7a4a2b');fr.addColorStop(1,'#4b2a18');c.fillStyle=fr;rr(c,0,0,W,W,W*.06);c.fill();
+  const bd=c.createRadialGradient(W/2,W/2,W*.05,W/2,W/2,W*.7);bd.addColorStop(0,'#f8e2b8');bd.addColorStop(1,'#e8c48e');c.fillStyle=bd;c.fillRect(pad,pad,F,F);
+  c.strokeStyle='#9a5a3a';c.lineWidth=Math.max(1,W*.004);
+  for(const[k2,y]of Object.entries(CR.base)){for(const dy of[-CR.rs,CR.rs]){const a=P(CR.bx[0],y+dy),b=P(CR.bx[1],y+dy);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
+    for(const x of CR.bx){const p=P(x,y);c.beginPath();c.arc(p[0],p[1],CR.rs*F,0,7);c.fillStyle='#c0392b33';c.fill();c.stroke()}}
+  for(const x of[.17,.83]){const a=P(x,.2),b=P(x,.8);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
+  const ctr=P(.5,.5);c.beginPath();c.arc(ctr[0],ctr[1],F*.13,0,7);c.stroke();c.beginPath();c.arc(ctr[0],ctr[1],F*.03,0,7);c.fillStyle='#c0392b55';c.fill();
+  for(const p of CRPK){const q=P(p[0],p[1]);c.beginPath();c.arc(q[0],q[1],CR.pk*F*.95,0,7);c.fillStyle='#1d120d';c.fill()}
+  const coin=(x,y,col,rad)=>{const p=P(x,y);c.beginPath();c.arc(p[0],p[1],rad*F,0,7);c.fillStyle=col==='s'?'#f4f1ff':CRCOL[col];c.shadowColor='#0005';c.shadowBlur=W*.008;c.shadowOffsetY=W*.003;c.fill();c.shadowColor='transparent';
+    c.lineWidth=Math.max(1,W*.003);c.strokeStyle=col==='b'?'#000':col==='s'?'#6b3fd1':'#00000040';c.stroke();
+    c.beginPath();c.arc(p[0],p[1],rad*F*.55,0,7);c.strokeStyle=col==='b'?'#ffffff40':col==='s'?'#a66cff':'#00000025';c.stroke()};
+  const k=g.turn,mine=crMine(g);
+  if(crAnim){for(const o of crAnim.S.B){if(!o.in)coin(o.x,o.y,o.c,o.r)}return}
+  for(const o of arr(g.coins))coin(o.x,o.y,o.c,CR.rc);
+  if(empty(g.win)){
+    const sx=mine?crSX:.5,sy=CR.base[k];
+    if(mine&&crAim){const p=P(sx,sy),a=P(sx-crAim.dx,sy-crAim.dy),pw=Math.min(1,Math.hypot(crAim.dx,crAim.dy)/.28);
+      c.setLineDash([W*.012,W*.01]);c.strokeStyle=pw>.08?'#6b3fd1':'#6b3fd155';c.lineWidth=W*.006;c.beginPath();c.moveTo(p[0],p[1]);
+      c.lineTo(p[0]+(a[0]-p[0])*2.2,p[1]+(a[1]-p[1])*2.2);c.stroke();c.setLineDash([]);
+      c.fillStyle='#ffffffcc';c.fillRect(W*.3,W-pad*.75,W*.4,pad*.4);c.fillStyle=pw>.75?'#e2344f':'#ff8a5b';c.fillRect(W*.3,W-pad*.75,W*.4*pw,pad*.4)}
+    if(mine||!isBot(g.p[k]))coin(sx,sy,'s',CR.rs);
+  }
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function crAnimate(g){
+  const sh=g.shot;crSeen=sh.k;crAnim={S:crSim(arr(sh.from),sh.s)};tune([196],.05,'square');
+  const loop=()=>{if(!crAnim)return;for(let i=0;i<3;i++)crAnim.S.step();crDraw();if(crAnim.S.done){crAnim=null;crDraw();if(game&&game.msg&&game.shot&&game.shot.k===sh.k)ctoast(game.msg)}else requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+}
+function crMount(){
+  const cv=document.querySelector('.crm');if(!cv||cv.dataset.on)return;cv.dataset.on=1;
+  const pos=e=>{const g=game,r=cv.getBoundingClientRect(),pad=r.width*.055,F=r.width-2*pad;let x=(e.clientX-r.left-pad)/F,y=(e.clientY-r.top-pad)/F;
+    if(mySeat(g,['A','B'])==='B'){x=1-x;y=1-y}return[x,y]};
+  cv.addEventListener('pointerdown',e=>{const g=game;if(!g||crAnim||!crMine(g))return;
+    const[x,y]=pos(e),sy=CR.base[g.turn];cv.setPointerCapture(e.pointerId);
+    if(Math.hypot(x-crSX,y-sy)<CR.rs*2.4){crAim={dx:0,dy:0}}else if(Math.abs(y-sy)<.1){crMove=true;crSX=Math.min(CR.bx[1],Math.max(CR.bx[0],x))}
+    crDraw();e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{const g=game;if(!g||(!crAim&&!crMove))return;const[x,y]=pos(e),sy=CR.base[g.turn];
+    if(crAim){crAim={dx:x-crSX,dy:y-sy}}else crSX=Math.min(CR.bx[1],Math.max(CR.bx[0],x));crDraw();e.preventDefault()});
+  const up=e=>{const g=game;if(!g)return;
+    if(crAim){const a=crAim;crAim=null;const d=Math.hypot(a.dx,a.dy),pw=Math.min(1,d/.28);
+      if(pw>.08&&crMine(g)){const sy=CR.base[g.turn];
+        if(!arr(g.coins).every(o=>Math.hypot(o.x-crSX,o.y-sy)>=CR.rc+CR.rs)){ctoast('Move the striker off the coin first');crDraw();return}
+        const sp=.014+.07*pw;crShoot(g,g.turn,{x:+crSX.toFixed(5),y:sy,vx:+(-a.dx/d*sp).toFixed(6),vy:+(-a.dy/d*sp).toFixed(6)});return}}
+    crMove=false;crDraw()};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{crAim=null;crMove=false;crDraw()});
+}
+function crmRender(g,B){
+  if(crAt!==g.at){crAt=g.at;crSeen=g.shot?g.shot.k:null;crAnim=null}
+  const tk=g.at+':'+g.b+':'+g.turn;if(tk!==crTurnKey){crTurnKey=tk;crSX=.5}
+  const k=mySeat(g,['A','B']),pot=obj(g.pot),q=g.q||'';
+  const lbl={A:'white ⚪',B:'black ⚫'};
+  $('#gstat').textContent=turnText(g,['A','B'],lbl)+(crMine(g)?' · pull back to shoot 🎯':'');
+  const qs=kk=>q===kk?' 👑':'';
+  B.innerHTML=`<canvas class="crm" aria-label="Carrom board"></canvas><div class="dwinfo">${['A','B'].map(kk=>`<span style="--pc:${kk==='A'?'#e9dcc4':'#2b1d1a'}"><i></i>${esc(kk===k?'You':empty(g.p[kk])?'Open':pname(g.p[kk]).split(' ')[0])} ${pot[crOwn(kk)]||0}/9${qs(kk)}</span>`).join('')}</div>`;
+  requestAnimationFrame(()=>{crMount();if(g.shot&&g.shot.k!==crSeen&&!crAnim)crAnimate(g);else crDraw()});
+  let f='';
+  if(empty(g.win)&&['A','B'].some(kk=>empty(g.p[kk])))f=GOLUBTN;
+  if(!empty(g.win))f='<button class="pri" data-act="rematch">Rematch</button><button data-act="share">Share 📸</button>';
+  return f+'<button data-act="new">New game</button>';
+}
+function botCrm(){
+  const g=game;if(!g||g.type!=='crm'||!empty(g.win))return;const k=g.turn,id=g.p[k];if(!isBot(id))return;if(crAnim){setTimeout(botCrm,400);return}
+  const col=crOwn(k),coins=arr(g.coins),sy=CR.base[k],cand=[];
+  const targets=coins.filter(o=>o.c===col||(o.c==='q'&&!g.q));
+  const tries=Math.random()<.3?1:8;
+  for(let t=0;t<tries*3&&cand.length<tries;t++){
+    const sx=CR.bx[0]+Math.random()*(CR.bx[1]-CR.bx[0]);if(!coins.every(o=>Math.hypot(o.x-sx,o.y-sy)>=CR.rc+CR.rs+.004))continue;
+    let dx,dy,sp;
+    if(targets.length&&Math.random()<.85){const o=rnd(targets),p=rnd(CRPK),ux=p[0]-o.x,uy=p[1]-o.y,ul=Math.hypot(ux,uy),gx=o.x-ux/ul*(CR.rc+CR.rs),gy=o.y-uy/ul*(CR.rc+CR.rs);
+      dx=gx-sx;dy=gy-sy;sp=Math.min(.084,.03+.05*(Math.hypot(dx,dy)+ul))}
+    else{dx=Math.random()-.5;dy=k==='A'?-Math.random():Math.random();sp=.04+Math.random()*.04}
+    const d=Math.hypot(dx,dy);if(!d)continue;const ang=Math.atan2(dy,dx)+(Math.random()-.5)*.03;
+    cand.push({x:+sx.toFixed(5),y:sy,vx:+(Math.cos(ang)*sp).toFixed(6),vy:+(Math.sin(ang)*sp).toFixed(6)});
+  }
+  let best=null,bs=-1e9;
+  for(const st of cand){const S=crRun(coins,st),P=S.pot,sc=P.filter(c=>c===col).length*10+(P.includes('q')?5:0)-P.filter(c=>c!==col&&c!=='q'&&c!=='s').length*6-(P.includes('s')?15:0)+Math.random();if(sc>bs){bs=sc;best=st}}
+  if(!best)best={x:.5,y:sy,vx:0,vy:k==='A'?-.06:.06};
+  {const a=Math.atan2(best.vy,best.vx)+(Math.random()-.5)*.3,s=Math.hypot(best.vx,best.vy)*(.88+Math.random()*.24);best={x:best.x,y:best.y,vx:+(Math.cos(a)*s).toFixed(6),vy:+(Math.sin(a)*s).toFixed(6)}}
+  crShoot(g,k,best);
+}
+
 /* ================= Golu, the computer player ================= */
 const GOLUBTN='<button class="pri golu" data-act="golu">Play with Golu 🐼</button>';
 function addGolu(){
   const g=game;if(!g)return;
-  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'){const ks=g.type==='ttt'?['X','O']:g.type==='c4'?['R','Y']:g.type==='wall'?['A','B']:['w','b'],p={...g.p};
+  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'||g.type==='crm'){const ks=g.type==='ttt'?['X','O']:g.type==='c4'?['R','Y']:(g.type==='wall'||g.type==='crm')?['A','B']:['w','b'],p={...g.p};
     if(!ks.some(k=>p[k]===uid)){const f=ks.find(k=>empty(p[k]));if(!f)return;p[f]=uid}
     const e=ks.find(k=>empty(p[k]));if(!e)return;p[e]='golu';saveGame({...g,p,bh:uid});ctoast('🐼 Golu joined. Go easy on him!')}
   if(g.type==='rps'){saveGame({...g,bot:true,bh:uid,picks:{}});ctoast('🐼 Golu is ready. Make your pick!')}
@@ -2201,6 +2366,7 @@ function botTick(){
   if(g.type==='ludo'&&g.started&&empty(g.win)&&isBot(g.seats[g.turn])){act=botLudo;wait=g.rolled?700:900}
   if(g.type==='chess'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botChess;wait=700}
   if(g.type==='wall'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botWall;wait=900}
+  if(g.type==='crm'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botCrm;wait=1400}
   if(g.type==='snl'&&g.started&&empty(g.win)&&isBot(arr(g.pl)[g.turn])){act=snlRoll;wait=1000}
   if(g.type==='uno'&&g.started&&empty(g.win)&&isBot(arr(g.pl)[g.turn])){act=unoBot;wait=1100}
   if(g.type==='tp'&&g.started&&g.phase==='bet'&&isBot(arr(g.pl)[g.turn])){act=tpBot;wait=1300}
@@ -2713,13 +2879,13 @@ async function shareCard(o){
 }
 $('#cclose').onclick=()=>$('#cardsheet').hidden=true;
 $('#cardsheet').addEventListener('click',e=>{if(e.target.id==='cardsheet')$('#cardsheet').hidden=true});
-const GNAME={wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Would You Rather'};
+const GNAME={crm:'Carrom',wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Would You Rather'};
 function shareGame(){
   const g=game;if(!g)return;
   if((g.type==='snl'||g.type==='uno')&&!empty(g.win)){const gn=GNAME[g.type];return shareCard({emoji:g.type==='snl'?'🐍':'🃏',title:g.win===uid?`I won ${gn}! 🏆`:`${realName(g.win)} won ${gn}! 🏆`,sub:'Beat '+arr(g.pl).filter(k=>k!==g.win).map(realName).join(', ')})}
   if(g.type==='gts'||g.type==='dg'||g.type==='tp'){const sc=g.type==='tp'?obj(g.chips):obj(g.sc),ids=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]);return shareCard({emoji:{gts:'🎧',dg:'🎨',tp:'♠️'}[g.type],title:GNAME[g.type]+' leaderboard',sub:ids.slice(0,4).map(k=>realName(k)+' '+sc[k]+(g.type==='tp'?' chips':'')).join(' · ')})}
-  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'){
-    const keys=g.type==='ttt'?['X','O']:g.type==='c4'?['R','Y']:g.type==='wall'?['A','B']:['w','b'],a=realName(g.p[keys[0]]),b=realName(g.p[keys[1]]);
+  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'||g.type==='crm'){
+    const keys=g.type==='ttt'?['X','O']:g.type==='c4'?['R','Y']:(g.type==='wall'||g.type==='crm')?['A','B']:['w','b'],a=realName(g.p[keys[0]]),b=realName(g.p[keys[1]]);
     if(g.win==='draw')return shareCard({emoji:'🤝',title:`${a} and ${b} drew at ${GNAME[g.type]}`,sub:'Rematch tonight?'});
     const w=g.p[g.win],l=g.p[keys.find(k=>k!==g.win)];
     return shareCard({emoji:'🏆',title:w===uid?`I beat ${realName(l)} at ${GNAME[g.type]}! 😎`:`${realName(w)} beat ${realName(l)} at ${GNAME[g.type]}`,sub:'Think you can do better?'});
@@ -2815,7 +2981,7 @@ function checkResult(old,g){
   }
   if(g.type==='gts'&&g.phase==='rev'&&!(old&&old.phase==='rev'&&old.r===g.r&&old.at===g.at)){const m=obj(g.ans)[uid],s=arr(g.pool)[g.a]||{};if(m&&m.o===g.a){tune([659,784,988],.1);ctoast('🎯 Correct!')}else if(m)ctoast('😭 Nope! It was '+(s.ti||'').slice(0,40));return}
   if(g.type==='dg'&&g.phase==='rev'&&!(old&&old.phase==='rev'&&old.r===g.r&&old.at===g.at)){ctoast('🎨 It was “'+(g.word||'')+'”');return}
-  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'||g.type==='ludo'){
+  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'||g.type==='crm'||g.type==='ludo'){
     if(empty(g.win)||(old&&old.at===g.at&&old.win===g.win))return;
     const key=g.type+g.at+g.win;if(celeKey===key)return;celeKey=key;
     const gn=GLABEL[g.type];
@@ -2850,10 +3016,10 @@ $('#ceagain').onclick=()=>{$('#cele').hidden=true;if(game)startGame(game.type,tr
 $('#ceshare').onclick=()=>shareGame();
 
 /* ================= game nudges ================= */
-const GLABEL={wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Vibe Check',ant:'Antakshari'};
+const GLABEL={crm:'Carrom',wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Vibe Check',ant:'Antakshari'};
 function myTurn(g){
   if(!g||!g.type)return false;
-  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'){if(!empty(g.win))return false;const w=g.p&&g.p[g.turn];return w===uid||(empty(w)&&!Object.values(g.p||{}).includes(uid))}
+  if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'||g.type==='crm'){if(!empty(g.win))return false;const w=g.p&&g.p[g.turn];return w===uid||(empty(w)&&!Object.values(g.p||{}).includes(uid))}
   if(g.type==='ludo')return g.started?(empty(g.win)&&g.seats&&g.seats[g.turn]===uid):!Object.values(g.seats||{}).includes(uid);
   if(g.type==='rps')return !(g.picks||{})[uid];
   if(g.type==='wyr')return (g.picks||{})[uid]==null;
