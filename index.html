@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fdf7f6">
+<meta name="theme-color" content="#17121f">
 <title>Yaarana</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,7 +42,64 @@ svg{display:block}
 .spin{animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== dark theme ===== */
+html[data-theme=dark]{color-scheme:dark}
+html[data-theme=dark] body{--bg:#120e18;--card:#1f1829;--ink:#f3ecfb;--ink2:#cdbfe0;--mut:#9c8db3;--line:#342a43;--plum:#ecdcff;--lil:#2c2240;--blush:#2b1f2a;--sh1:0 1px 2px #0006,0 4px 14px #0005;--sh2:0 2px 6px #0006,0 18px 40px #0008}
+html[data-theme=dark] body::before{background:radial-gradient(60vw 50vh at 0% 0%,#3a1f2e 0,transparent 70%),radial-gradient(55vw 50vh at 100% 15%,#2a2050 0,transparent 70%),radial-gradient(60vw 45vh at 50% 110%,#2b1630 0,transparent 70%)}
+html[data-theme=dark] :is(.card,.panel,#player,.mchat,.gchat,.sheet>div,.cecard,.daily,.banner){background:#1f1829!important;border-color:#342a43!important;color:var(--ink)}
+html[data-theme=dark] header{background:#17121fcc!important;border-color:#2a2136!important}
+html[data-theme=dark] input[type=text],html[data-theme=dark] input[type=url],html[data-theme=dark] input[type=search],html[data-theme=dark] textarea{background:#2a2138!important;color:#f3ecfb;box-shadow:inset 0 0 0 1px #3d3150!important}
+html[data-theme=dark] input::placeholder{color:#8f80a8}
+html[data-theme=dark] button:not(.pri):not(#invite):not(.gcard):not(.uc):not(.ldie):not([data-x=dcol]):not(.ttt button):not(.c4 button):not(.chess button){background:#2a2138;color:#eadcff;box-shadow:inset 0 0 0 1px #3d3150}
+html[data-theme=dark] .tabs{background:#221a2e!important}
+html[data-theme=dark] .tabs button[aria-selected=true]{background:#3a2d55!important;color:#ff9a8a!important;box-shadow:0 4px 14px #0006!important}
+html[data-theme=dark] .tabs button:not([aria-selected=true]){background:transparent!important;box-shadow:none!important;color:#9c8db3}
+html[data-theme=dark] .empty{background:linear-gradient(135deg,#2b1d2c,#211c3b)!important;color:#cdbfe0}
+html[data-theme=dark] .vid.gtsv::after{background:linear-gradient(135deg,#3a2233,#2a2250)}
+html[data-theme=dark] .b{background:#2c2240;color:#f3ecfb}
+html[data-theme=dark] .b.me{background:var(--grad);color:#fff}
+html[data-theme=dark] .sys{background:#241c31;color:#b3a3cc}
+html[data-theme=dark] .day,html[data-theme=dark] .gchat .gs{color:#9c8db3}
+html[data-theme=dark] .gchat .gm{background:#2c2240;color:#f3ecfb}
+html[data-theme=dark] .gchat .gm.me{background:linear-gradient(135deg,#6a3050,#46308a);color:#fff}
+html[data-theme=dark] .gchat{background:linear-gradient(#1c1626,#1f1829)!important}
+html[data-theme=dark] .epick{background:#241c31}
+html[data-theme=dark] .picks button{background:#2a2138}
+html[data-theme=dark] .picks .gcard{background:linear-gradient(150deg,color-mix(in srgb,var(--g1) 24%,#1f1829),color-mix(in srgb,var(--g2) 24%,#1f1829))!important;box-shadow:inset 0 0 0 1px #3d3150!important}
+html[data-theme=dark] .picks .gcard b{color:#f6ecff}html[data-theme=dark] .picks .gcard span{color:#cdbfe0}html[data-theme=dark] .picks .gcard .gmeta{color:#ab9cc4}
+html[data-theme=dark] .gtag{background:#1f1829!important;color:#ff9a8a!important}
+html[data-theme=dark] .gcat-h{color:#ecdcff}
+html[data-theme=dark] :is(.pchip,.dwinfo span,.tpp,.lseats button,#queue li,#addlist li,.dgl span,.lb,.res,.tpot,.todc,.wyr button,.big button,.ttt button,.mi .ic,.linkbox,.streak,.ongoing){background:#2a2138!important;color:#f3ecfb}
+html[data-theme=dark] :is(.pchip.on,.tpp.on,.lseats button.on){background:color-mix(in srgb,var(--pc,#ff7a59) 22%,#2a2138)!important}
+html[data-theme=dark] .tpp.win{background:#3a2f1c!important}
+html[data-theme=dark] .todc.tr{background:linear-gradient(135deg,#1f2a3a,#2a2140)!important}html[data-theme=dark] .todc.da{background:linear-gradient(135deg,#3a2028,#36203a)!important}
+html[data-theme=dark] .gopt button.ok{background:#173226!important}html[data-theme=dark] .gopt button.no{background:#3a1d22!important}
+html[data-theme=dark] .ttt button{color:#fff}
+html[data-theme=dark] .tbar{background:#2a2138}
+html[data-theme=dark] .sheet>div::before{background:#4a3d5e}
+html[data-theme=dark] .mi.danger{background:transparent}
+html[data-theme=dark] .hamb,html[data-theme=dark] #menubtn{background:#33211f!important;color:#ffc9b8!important}
+html[data-theme=dark] #acallbtn{background:#173226!important;color:#4fd894!important;box-shadow:inset 0 0 0 1.5px #24553d!important}
+html[data-theme=dark] #callbtn{background:#2a2148!important;color:#b9a2ff!important;box-shadow:inset 0 0 0 1.5px #44397a!important}
+html[data-theme=dark] .gswitch{background:linear-gradient(135deg,#33264d,#3a2236)!important;color:#d7c4ff!important;box-shadow:inset 0 0 0 2px #5b4690!important}
+html[data-theme=dark] #gfoot [data-act=new],html[data-theme=dark] #gfoot [data-act=again],html[data-theme=dark] #gfoot [data-x=tpnext]{background:#3a2420!important;color:#ffb39c!important;box-shadow:inset 0 0 0 1.5px #5c3428!important}
+html[data-theme=dark] #gfoot [data-act=share]{background:#3a3018!important;color:#ffd36b!important}
+html[data-theme=dark] #sbtn{background:#3a2420!important;color:#ff9a8a!important;box-shadow:inset 0 0 0 1.5px #5c3428!important}
+html[data-theme=dark] #vtog{background:#2a2148!important;color:#b9a2ff!important}
+html[data-theme=dark] #gtog:not(.off){background:#2a2148!important}html[data-theme=dark] #mopen:not(.off){background:#16283a!important}
+html[data-theme=dark] #minibar{background:#1f1829f0;box-shadow:0 8px 24px #0008,inset 0 0 0 1px #3d3150}
+html[data-theme=dark] .brand img,html[data-theme=dark] .jlogo img,html[data-theme=dark] .jsmall{filter:brightness(1.5) saturate(1.05)}
+html[data-theme=dark] #gstat,html[data-theme=dark] h2,html[data-theme=dark] h3{color:#ecdcff}
+html[data-theme=dark] .gold,html[data-theme=dark] .acct{background:#2a2138}
+html[data-theme=dark] #ctoast{background:#3a2d55;color:#fff;box-shadow:0 10px 30px #000a}
+html[data-theme=dark] .lbar .lnote{color:#cdbfe0}
 </style>
+<script>
+(function(){var t='dark';try{t=localStorage.getItem('yaarana-theme')||'dark'}catch(e){}
+var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+document.documentElement.dataset.theme=d?'dark':'light';
+var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f':'#fdf7f6';})();
+</script>
 </head>
 <body>
 
@@ -2829,6 +2886,10 @@ $('#jname').addEventListener('change',()=>{const n=$('#jname').value.trim().slic
 const muted=()=>{try{return localStorage.getItem('yaarana-mute')==='1'}catch(e){return false}};
 let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 let leaveArm=0;
+function themePref(){try{return localStorage.getItem('yaarana-theme')||'dark'}catch(e){return'dark'}}
+function themeLabel(){return{light:'Light ☀️ · tap to switch',dark:'Dark 🌙 · tap to switch',auto:'Auto 🌓 · follows your phone'}[themePref()]}
+function applyTheme(){const t=themePref(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f':'#fdf7f6'}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 function menuItems(){
   const pushOn='Notification' in window&&Notification.permission==='granted';
   const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -2836,6 +2897,7 @@ function menuItems(){
     {k:'newroom',ic:'➕',t:'New room',s:'Start a room and invite your people'},
     {k:'rename',ic:'✏️',t:'Change your name',s:myName?'Currently '+myName:'Set your name'},
     {sep:1},
+    {k:'theme',ic:'🌓',t:'Theme',s:themeLabel()},
     {k:'sound',ic:'🔊',t:'Sounds',s:'Chimes for messages, games and wins',sw:!muted()},
     ...(inst?[]:[{k:'install',ic:'📲',t:'Add Yaarana to Home Screen',s:'Opens like an app, full screen'}]),
     {k:'help',ic:'💬',t:'Help & feedback',s:'Send a message to the Yaarana team'},
@@ -2846,6 +2908,7 @@ function menuItems(){
     {k:'appr',ic:'🔒',t:'Ask before letting people in',s:'New people wait for approval',sw:!!meta.approve},
     {sep:1},
     {k:'notif',ic:'🔔',t:'Notifications',s:pushOn?'On for this device':isIOS&&!standalone?'Add to Home Screen first (iPhone)':'Get alerts for messages and calls',sw:pushOn},
+    {k:'theme',ic:'🌓',t:'Theme',s:themeLabel()},
     {k:'sound',ic:'🔊',t:'Sounds',s:'Chimes for messages, games and wins',sw:!muted()},
     ...(inst?[]:[{k:'install',ic:'📲',t:'Add Yaarana to Home Screen',s:'Opens like an app, full screen'}]),
     {sep:1},
@@ -2879,6 +2942,7 @@ $('#menusheet').addEventListener('click',async e=>{
     if(p==='granted'){registerPush();hideBar()}else ctoast('Notifications are blocked. Allow them in browser settings.');
     renderMenu();
   }
+  if(k==='theme'){const order=['light','dark','auto'];let t='dark';try{t=localStorage.getItem('yaarana-theme')||'dark'}catch(x){}t=order[(order.indexOf(t)+1)%3];try{localStorage.setItem('yaarana-theme',t)}catch(x){}applyTheme();renderMenu();return}
   if(k==='sound'){try{localStorage.setItem('yaarana-mute',muted()?'0':'1')}catch(x){}renderMenu();if(!muted())blip()}
   if(k==='install'){
     if(installEvt){installEvt.prompt();installEvt=null;close()}
