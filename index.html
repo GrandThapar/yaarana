@@ -570,8 +570,8 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
   #gbig{position:absolute;top:8px;right:12px;z-index:3;align-items:center;justify-content:center;min-height:0;width:40px;height:40px;padding:0;border-radius:50%;background:linear-gradient(135deg,#ffe9df,#efe6ff);color:#6b3fd1;box-shadow:inset 0 0 0 2px #cdb8ff,0 4px 12px #8457f233}
   #gbig svg{width:21px;height:21px}#gbig .gbo,body.gbig #gbig .gbi{display:none}body.gbig #gbig .gbo{display:block}
   body.gbig .tabs{display:none!important}
-  body.gbig main[data-tab=play] .gscroll{flex:0 1 auto}
-  body.gbig main[data-tab=play] .gchat{flex:1 1 0;height:auto;min-height:0}
+  main[data-tab=play] #gpanel.has:not(.pick) .gscroll{flex:0 1 auto}
+  main[data-tab=play] #gpanel.has:not(.pick) .gchat{flex:1 1 0;height:auto;min-height:0}
   body.gbig main[data-tab=play] #gstat{font-size:15px;margin:2px 0 6px}
   body.gbig #gbig{background:linear-gradient(135deg,#ff9f62,#a66cff);color:#fff;box-shadow:0 6px 16px #a66cff55}
   main[data-tab=play] .gfoot{margin:8px -16px 0;padding:0 16px 2px;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}main[data-tab=play] .gfoot::-webkit-scrollbar{display:none}main[data-tab=play] .gfoot button{flex:none;white-space:nowrap}
@@ -1556,15 +1556,18 @@ function antPlay(song){
   post('🎤 '+song);
 }
 function fitBoard(){
-  // phones: shrink the board so the whole game fits without scrolling
+  // phones: the whole game must fit above the chat strip; shrink the board (or the game area) instead of hiding parts
   const S=$('#gscroll');if(!S)return;
-  const b=S.querySelector('#lboard,.chess,.snl,.c4,.ttt,.dwb,#dgc,.crm');if(!b)return;
-  if(!(narrow()&&tab==='play')){b.style.width='';return}
-  if(b.style.width&&+b.dataset.fit===S.clientHeight&&S.scrollHeight<=S.clientHeight+1)return;
-  b.style.width='';b.dataset.fit=S.clientHeight;
-  requestAnimationFrame(()=>{const over=S.scrollHeight-S.clientHeight;if(over<=0)return;
-    const hgt=b.offsetHeight,w=b.offsetWidth;if(!hgt||!w)return;
-    const nh=Math.max(140,hgt-over-2);b.style.width=Math.floor(w*nh/hgt)+'px';b.style.marginLeft=b.style.marginRight='auto'});
+  const b=S.querySelector('#lboard,.chess,.snl,.c4,.ttt,.dwb,#dgc,.crm'),G=$('#gboard');
+  const on=narrow()&&tab==='play'&&$('#gpanel').classList.contains('has')&&!$('#gpanel').classList.contains('pick');
+  if(!on){if(b)b.style.width='';if(G)G.style.zoom='';return}
+  if(b){b.style.width='';if(G)G.style.zoom=''}else if(G)G.style.zoom='';
+  clearTimeout(fitBoard.t);
+  const go=(n)=>{const over=S.scrollHeight-S.clientHeight;if(over<=1)return;
+    if(b){const rc=b.getBoundingClientRect(),hgt=rc.height,w=rc.width;if(!hgt||!w)return;const nh=Math.max(130,hgt-over-2);b.style.width=Math.floor(w*nh/hgt)+'px';b.style.marginLeft=b.style.marginRight='auto'}
+    else if(G){const hgt=G.offsetHeight;if(!hgt)return;const z=Math.max(.62,(hgt-over-2)/hgt)*(+G.style.zoom||1);G.style.zoom=z.toFixed(3)}
+    if(n<3)requestAnimationFrame(()=>go(n+1))};
+  requestAnimationFrame(()=>go(0));fitBoard.t=setTimeout(()=>go(1),350);
 }
 addEventListener('resize',()=>fitBoard());
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(narrow()&&!(a&&a.matches('input,textarea'))&&(scrollY||scrollX))scrollTo(0,0)},150));
