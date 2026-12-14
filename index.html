@@ -553,7 +553,9 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
   #gname .gnc{flex:none;font-size:12px;white-space:nowrap;font-weight:800;padding:6px 11px;border-radius:999px;background:linear-gradient(135deg,#ff9f62,#a66cff);color:#fff}
   #gbig{position:absolute;top:8px;right:12px;z-index:3;align-items:center;justify-content:center;min-height:0;width:40px;height:40px;padding:0;border-radius:50%;background:linear-gradient(135deg,#ffe9df,#efe6ff);color:#6b3fd1;box-shadow:inset 0 0 0 2px #cdb8ff,0 4px 12px #8457f233}
   #gbig svg{width:21px;height:21px}#gbig .gbo,body.gbig #gbig .gbi{display:none}body.gbig #gbig .gbo{display:block}
-  body.gbig .tabs,body.gbig #gchat{display:none!important}
+  body.gbig .tabs{display:none!important}
+  body.gbig main[data-tab=play] .gscroll{flex:0 1 auto}
+  body.gbig main[data-tab=play] .gchat{flex:1 1 0;height:auto;min-height:0}
   body.gbig main[data-tab=play] #gstat{font-size:15px;margin:2px 0 6px}
   body.gbig #gbig{background:linear-gradient(135deg,#ff9f62,#a66cff);color:#fff;box-shadow:0 6px 16px #a66cff55}
   main[data-tab=play] .gfoot{margin:8px -16px 0;padding:0 16px 2px;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}main[data-tab=play] .gfoot::-webkit-scrollbar{display:none}main[data-tab=play] .gfoot button{flex:none;white-space:nowrap}
@@ -1117,7 +1119,7 @@ function renderMini(){
     const d=document.createElement('div');d.className='vm'+(mine?' me':'')+(emo?' e':'');d.innerHTML=(!mine&&!emo?`<b>${esc(m.n||'Friend')}:</b> `:'')+esc(m.x);
     box.append(d);while(box.children.length>3)box.firstChild.remove();
     setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),450)},7000);
-    if(!mine&&($('#gchat').classList.contains('off')||document.body.classList.contains('gbig')))$('#mdot').hidden=false;
+    if(!mine&&($('#gchat').classList.contains('off')||$('#gchat').clientHeight<40))$('#mdot').hidden=false;
   });
 }
 function setPane(k,on){
@@ -1130,7 +1132,7 @@ function setPane(k,on){
   $('#gtog').classList.toggle('off',B.classList.contains('gmin'));$('#mopen').classList.toggle('off',$('#gchat').classList.contains('off'));
   if(game)renderGame();setTimeout(fitBoard,30);
 }
-$('#mopen').onclick=()=>document.body.classList.contains('gbig')?(setBig(false),setPane('chat',true)):setPane('chat',$('#gchat').classList.contains('off'));
+$('#mopen').onclick=()=>document.body.classList.contains('gbig')&&$('#gchat').clientHeight<40?(setBig(false),setPane('chat',true)):setPane('chat',$('#gchat').classList.contains('off'));
 $('#gtog').onclick=()=>setPane('game',document.body.classList.contains('gmin'));
 $('#vtog').onclick=e=>{e.stopPropagation();const m=!document.body.classList.contains('vmin');document.body.classList.toggle('vmin',m);
   $('#vtog').setAttribute('aria-label',m?'Show video':'Minimise video');
@@ -1139,7 +1141,7 @@ $('#vtog').onclick=e=>{e.stopPropagation();const m=!document.body.classList.cont
 $('#mchatf').addEventListener('submit',e=>{e.preventDefault();const v=$('#mtxt').value.trim();if(!v)return;justSent=true;post(v);$('#mtxt').value='';$('#gchat').classList.remove('off')});
 
 /* ================= tabs & sheet ================= */
-function setBig(on){document.body.classList.toggle('gbig',on);$('#gbig').setAttribute('aria-label',on?'Make the game smaller':'Make the game bigger');if(on)document.body.classList.remove('gmin');if(game)renderGame();setTimeout(fitBoard,40);setTimeout(fitBoard,250)}
+function setBig(on){document.body.classList.toggle('gbig',on);$('#gbig').setAttribute('aria-label',on?'Make the game smaller':'Make the game bigger');if(on)document.body.classList.remove('gmin');if(game)renderGame();setTimeout(fitBoard,40);setTimeout(fitBoard,250);setTimeout(()=>{const c=$('#gchat');c.scrollTop=c.scrollHeight},320)}
 $('#gbig').onclick=e=>{e.stopPropagation();setBig(!document.body.classList.contains('gbig'))};
 function setTab(t){if(t!=='play'&&document.body.classList.contains('gbig'))setBig(false);if(t==='play')hideNudge();tab=t;document.body.dataset.tab=t;if(t==='play')setTimeout(fitBoard,60);if(t==='play')setTimeout(()=>{const g=$('#gchat');if(g)g.scrollTop=g.scrollHeight},50);$('#main').dataset.tab=t;$('#tchat').setAttribute('aria-selected',t==='chat');$('#tplay').setAttribute('aria-selected',t==='play');if(t==='play')$('#gdot').hidden=true;if(t==='chat'){firstChat=true;renderChat();markSeen();$('#mdot').hidden=true}}
 $('#tchat').onclick=()=>setTab('chat');$('#tplay').onclick=()=>setTab('play');
