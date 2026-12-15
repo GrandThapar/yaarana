@@ -204,6 +204,8 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
     <label for="pname">Name</label><input type="text" id="pname" maxlength="24" autocomplete="name" placeholder="What should people call you?">
     <label>Gender</label><div class="pseg" id="pgender"><button type="button" data-g="m">Male</button><button type="button" data-g="f">Female</button><button type="button" data-g="o">Other</button><button type="button" data-g="x">Prefer not to say</button></div>
     <label for="page">Age</label><input type="number" id="page" min="18" max="99" inputmode="numeric" placeholder="18+">
+    <label for="pbio">About you <span class="mut">(2–3 lines, optional)</span></label><textarea id="pbio" maxlength="120" rows="3" placeholder="Chai lover ☕ weekend cricketer, always up for a game of Ludo 🎲"></textarea><small class="pcnt" id="pbioc">0/120</small>
+    <label>Things you love <span class="mut">(pick up to 3)</span></label><div class="plikes" id="plikes"></div>
     <label for="pmob">Mobile <span class="mut">(optional)</span></label><input type="tel" id="pmob" maxlength="15" autocomplete="tel" inputmode="tel" placeholder="10-digit number">
     <p class="mut pprivacy">🔒 Email and mobile stay private. Others only see your name, photo, age and gender.</p>
     <div id="perr" role="alert"></div>
@@ -712,6 +714,39 @@ html[data-theme=dark] .sob{background:#2a2138}
   #mchatf input{min-height:42px;font-size:16px}
   .mchat .mopen{width:38px;height:38px;font-size:16px}#mchatf button{min-height:42px;width:42px;padding:0;display:grid;place-items:center}#mchatf svg{width:20px;height:20px}
 }
+@media(min-width:821px) and (min-height:521px){
+  /* laptop / desktop: whole game visible inside its panel, picker only when asked */
+  body.gon #player .vid{aspect-ratio:auto;height:clamp(150px,25vh,230px);min-height:150px;max-height:none}
+  body.gon #player .in{padding:10px;gap:16px}
+  body.gon .ctl{margin:4px 0 6px}
+  #gpanel{position:relative;overflow:hidden!important}
+  #gpanel .gscroll{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;margin:0 -16px;padding:0 16px 8px}
+  #gpanel.has:not(.pick) #picks,#gpanel.has:not(.pick) .gscroll>h2{display:none!important}
+  #gpanel.pick #gstat,#gpanel.pick #gboard,#gpanel.pick #gfoot{display:none!important}
+  .gback{display:none}#gpanel.pick.has .gback{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:42px;margin:0 0 12px}
+  #gfoot .gswitch{display:none!important}
+  #gbig{display:none!important}
+  #gpanel.has:not(.pick) #gname{display:flex;position:static;flex:none;align-items:center;gap:8px;min-height:0;height:44px;padding:0 6px 0 14px;margin:0 0 10px;border-radius:999px;font-size:16px;text-align:left;background:linear-gradient(135deg,#fff1e8,#f1eaff);color:var(--plum);box-shadow:none}
+  #gname .gni{font-size:20px;line-height:1}#gname .gnn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+  #gname .gnc{flex:none;font-size:13px;white-space:nowrap;font-weight:800;padding:7px 14px;border-radius:999px;background:linear-gradient(135deg,#ff9f62,#a66cff);color:#fff}
+  #gpanel.has:not(.pick) #gstat{font-size:18px;margin:0 0 10px}
+  html[data-theme=light] #gpanel #gname{background:#eef6f3;color:#1f2a28}html[data-theme=light] #gname .gnc{background:#4cb391}
+  .gscroll.side{display:grid;grid-template-columns:minmax(0,1fr) 168px;grid-template-rows:auto auto 1fr;grid-template-areas:"stat stat" "board die" "board foot";column-gap:16px;align-content:start}
+  .gscroll.side>#gstat{grid-area:stat}
+  .gscroll.side>#gboard{display:contents}
+  .gscroll.side #lboard,.gscroll.side .chess,.gscroll.side .c4,.gscroll.side .ttt,.gscroll.side .dwb,.gscroll.side .crm{grid-area:board;margin:0!important;justify-self:center;align-self:start}
+  .gscroll.side .c4+p{display:none}
+  #gpanel .gchat,#gpanel .mchat{display:none!important}
+  .gscroll.side .dwinfo{grid-area:die;flex-direction:column;align-items:stretch;margin:0 0 10px}
+  .gscroll.side .lbar{grid-area:die;flex-direction:column;gap:8px;margin:0 0 10px;align-items:center}
+  .gscroll.side .lnote{max-width:none;text-align:center;font-size:13px;line-height:1.3}
+  .gscroll.side>#gfoot{grid-area:foot;flex-direction:column;flex-wrap:nowrap;margin:0;gap:8px;align-self:start}
+  .gscroll.side>#gfoot button{width:100%;white-space:normal;min-height:38px;padding:4px 8px;font-size:13.5px;border-radius:14px}
+  .gscroll.side2{display:grid;grid-template-columns:minmax(0,1fr) 168px;column-gap:16px;align-content:start}
+  .gscroll.side2>#gstat{grid-column:1/-1}.gscroll.side2>#gboard{grid-column:1;min-width:0}
+  .gscroll.side2>#gfoot{grid-column:2;grid-row:2/span 3;flex-direction:column;flex-wrap:nowrap;margin:0;gap:8px;align-self:start}
+  .gscroll.side2>#gfoot button{width:100%;white-space:normal;min-height:38px;padding:4px 8px;font-size:13.5px;border-radius:14px}
+}
 </style>
     <section class="panel card" id="gpanel">
       <button type="button" id="gname" aria-label="Change game"><span class="gni"></span><b class="gnn"></b><span class="gnc">Pick game</span></button>
@@ -738,7 +773,7 @@ html[data-theme=dark] .sob{background:#2a2138}
 .phbtn{flex:none;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}.phbtn svg{width:23px;height:23px}
 .phedit{display:flex;flex-direction:column;gap:10px;max-height:94vh}
 .phtop{display:flex;align-items:center;justify-content:space-between;gap:8px}.phtop b{font-size:16px}.phtop button{min-height:40px;padding:0 16px}
-.phwrap{display:grid;place-items:center;background:#0d1412;border-radius:18px;overflow:hidden;min-height:200px}
+.phcvw{display:grid;place-items:center;background:#0d1412;border-radius:18px;overflow:hidden;min-height:200px}
 #phcv{max-width:100%;max-height:52vh;display:block}
 .phf{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px}
 .phf button{flex:none;display:grid;gap:4px;justify-items:center;padding:4px;border-radius:14px;background:transparent;box-shadow:none;font-size:12px;font-weight:700;min-height:0;color:var(--ink2)}
@@ -970,6 +1005,12 @@ html[data-theme=dark] .meetcard{background:linear-gradient(135deg,#1f3a33,#2a214
 .phwrap i{position:absolute;right:-2px;bottom:-2px;font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:var(--sh1);font-size:15px}
 .pseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pseg button{min-height:40px;font-size:13.5px}.pseg button.on{background:var(--grad)!important;color:#fff!important;box-shadow:none!important}
 .pprivacy{font-size:12.5px;margin:2px 0 0}
+#pbio{width:100%;resize:none;font:inherit;font-size:16px;line-height:1.35;padding:12px 16px;border-radius:20px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink)}
+.pcnt{justify-self:end;font-size:11.5px;color:var(--mut);margin-top:-8px}
+.plikes{display:flex;flex-wrap:wrap;gap:6px}.plikes button{min-height:36px;padding:0 12px;font-size:13.5px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--line);background:transparent;color:var(--ink2)}
+.plikes button.on{background:#0ea887;color:#fff;box-shadow:none}
+.mlikes{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.mlikes i{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#ffffffb3;color:var(--ink2)}
+.mbio{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;font-weight:500!important;color:var(--ink2)!important;font-size:12.5px!important;margin-top:2px}
 .pverify{margin:2px 0 4px}
 .gbtn2{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:800;background:#fff!important;color:#1f2a28!important;box-shadow:inset 0 0 0 1.5px #dfe7e4,0 4px 14px #18282514!important;border-radius:99px}
 .pvhint{display:block;font-size:12.5px;color:var(--mut);text-align:center;margin-top:6px;line-height:1.35}
@@ -1078,7 +1119,7 @@ html[data-theme=dark] #addlist li.addsec,#addlist li.addsec{background:none!impo
   <div class="sheet" id="phsheet" hidden>
     <div role="dialog" aria-modal="true" aria-label="Edit photo" class="phedit">
       <div class="phtop"><button type="button" id="phx">Cancel</button><b>Add a filter</b><button type="button" class="pri" id="phsend">Send</button></div>
-      <div class="phwrap"><canvas id="phcv"></canvas></div>
+      <div class="phcvw"><canvas id="phcv"></canvas></div>
       <div class="phf" id="phf"></div>
       <div class="phmode" id="phmode" role="radiogroup" aria-label="How long the photo stays"><button type="button" data-m="v">👻 View once</button><button type="button" data-m="d">⏱ 24 hours</button></div>
       <input type="text" id="phcap" maxlength="200" placeholder="Add a caption…" autocomplete="off" enterkeyhint="send">
@@ -1963,7 +2004,7 @@ function fitBoard(){
   // phones: the whole game must fit above the chat strip; shrink the board (or the game area) instead of hiding parts
   const S=$('#gscroll');if(!S)return;
   const b=S.querySelector('#lboard,.chess,.snl,.c4,.ttt,.dwb,#dgc,.crm,.crk'),G=$('#gboard');
-  const on=narrow()&&tab==='play'&&$('#gpanel').classList.contains('has')&&!$('#gpanel').classList.contains('pick');
+  const on=(narrow()?tab==='play':true)&&$('#gpanel').classList.contains('has')&&!$('#gpanel').classList.contains('pick');
   if(!on){if(b)b.style.width='';if(G)G.style.zoom='';return}
   S.classList.remove('tight');if(b){b.style.width='';if(G)G.style.zoom=''}else if(G)G.style.zoom='';
   clearTimeout(fitBoard.t);
@@ -1978,7 +2019,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.active
 function renderGame(){
   const g=game,B=$('#gboard'),F=$('#gfoot');
   document.querySelectorAll('#picks button').forEach(b=>b.classList.toggle('on',!!g&&b.dataset.g===g.type));
-  $('#gpanel').classList.toggle('has',!!(g&&g.type));{const m=g&&GMETA[g.type];if(m){$('#gname .gni').textContent=m.i;$('#gname .gnn').textContent=m.n}}{const s2=!!g&&(!$('#gchat').classList.contains('off')||document.body.classList.contains('gbig'))&&!$('#gpanel').classList.contains('pick')&&['tp','uno'].includes(g.type)&&!!g.started;$('#gscroll').classList.toggle('side2',s2)}
+  $('#gpanel').classList.toggle('has',!!(g&&g.type));if(document.body.classList.contains('gon')!==!!(g&&g.type)){document.body.classList.toggle('gon',!!(g&&g.type));setTimeout(fitBoard,60)}{const m=g&&GMETA[g.type];if(m){$('#gname .gni').textContent=m.i;$('#gname .gnn').textContent=m.n}}{const s2=!!g&&(!$('#gchat').classList.contains('off')||document.body.classList.contains('gbig'))&&!$('#gpanel').classList.contains('pick')&&['tp','uno'].includes(g.type)&&!!g.started;$('#gscroll').classList.toggle('side2',s2)}
   $('#gscroll').classList.toggle('side',!!g&&(!$('#gchat').classList.contains('off')||document.body.classList.contains('gbig'))&&!$('#gpanel').classList.contains('pick')&&(['chess','ttt','c4','wall','crm','crk'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
   if(!g||!g.type){B.innerHTML='';F.innerHTML='';$('#gstat').textContent='Pick a game to start';return}
   let foot='<button data-act="new">New game</button>';
@@ -3832,17 +3873,23 @@ function paintVerify(){const v=verified();
     :`<button type="button" class="gbtn2" id="pgoogle"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button><span class="pvhint">One tap · fills your name & email · shows others you're a real person ✓</span>`;
   $('#pguest').hidden=v;$('#psave').textContent=v?'Save profile':(profNext===openMeet?'Save profile':'Save & continue without Google')}
 $('#pverify').addEventListener('click',e=>{if(!e.target.closest('#pgoogle'))return;
-  try{sessionStorage.setItem('yaarana-pdraft',JSON.stringify({n:$('#pname').value.trim(),g:profG,a:$('#page').value,m:$('#pmob').value,ph:profPh,meet:profNext===openMeet?1:0}))}catch(x){}
+  try{sessionStorage.setItem('yaarana-pdraft',JSON.stringify({n:$('#pname').value.trim(),g:profG,a:$('#page').value,m:$('#pmob').value,ph:profPh,lk:profLk,bio:$('#pbio').value,meet:profNext===openMeet?1:0}))}catch(x){}
   if(!T.live||!T.auth){$('#perr').textContent='Google sign-in works on yaarana.app';return}googleIn()});
 function profSummary(){return profDone()?(verified()?'✓ Verified · ':'Not verified · ')+[prof.a,GEN[prof.g]].filter(Boolean).join(' · ')+(prof.ph?' · 📷':''):'Add your details · needed to meet new people'}
 function avHTML(x){return x.ph?`<span class="rav" style="background-image:url(${String(x.ph).replace(/[^\w+/=:;,.-]/g,'')});background-size:cover;color:transparent">.</span>`:`<span class="rav">${esc(ini(x.n))}</span>`}
+const LIKES=['🎵 Music','🏏 Cricket','🎬 Movies','🎮 Gaming','✈️ Travel','🍕 Food','💃 Dancing','📚 Books','😂 Memes','💪 Fitness','📸 Photos','🐶 Pets','🎨 Art','💻 Tech','🙏 Spiritual','☕ Chai'];
+let profLk=[];
+function paintLikes(){$('#plikes').innerHTML=LIKES.map(l=>`<button type="button" class="${profLk.includes(l)?'on':''}" data-lk="${l}">${l}</button>`).join('')}
+$('#plikes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.lk;if(profLk.includes(l))profLk=profLk.filter(x=>x!==l);else{if(profLk.length>=3){$('#perr').textContent='Pick up to 3: tap one to remove it first';return}profLk=[...profLk,l]}$('#perr').textContent='';paintLikes()});
+$('#pbio').addEventListener('input',()=>{$('#pbioc').textContent=$('#pbio').value.length+'/120'});
+const cleanLk=a=>(Array.isArray(a)?a:[]).filter(x=>LIKES.includes(x)).slice(0,3);
 function profTag(x){const t=[x.a,GEM[x.g]].filter(Boolean).join(' ');return t?` <em class="ptag">${esc(t)}</em>`:''}
 let profNext=null,profG='',profPh='';
 function openProfile(req,next){profNext=next||null;$('#profwhy').hidden=!req;$('#profwhy').textContent=next===openMeet?(verified()?'Complete your profile to meet new people 🌍':'Yaar Roulette is for verified people only. One tap with Google 👇'):'Welcome! Tell us a bit about you to get started 👋';$('#profclose').hidden=!!req&&!profDone();
   const g=T.live&&T.auth&&T.auth.currentUser&&!T.auth.currentUser.isAnonymous?T.auth.currentUser:null;
   let d=null;try{d=JSON.parse(sessionStorage.getItem('yaarana-pdraft')||'null');sessionStorage.removeItem('yaarana-pdraft')}catch(x){}d=d||{};
   $('#pname').value=d.n||prof.n||myName||(g&&g.displayName?g.displayName.trim().split(' ')[0].slice(0,24):'')||$('#jname').value.trim()||'';$('#page').value=d.a||prof.a||'';$('#pmob').value=d.m||prof.m||'';
-  profG=d.g||prof.g||'';profPh=d.ph||prof.ph||'';paintProf();paintVerify();$('#perr').textContent='';$('#profsheet').hidden=false}
+  profG=d.g||prof.g||'';profPh=d.ph||prof.ph||'';profLk=cleanLk(d.lk||prof.lk);$('#pbio').value=d.bio??prof.bio??'';$('#pbioc').textContent=$('#pbio').value.length+'/120';paintLikes();paintProf();paintVerify();$('#perr').textContent='';$('#profsheet').hidden=false}
 function paintProf(){document.querySelectorAll('#pgender button').forEach(b=>b.classList.toggle('on',b.dataset.g===profG));
   const i=$('#pimg');i.textContent=profPh?'':ini($('#pname').value||myName);i.style.backgroundImage=profPh?`url(${profPh})`:'';$('#prmphoto').hidden=!profPh}
 $('#pgender').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;profG=b.dataset.g;paintProf()});
@@ -3862,9 +3909,11 @@ $('#psave').onclick=()=>{
   if(a<18)return err('Yaarana is only for people 18 and above');
   if(a>99)return err('Check your age');
   if(mob&&!/^(\+?\d{10,13})$/.test(mob))return err('Mobile should be 10 digits, or leave it empty');
-  prof={n,e:em,g:profG,a,m:mob||'',ph:profPh||'',t:Date.now()};try{localStorage.setItem('yaarana-prof',JSON.stringify(prof))}catch(x){}
+  const bio=$('#pbio').value.replace(/\s+/g,' ').trim().slice(0,120);
+  if(/\d[\d\s-]{6,}\d/.test(bio)||/@\w{3,}|https?:|www\./i.test(bio))return err('Keep numbers, @handles and links out of “About you” to stay safe');
+  prof={n,e:em,g:profG,a,m:mob||'',ph:profPh||'',bio,lk:profLk.slice(0,3),t:Date.now()};try{localStorage.setItem('yaarana-prof',JSON.stringify(prof))}catch(x){}
   myName=n;sset('tp-name',n);$('#jname').value=n;try{setHomeMode()}catch(x){}
-  T.set('users/'+uid+'/profile',prof);T.set('pub/'+uid,{n,g:profG,a,ph:profPh||null,vf:verified()?1:null,t:T.now()});
+  T.set('users/'+uid+'/profile',prof);T.set('pub/'+uid,{n,g:profG,a,ph:profPh||null,vf:verified()?1:null,bio:bio||null,lk:prof.lk.length?prof.lk:null,t:T.now()});
   if(R)T.update(R+'/members/'+uid,{n});
   $('#profsheet').hidden=true;try{lobbyBeat()}catch(x){}const nx=profNext;profNext=null;if(nx)nx();else{try{ctoast('✅ Profile saved')}catch(x){}}};
 $('#profclose').onclick=()=>{$('#profsheet').hidden=true;profNext=null};
@@ -3884,11 +3933,11 @@ function renderMeet(){
   renderMeetCount();if(!meetOpen)return;$('#meetoff').hidden=strOk();document.querySelector('.meetrules').hidden=!strOk();
   $('#meetvibe').innerHTML='<span class="mut">Your vibe:</span>'+VIBES.map(([e,t])=>`<button type="button" class="${e===myVibe?'on':''}" data-vibe="${e}">${e} ${t}</button>`).join('');
   const L=lobbyPeople().sort((a,b)=>b[1].t-a[1].t);
-  $('#meetlist').innerHTML=L.length?L.map(([k,x])=>{const s=sent[k];const lbl=s==='p'?'Waiting…':s==='d'?'Not now':'👋 Say hi';return`<li>${avHTML(x)}<b>${esc(String(x.n||'Someone').slice(0,24))}<i class="vfb" title="Verified with Google">✓</i>${profTag(x)}<small>${esc(x.v||'💬')} ${esc((VIBES.find(v=>v[0]===x.v)||VIBES[0])[1])}</small></b><button type="button" class="${s?'':'pri'}" data-hi="${esc(k)}" ${s?'disabled':''}>${lbl}</button></li>`}).join(''):'<li class="mempty">No one else is here right now. Stay a bit, or share Yaarana with friends 🌱</li>';
+  $('#meetlist').innerHTML=L.length?L.map(([k,x])=>{const s=sent[k];const lbl=s==='p'?'Waiting…':s==='d'?'Not now':'👋 Say hi';return`<li>${avHTML(x)}<b>${esc(String(x.n||'Someone').slice(0,24))}<i class="vfb" title="Verified with Google">✓</i>${profTag(x)}<small>${esc(x.v||'💬')} ${esc((VIBES.find(v=>v[0]===x.v)||VIBES[0])[1])}</small>${x.bio?`<small class="mbio">${esc(String(x.bio).slice(0,120))}</small>`:''}${cleanLk(x.lk).length?`<span class="mlikes">${cleanLk(x.lk).map(l=>`<i>${esc(l)}</i>`).join('')}</span>`:''}</b><button type="button" class="${s?'':'pri'}" data-hi="${esc(k)}" ${s?'disabled':''}>${lbl}</button></li>`}).join(''):'<li class="mempty">No one else is here right now. Stay a bit, or share Yaarana with friends 🌱</li>';
 }
 const lobbyLive=()=>strOk()&&!!myName&&profDone()&&verified()&&ageOk()&&document.visibilityState==='visible';
 let lobbyOnDisc=false;
-function lobbyBeat(){if(!uid)return;if(!(meetOpen||lobbyLive())||!strOk()||!verified()){T.remove('lobby/'+uid);return}if(!lobbyOnDisc){lobbyOnDisc=true;try{T.onDisc('lobby/'+uid,null)}catch(e){}}T.set('lobby/'+uid,{n:myName,v:myVibe,vf:1,t:T.now(),g:prof.g||null,a:prof.a||null,ph:prof.ph||null,bl:Object.keys(blocked).length?blocked:null})}
+function lobbyBeat(){if(!uid)return;if(!(meetOpen||lobbyLive())||!strOk()||!verified()){T.remove('lobby/'+uid);return}if(!lobbyOnDisc){lobbyOnDisc=true;try{T.onDisc('lobby/'+uid,null)}catch(e){}}T.set('lobby/'+uid,{n:myName,v:myVibe,vf:1,t:T.now(),g:prof.g||null,a:prof.a||null,ph:prof.ph||null,bio:prof.bio||null,lk:prof.lk&&prof.lk.length?prof.lk:null,bl:Object.keys(blocked).length?blocked:null})}
 function openMeet(){
   const n=$('#jname').value.trim().slice(0,24)||myName;if(!n){$('#jerr').textContent='Type your name first';$('#jname').focus();return}
   if(!ageOk()){askAge(openMeet);return}
