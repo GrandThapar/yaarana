@@ -532,7 +532,11 @@ html[data-theme=dark] .sob{background:#2a2138}
 .dwb .dc{fill:#fffaf6;cursor:pointer}.dwb .dc.ga{fill:#ffe1dc}.dwb .dc.gb{fill:#e6dcfb}.dwb .dc.can{fill:#ffd9cc;stroke:#ff8a70;stroke-width:.5}
 .dwb .dw{filter:drop-shadow(0 .3px .4px #0003)}.dwb .dwp{opacity:.9;stroke:#fff;stroke-width:.4;animation:dwblink 1s ease-in-out infinite}@keyframes dwblink{50%{opacity:.45}}.dwb .dwp.bad{fill:#bbb!important;opacity:.6}
 .dwb .dp{stroke:#fff;stroke-width:.8;pointer-events:none;filter:drop-shadow(0 .6px .8px #0004)}.dwb .dp.cur{stroke:#fff3a8;stroke-width:1}
-.dwinfo{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.dwinfo span{display:flex;align-items:center;gap:5px;padding:4px 8px;white-space:nowrap;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pc) 40%,#fff);font-size:12.5px;font-weight:700}.dwinfo i{width:10px;height:10px;border-radius:50%;background:var(--pc)}
+.turnpill{display:inline-block;padding:5px 14px;border-radius:99px;color:#fff;font-weight:900;font-size:16px;vertical-align:middle}
+.turnpill.me{background:#0ea887}.turnpill.bot{background:#e2344f}.turnpill.oth{background:#6b3fd1}
+.turnpill.pop{animation:tpop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes tpop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.tphint{margin-left:8px;font-size:13px;font-weight:600;color:var(--mut)}
+.dwinfo{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.dwinfo span.on{box-shadow:0 0 0 3px #ffb020,0 4px 14px #ffb02066!important;font-weight:900;animation:pulse 1.6s infinite}.dwinfo span{display:flex;align-items:center;gap:5px;padding:4px 8px;white-space:nowrap;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pc) 40%,#fff);font-size:12.5px;font-weight:700}.dwinfo i{width:10px;height:10px;border-radius:50%;background:var(--pc)}
 .ttt{container-type:inline-size}
 .ttt button{aspect-ratio:1;border-radius:min(22px,7cqw);font-size:min(48px,14cqw);min-height:0;padding:0;font-weight:800;background:#faf7fd}
 .ttt .X{color:var(--acc)}.ttt .O{color:var(--sup)}
@@ -2656,7 +2660,8 @@ const CR={rc:.032,rs:.042,pk:.046,pc:.046,base:{A:.82,B:.18},bx:[.22,.78],fr:.97
 const CRCOL={w:'#fbf3e4',b:'#2b1d1a',q:'#e2344f'};
 const crOwn=k=>k==='A'?'w':'b';
 const crMine=g=>!!g&&empty(g.win)&&(g.p[g.turn]===uid||(empty(g.p[g.turn])&&!Object.values(g.p||{}).includes(uid)));
-let crSX=.5,crAim=null,crMove=false,crSeen=null,crAt=null,crAnim=null,crTurnKey='';
+let crSX=.5,crAim=null,crMove=false,crSeen=null,crAt=null,crAnim=null,crTurnKey='',crBan=null,crAimSeen=null,crLoopOn=false;
+function crLoop(){if(crLoopOn)return;crLoopOn=true;const f=()=>{const busy=(crBan&&(!crBan.t||Date.now()-crBan.t<1900))||(crAimSeen&&Date.now()-crAimSeen.t0<2700);if(!busy||!document.querySelector('.crm')){crLoopOn=false;crDraw();return}if(!crAnim)crDraw();requestAnimationFrame(f)};requestAnimationFrame(f)}
 function crInit(){
   const c=[{x:.5,y:.5,c:'q'}],d=CR.rc*2.04,s3=Math.sqrt(3);
   for(let i=0;i<6;i++){const a=i*Math.PI/3;c.push({x:.5+d*Math.cos(a),y:.5+d*Math.sin(a),c:i%2?'b':'w'})}
@@ -2721,7 +2726,7 @@ function crResolve(g,k,S){
 function crShoot(g,k,st){
   const from=arr(g.coins),S=crRun(from,st),r=crResolve(g,k,S),n=(g.b||0)+1;
   const p={...g.p};if(empty(p[k])&&!isBot(uid))p[k]=uid;
-  saveGame({...g,p,coins:r.coins,pot:r.pot,q:r.q,turn:r.turn,win:r.win,b:n,msg:r.msg,shot:{k:n,from,s:st,by:k}});
+  saveGame({...g,p,coins:r.coins,pot:r.pot,q:r.q,turn:r.turn,win:r.win,b:n,msg:r.msg,shot:{k:n,from,s:st,by:k},aim:null});
 }
 const crView=(k,x,y)=>k==='B'?[1-x,1-y]:[x,y];
 function crDraw(){
@@ -2745,7 +2750,23 @@ function crDraw(){
   const k=g.turn,mine=crMine(g);
   if(crAnim){for(const o of crAnim.S.B){if(!o.in)coin(o.x,o.y,o.c,o.r)}return}
   for(const o of arr(g.coins))coin(o.x,o.y,o.c,CR.rc);
-  if(empty(g.win)){
+  const am=g.aim&&g.aim.k===(g.b||0)+1&&isBot(g.p[k])?g.aim:null;
+  if(am&&(!crAimSeen||crAimSeen.k!==am.k+':'+g.at)){crAimSeen={k:am.k+':'+g.at,t0:Date.now()};crLoop()}
+  if(empty(g.win)&&am&&crAimSeen){
+    const pr=Math.min(1,(Date.now()-crAimSeen.t0)/2400),e=t=>t<0?0:t>1?1:t*t*(3-2*t),sy=CR.base[k];
+    const sx=.5+(am.x-.5)*e(pr/.35),fa=Math.atan2(am.vy,am.vx),sp=Math.hypot(am.vx,am.vy),pw=Math.min(1,(sp-.014)/.07);
+    const ap=e((pr-.3)/.5),ang=fa+(1-ap)*.55*Math.sin(pr*9),pull=e((pr-.6)/.4);
+    if(pr>.3){const p0=P(sx,sy),L=.12+.2*ap,p1=P(sx+Math.cos(ang)*L,sy+Math.sin(ang)*L);
+      c.setLineDash([W*.012,W*.01]);c.strokeStyle='#e2344fcc';c.lineWidth=W*.006;c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke();c.setLineDash([])}
+    if(pr>.6){c.fillStyle='#ffffffcc';c.fillRect(W*.3,W-pad*.75,W*.4,pad*.4);c.fillStyle=pw>.75?'#e2344f':'#ff8a5b';c.fillRect(W*.3,W-pad*.75,W*.4*pw*pull,pad*.4)}
+    coin(sx-Math.cos(fa)*.018*pull,sy-Math.sin(fa)*.018*pull,'s',CR.rs);
+  }
+  if(crBan){if(!crBan.t)crBan.t=Date.now();const t=(Date.now()-crBan.t)/1900;
+    if(t<1&&false){const a=t<.15?t/.15:t>.75?(1-t)/.25:1,sc=t<.15?.85+.15*(t/.15):1;c.save();c.globalAlpha=a;c.translate(W/2,W/2);c.scale(sc,sc);
+      const fs=Math.round(W*.068);c.font=`900 ${fs}px Outfit,system-ui,sans-serif`;const tw=c.measureText(crBan.txt).width,bw=tw+W*.12,bh=fs*2.1;
+      c.shadowColor='#0006';c.shadowBlur=W*.04;c.fillStyle=crBan.bg;rr(c,-bw/2,-bh/2,bw,bh,bh/2);c.fill();c.shadowColor='transparent';
+      c.lineWidth=W*.008;c.strokeStyle='#ffffffcc';c.stroke();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(crBan.txt,0,fs*.05);c.restore()}else crBan=null}
+  if(empty(g.win)&&!am){
     const sx=mine?crSX:.5,sy=CR.base[k];
     if(mine&&crAim){const p=P(sx,sy),a=P(sx-crAim.dx,sy-crAim.dy),pw=Math.min(1,Math.hypot(crAim.dx,crAim.dy)/.28);
       c.setLineDash([W*.012,W*.01]);c.strokeStyle=pw>.08?'#6b3fd1':'#6b3fd155';c.lineWidth=W*.006;c.beginPath();c.moveTo(p[0],p[1]);
@@ -2757,7 +2778,7 @@ function crDraw(){
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function crAnimate(g){
   const sh=g.shot;crSeen=sh.k;crAnim={S:crSim(arr(sh.from),sh.s)};tune([196],.05,'square');
-  const loop=()=>{if(!crAnim)return;for(let i=0;i<3;i++)crAnim.S.step();crDraw();if(crAnim.S.done){crAnim=null;crDraw();if(game&&game.msg&&game.shot&&game.shot.k===sh.k)ctoast(game.msg)}else requestAnimationFrame(loop)};
+  const loop=()=>{if(!crAnim)return;for(let i=0;i<3;i++)crAnim.S.step();crDraw();if(crAnim.S.done){crAnim=null;if(crBan)crBan.t=0;crDraw();crLoop();if(game&&game.msg&&game.shot&&game.shot.k===sh.k)ctoast(game.msg)}else requestAnimationFrame(loop)};
   requestAnimationFrame(loop);
 }
 function crMount(){
@@ -2780,20 +2801,26 @@ function crMount(){
 }
 function crmRender(g,B){
   if(crAt!==g.at){crAt=g.at;crSeen=g.shot?g.shot.k:null;crAnim=null}
-  const tk=g.at+':'+g.b+':'+g.turn;if(tk!==crTurnKey){crTurnKey=tk;crSX=crFreeX(arr(g.coins),CR.base[g.turn],.5)}
+  const tk=g.at+':'+g.b+':'+g.turn;if(tk!==crTurnKey){const first=!crTurnKey;crTurnKey=tk;crSX=crFreeX(arr(g.coins),CR.base[g.turn],.5);
+    const who=g.p[g.turn];if(empty(g.win)&&!empty(who)&&!(first&&g.b)){const mineT=who===uid,bot=isBot(who);
+      crBan={t:0,txt:mineT?'Your turn 🎯':bot?'🐼 Golu’s turn':String(pname(who)).split(' ')[0]+'’s turn',bg:mineT?'#0ea887':bot?'#e2344f':'#6b3fd1'};
+      if(mineT&&!(g.shot&&g.shot.k!==crSeen))try{tune([523,659],.06)}catch(e){}}}
   const k=mySeat(g,['A','B']),pot=obj(g.pot),q=g.q||'';
   const lbl={A:'white ⚪',B:'black ⚫'};
-  $('#gstat').textContent=turnText(g,['A','B'],lbl)+(crMine(g)?' · pull back to shoot 🎯':'');
+  if(empty(g.win)&&!empty(g.p[g.turn])){const who=g.p[g.turn],mineT=crMine(g),bot=isBot(who),fresh=crBan&&(!crBan.t||Date.now()-crBan.t<1500);
+    $('#gstat').innerHTML=`<span class="turnpill ${mineT?'me':bot?'bot':'oth'}${fresh?' pop':''}">${mineT?'Your turn 🎯':bot?'🐼 Golu’s turn':esc(String(pname(who)).split(' ')[0])+'’s turn'}</span>${mineT?'<small class="tphint">pull back to shoot</small>':bot&&g.aim?'<small class="tphint">aiming…</small>':''}`}
+  else $('#gstat').textContent=turnText(g,['A','B'],lbl);
   const qs=kk=>q===kk?' 👑':'';
-  B.innerHTML=`<canvas class="crm" aria-label="Carrom board"></canvas><div class="dwinfo">${['A','B'].map(kk=>`<span style="--pc:${kk==='A'?'#e9dcc4':'#2b1d1a'}"><i></i>${esc(kk===k?'You':empty(g.p[kk])?'Open':pname(g.p[kk]).split(' ')[0])} ${pot[crOwn(kk)]||0}/9${qs(kk)}</span>`).join('')}</div>`;
-  requestAnimationFrame(()=>{crMount();if(g.shot&&g.shot.k!==crSeen&&!crAnim)crAnimate(g);else crDraw()});
+  B.innerHTML=`<canvas class="crm" aria-label="Carrom board"></canvas><div class="dwinfo">${['A','B'].map(kk=>`<span class="${empty(g.win)&&g.turn===kk?'on':''}" style="--pc:${kk==='A'?'#e9dcc4':'#2b1d1a'}"><i></i>${esc(kk===k?'You':empty(g.p[kk])?'Open':pname(g.p[kk]).split(' ')[0])} ${pot[crOwn(kk)]||0}/9${qs(kk)}</span>`).join('')}</div>`;
+  requestAnimationFrame(()=>{crMount();if(g.shot&&g.shot.k!==crSeen&&!crAnim)crAnimate(g);else{crDraw();if(crBan||g.aim)crLoop()}});
   let f='';
   if(empty(g.win)&&['A','B'].some(kk=>empty(g.p[kk])))f=GOLUBTN;
   if(!empty(g.win))f='<button class="pri" data-act="rematch">Rematch</button><button data-act="share">Share 📸</button>';
   return f+'<button data-act="new">New game</button>';
 }
 function botCrm(){
-  const g=game;if(!g||g.type!=='crm'||!empty(g.win))return;const k=g.turn,id=g.p[k];if(!isBot(id))return;if(crAnim){setTimeout(botCrm,400);return}
+  const g=game;if(!g||g.type!=='crm'||!empty(g.win))return;const k=g.turn,id=g.p[k];if(!isBot(id))return;if(crAnim||(crBan&&(!crBan.t||Date.now()-crBan.t<1700))){setTimeout(botCrm,400);return}
+  const nb=(g.b||0)+1;if(g.aim&&g.aim.k===nb&&Date.now()-(window._crAimAt||0)<6000)return;
   const col=crOwn(k),coins=arr(g.coins),sy=CR.base[k],cand=[];
   const targets=coins.filter(o=>o.c===col||(o.c==='q'&&!g.q));
   const tries=Math.random()<.3?1:8;
@@ -2810,7 +2837,8 @@ function botCrm(){
   for(const st of cand){const S=crRun(coins,st),P=S.pot,sc=P.filter(c=>c===col).length*10+(P.includes('q')?5:0)-P.filter(c=>c!==col&&c!=='q'&&c!=='s').length*6-(P.includes('s')?15:0)+Math.random();if(sc>bs){bs=sc;best=st}}
   if(!best)best={x:.5,y:sy,vx:0,vy:k==='A'?-.06:.06};
   {const a=Math.atan2(best.vy,best.vx)+(Math.random()-.5)*.3,s=Math.hypot(best.vx,best.vy)*(.88+Math.random()*.24);best={x:best.x,y:best.y,vx:+(Math.cos(a)*s).toFixed(6),vy:+(Math.sin(a)*s).toFixed(6)}}
-  crShoot(g,k,best);
+  window._crAimAt=Date.now();gset('aim',{k:nb,x:best.x,vx:best.vx,vy:best.vy});
+  setTimeout(()=>{const h=game;if(h&&h.type==='crm'&&h.at===g.at&&(h.b||0)+1===nb&&h.turn===k&&empty(h.win)&&isBot(h.p[k]))crShoot(h,k,best)},2650);
 }
 
 /* ================= Golu, the computer player ================= */
@@ -2876,7 +2904,7 @@ function botTick(){
   if(g.type==='ludo'&&g.started&&empty(g.win)&&isBot(g.seats[g.turn])){act=botLudo;wait=g.rolled?700:900}
   if(g.type==='chess'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botChess;wait=700}
   if(g.type==='wall'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botWall;wait=900}
-  if(g.type==='crm'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botCrm;wait=1400}
+  if(g.type==='crm'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botCrm;wait=1100+Math.random()*700}
   if(g.type==='crk'&&empty(g.win)&&isBot(g.p&&g.p[g.turn])){act=botCrk;wait=g.b?3200:1200}
   if(g.type==='snl'&&g.started&&empty(g.win)&&isBot(arr(g.pl)[g.turn])){act=snlRoll;wait=1000}
   if(g.type==='uno'&&g.started&&empty(g.win)&&isBot(arr(g.pl)[g.turn])){act=unoBot;wait=1100}
