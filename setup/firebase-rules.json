@@ -37,7 +37,7 @@
     "lobby": {
       ".read": "auth != null",
       "$uid": {
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || auth.token.email_verified === true)",
         ".validate": "!newData.exists() || (newData.hasChildren(['n','t']) && newData.child('n').isString() && newData.child('n').val().length <= 24)"
       }
     },
@@ -46,7 +46,7 @@
         ".read": "auth != null && auth.uid === $to",
         "$from": {
           ".read": "auth != null && (auth.uid === $to || auth.uid === $from)",
-          ".write": "auth != null && (auth.uid === $from || auth.uid === $to)"
+          ".write": "auth != null && (auth.uid === $to || (auth.uid === $from && (!newData.exists() || auth.token.email_verified === true)))"
         }
       }
     },

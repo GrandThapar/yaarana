@@ -199,15 +199,16 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
   <div role="dialog" aria-modal="true" aria-labelledby="profh" class="profbox">
     <div class="shead"><h3 id="profh">My profile</h3><button type="button" id="profclose">Close</button></div>
     <p class="mut profnote" id="profwhy" hidden>Complete your profile to meet new people 🌍</p>
+    <div class="pverify" id="pverify"></div>
     <div class="pphoto"><label class="phwrap" for="pfile"><span id="pimg">?</span><i>📷</i></label><input type="file" id="pfile" accept="image/*" hidden><div><b>Photo</b><small>Optional</small><button type="button" id="prmphoto" hidden>Remove photo</button></div></div>
     <label for="pname">Name</label><input type="text" id="pname" maxlength="24" autocomplete="name" placeholder="What should people call you?">
-    <label for="pemail">Email</label><input type="email" id="pemail" maxlength="80" autocomplete="email" placeholder="you@example.com">
     <label>Gender</label><div class="pseg" id="pgender"><button type="button" data-g="m">Male</button><button type="button" data-g="f">Female</button><button type="button" data-g="o">Other</button><button type="button" data-g="x">Prefer not to say</button></div>
     <label for="page">Age</label><input type="number" id="page" min="18" max="99" inputmode="numeric" placeholder="18+">
     <label for="pmob">Mobile <span class="mut">(optional)</span></label><input type="tel" id="pmob" maxlength="15" autocomplete="tel" inputmode="tel" placeholder="10-digit number">
-    <p class="mut pprivacy">🔒 Email and mobile stay private. Strangers only see your name, photo, age and gender.</p>
+    <p class="mut pprivacy">🔒 Email and mobile stay private. Others only see your name, photo, age and gender.</p>
     <div id="perr" role="alert"></div>
     <button type="button" class="pri" id="psave">Save profile</button>
+    <p class="mut pguest" id="pguest" hidden>Not verified yet: you can still join rooms your friends share. Yaar Roulette needs ✓ Google.</p>
   </div>
 </div>
 <div class="sheet" id="meetsheet" hidden>
@@ -935,6 +936,16 @@ html[data-theme=dark] .meetcard{background:linear-gradient(135deg,#1f3a33,#2a214
 .phwrap i{position:absolute;right:-2px;bottom:-2px;font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:var(--sh1);font-size:15px}
 .pseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pseg button{min-height:40px;font-size:13.5px}.pseg button.on{background:var(--grad)!important;color:#fff!important;box-shadow:none!important}
 .pprivacy{font-size:12.5px;margin:2px 0 0}
+.pverify{margin:2px 0 4px}
+.gbtn2{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:800;background:#fff!important;color:#1f2a28!important;box-shadow:inset 0 0 0 1.5px #dfe7e4,0 4px 14px #18282514!important;border-radius:99px}
+.pvhint{display:block;font-size:12.5px;color:var(--mut);text-align:center;margin-top:6px;line-height:1.35}
+.pvok{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:#e9f8f1;box-shadow:inset 0 0 0 1.5px #bfead6}
+.pvok .vk{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1f9d5c;color:#fff;font-weight:900}
+.pvok b{display:block;font-size:14.5px;color:#14653d}.pvok small{display:block;font-size:13px;color:#3d5a4d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvok div{min-width:0}
+.pguest{font-size:12.5px;text-align:center;margin:8px 0 0}
+.vfb{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#1f9d5c;color:#fff;font-size:10px;font-weight:900;font-style:normal;margin-left:4px;vertical-align:1px}
+html[data-theme=dark] .pvok{background:#16362a;box-shadow:inset 0 0 0 1.5px #23573f}html[data-theme=dark] .pvok b{color:#8be0b4}html[data-theme=dark] .pvok small{color:#b6d6c6}
 #perr{color:#e5484d;font-size:13.5px;font-weight:700;min-height:0}
 .ptag{font-style:normal;font-weight:700;font-size:12.5px;color:var(--mut);margin-left:4px}
 .invav{background-size:cover!important;background-position:center!important}
@@ -1127,7 +1138,7 @@ const T=(()=>{
 const ss=(()=>{try{return T.live?localStorage:sessionStorage}catch(e){return null}})();
 const sget=k=>{try{return ss.getItem(k)}catch(e){return null}},sset=(k,v)=>{try{ss.setItem(k,v)}catch(e){}};
 let uid=sget('tp-uid');if(!uid){uid=rid(12);sset('tp-uid',uid)}
-let gUser=null;
+let gUser=null;try{if(location.hostname==='localhost'&&localStorage.getItem('yaarana-fakeg'))gUser={email:localStorage.getItem('yaarana-fakeg'),displayName:'Shubham Thapar'}}catch(e){}
 let myName=sget('tp-name')||'';
 const cleanCode=s=>{s=String(s||'');const m=s.match(/#([A-Za-z0-9]{4,8})\b/);if(m)s=m[1];return s.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)};
 const hashParts=location.hash.slice(1).split('-');
@@ -3617,7 +3628,7 @@ function renderAcct(){
     :`<span>Keep your rooms on every device</span><button type="button" class="gbtn" id="gin">${GSVG}Sign in with Google</button>`;
 }
 $('#acct').addEventListener('click',e=>{if(e.target.closest('#gin'))googleIn();if(e.target.closest('#gout'))googleOut()});
-async function afterGoogle(){const a=T.auth;uid=a.currentUser.uid;for(const r of getRooms()){pushedRoom[r.code]='';cloudRoom(r)}setTimeout(()=>location.reload(),400)}
+async function afterGoogle(){const a=T.auth;try{await a.currentUser.getIdToken(true)}catch(e){}uid=a.currentUser.uid;for(const r of getRooms()){pushedRoom[r.code]='';cloudRoom(r)}setTimeout(()=>location.reload(),400)}
 async function googleIn(){
   const a=T.auth,prov=new firebase.auth.GoogleAuthProvider();
   try{if(a.currentUser)await a.currentUser.linkWithPopup(prov);else await a.signInWithPopup(prov)}
@@ -3641,6 +3652,8 @@ async function boot(){
     await pullRooms();
   }
   renderAcct();renderRooms();setHomeMode();try{strangerBoot()}catch(e){console.warn(e)}pullProfile();
+  let pd=null;try{pd=JSON.parse(sessionStorage.getItem('yaarana-pdraft')||'null')}catch(e){}
+  if(pd&&gUser){if(!myName&&pd.n){myName=pd.n;$('#jname').value=pd.n}openProfile(!profDone(),pd.meet?openMeet:(code?start:null));return}
   if(code&&myName){const go=()=>profDone()?start():openProfile(true,start);if(ageOk())go();else askAge(go)}
   else if(myName){let nw=null;try{nw=sessionStorage.getItem('yaarana-new');sessionStorage.removeItem('yaarana-new')}catch(e){}if(nw){$('#jname').value=myName;$('#create').click()}else if(!profDone())openProfile(true)}
 }
@@ -3649,15 +3662,24 @@ async function boot(){
 /* ================= profile ================= */
 let prof={};try{prof=JSON.parse(localStorage.getItem('yaarana-prof')||'{}')||{}}catch(e){prof={}}
 const GEN={m:'Male',f:'Female',o:'Other',x:''};const GEM={m:'M',f:'F',o:'Other',x:''};
-function profDone(){return !!(prof.n&&prof.e&&prof.g&&prof.a>=18)}
-function profSummary(){return profDone()?[prof.a,GEN[prof.g]].filter(Boolean).join(' · ')+(prof.ph?' · 📷':''):'Add your details · needed to meet new people'}
+function profDone(){return !!(prof.n&&prof.g&&prof.a>=18)}
+const verified=()=>!!(gUser&&gUser.email);
+function paintVerify(){const v=verified();
+  $('#pverify').innerHTML=v?`<div class="pvok"><span class="vk">✓</span><div><b>Verified with Google</b><small>${esc(gUser.email)}</small></div></div>`
+    :`<button type="button" class="gbtn2" id="pgoogle"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button><span class="pvhint">One tap · fills your name & email · shows others you're a real person ✓</span>`;
+  $('#pguest').hidden=v;$('#psave').textContent=v?'Save profile':(profNext===openMeet?'Save profile':'Save & continue without Google')}
+$('#pverify').addEventListener('click',e=>{if(!e.target.closest('#pgoogle'))return;
+  try{sessionStorage.setItem('yaarana-pdraft',JSON.stringify({n:$('#pname').value.trim(),g:profG,a:$('#page').value,m:$('#pmob').value,ph:profPh,meet:profNext===openMeet?1:0}))}catch(x){}
+  if(!T.live||!T.auth){$('#perr').textContent='Google sign-in works on yaarana.app';return}googleIn()});
+function profSummary(){return profDone()?(verified()?'✓ Verified · ':'Not verified · ')+[prof.a,GEN[prof.g]].filter(Boolean).join(' · ')+(prof.ph?' · 📷':''):'Add your details · needed to meet new people'}
 function avHTML(x){return x.ph?`<span class="rav" style="background-image:url(${String(x.ph).replace(/[^\w+/=:;,.-]/g,'')});background-size:cover;color:transparent">.</span>`:`<span class="rav">${esc(ini(x.n))}</span>`}
 function profTag(x){const t=[x.a,GEM[x.g]].filter(Boolean).join(' ');return t?` <em class="ptag">${esc(t)}</em>`:''}
 let profNext=null,profG='',profPh='';
-function openProfile(req,next){profNext=next||null;$('#profwhy').hidden=!req;$('#profwhy').textContent=next===openMeet?'Complete your profile to meet new people 🌍':'Welcome! Tell us a bit about you to get started 👋';$('#profclose').hidden=!!req&&!profDone();
+function openProfile(req,next){profNext=next||null;$('#profwhy').hidden=!req;$('#profwhy').textContent=next===openMeet?(verified()?'Complete your profile to meet new people 🌍':'Yaar Roulette is for verified people only. One tap with Google 👇'):'Welcome! Tell us a bit about you to get started 👋';$('#profclose').hidden=!!req&&!profDone();
   const g=T.live&&T.auth&&T.auth.currentUser&&!T.auth.currentUser.isAnonymous?T.auth.currentUser:null;
-  $('#pname').value=prof.n||myName||$('#jname').value.trim()||'';$('#pemail').value=prof.e||(g&&g.email)||'';$('#page').value=prof.a||'';$('#pmob').value=prof.m||'';
-  profG=prof.g||'';profPh=prof.ph||'';paintProf();$('#perr').textContent='';$('#profsheet').hidden=false}
+  let d=null;try{d=JSON.parse(sessionStorage.getItem('yaarana-pdraft')||'null');sessionStorage.removeItem('yaarana-pdraft')}catch(x){}d=d||{};
+  $('#pname').value=d.n||prof.n||myName||(g&&g.displayName?g.displayName.trim().split(' ')[0].slice(0,24):'')||$('#jname').value.trim()||'';$('#page').value=d.a||prof.a||'';$('#pmob').value=d.m||prof.m||'';
+  profG=d.g||prof.g||'';profPh=d.ph||prof.ph||'';paintProf();paintVerify();$('#perr').textContent='';$('#profsheet').hidden=false}
 function paintProf(){document.querySelectorAll('#pgender button').forEach(b=>b.classList.toggle('on',b.dataset.g===profG));
   const i=$('#pimg');i.textContent=profPh?'':ini($('#pname').value||myName);i.style.backgroundImage=profPh?`url(${profPh})`:'';$('#prmphoto').hidden=!profPh}
 $('#pgender').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;profG=b.dataset.g;paintProf()});
@@ -3668,10 +3690,10 @@ $('#pfile').addEventListener('change',()=>{const f=$('#pfile').files[0];if(!f)re
   img.onerror=()=>{$('#perr').textContent='Couldn’t read that photo. Try another one.'};img.src=u;$('#pfile').value=''});
 $('#prmphoto').onclick=()=>{profPh='';paintProf()};
 $('#psave').onclick=()=>{
-  const n=$('#pname').value.trim().slice(0,24),em=$('#pemail').value.trim().slice(0,80),a=parseInt($('#page').value,10),mob=$('#pmob').value.replace(/[^\d+]/g,'');
+  const n=$('#pname').value.trim().slice(0,24),em=verified()?gUser.email:'',a=parseInt($('#page').value,10),mob=$('#pmob').value.replace(/[^\d+]/g,'');
   const err=m=>{$('#perr').textContent=m};
+  if(profNext===openMeet&&!verified())return err('Tap “Continue with Google” first: Yaar Roulette is for verified people only');
   if(!n)return err('Add your name');
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return err('Add a valid email');
   if(!profG)return err('Choose a gender option');
   if(!a)return err('Add your age');
   if(a<18)return err('Yaarana is only for people 18 and above');
@@ -3679,7 +3701,7 @@ $('#psave').onclick=()=>{
   if(mob&&!/^(\+?\d{10,13})$/.test(mob))return err('Mobile should be 10 digits, or leave it empty');
   prof={n,e:em,g:profG,a,m:mob||'',ph:profPh||'',t:Date.now()};try{localStorage.setItem('yaarana-prof',JSON.stringify(prof))}catch(x){}
   myName=n;sset('tp-name',n);$('#jname').value=n;try{setHomeMode()}catch(x){}
-  T.set('users/'+uid+'/profile',prof);T.set('pub/'+uid,{n,g:profG,a,ph:profPh||null,t:T.now()});
+  T.set('users/'+uid+'/profile',prof);T.set('pub/'+uid,{n,g:profG,a,ph:profPh||null,vf:verified()?1:null,t:T.now()});
   if(R)T.update(R+'/members/'+uid,{n});
   $('#profsheet').hidden=true;try{lobbyBeat()}catch(x){}const nx=profNext;profNext=null;if(nx)nx();else{try{ctoast('✅ Profile saved')}catch(x){}}};
 $('#profclose').onclick=()=>{$('#profsheet').hidden=true;profNext=null};
@@ -3691,7 +3713,7 @@ let lobby={},blocked={},myVibe=sget('tp-vibe')||'💬',lobbyHB=0,meetOpen=false,
 const VIBES=[['💬','Just chat'],['🎵','Music'],['🎮','Games'],['😂','Memes'],['🌙','Late night']];
 const fresh=x=>x&&x.t&&T.now()-x.t<150000;
 function strPeer(){return Object.keys(members).find(k=>k!==uid)||''}
-function lobbyPeople(){return Object.entries(lobby).filter(([k,x])=>k!==uid&&fresh(x)&&!blocked[k]&&!(x.bl&&x.bl[uid]))}
+function lobbyPeople(){return Object.entries(lobby).filter(([k,x])=>k!==uid&&fresh(x)&&x.vf&&!blocked[k]&&!(x.bl&&x.bl[uid]))}
 function meetSub(){const n=lobbyPeople().length;return n?`🟢 ${n} ${n===1?'person':'people'} online now · say hi`:'Meet new people · chat, play & vibe'}
 function renderMeetCount(){const L=lobbyPeople(),n=L.length;$('#meetcount').textContent=n?`${n} online`:'Live now';document.querySelectorAll('.meetcount2').forEach(e=>e.textContent=n?`${n} online`:'Live now');$('#meetn').textContent=n;$('#meetnl').textContent=n===1?'person online right now':'people online right now';
   $('#meetavs').innerHTML=L.slice(0,3).map(([k,x])=>avHTML(x)).join('')+(n>3?`<span class="rav more">+${n-3}</span>`:'')}
@@ -3699,15 +3721,15 @@ function renderMeet(){
   renderMeetCount();if(!meetOpen)return;$('#meetoff').hidden=strOk();document.querySelector('.meetrules').hidden=!strOk();
   $('#meetvibe').innerHTML='<span class="mut">Your vibe:</span>'+VIBES.map(([e,t])=>`<button type="button" class="${e===myVibe?'on':''}" data-vibe="${e}">${e} ${t}</button>`).join('');
   const L=lobbyPeople().sort((a,b)=>b[1].t-a[1].t);
-  $('#meetlist').innerHTML=L.length?L.map(([k,x])=>{const s=sent[k];const lbl=s==='p'?'Waiting…':s==='d'?'Not now':'👋 Say hi';return`<li>${avHTML(x)}<b>${esc(String(x.n||'Someone').slice(0,24))}${profTag(x)}<small>${esc(x.v||'💬')} ${esc((VIBES.find(v=>v[0]===x.v)||VIBES[0])[1])}</small></b><button type="button" class="${s?'':'pri'}" data-hi="${esc(k)}" ${s?'disabled':''}>${lbl}</button></li>`}).join(''):'<li class="mempty">No one else is here right now. Stay a bit, or share Yaarana with friends 🌱</li>';
+  $('#meetlist').innerHTML=L.length?L.map(([k,x])=>{const s=sent[k];const lbl=s==='p'?'Waiting…':s==='d'?'Not now':'👋 Say hi';return`<li>${avHTML(x)}<b>${esc(String(x.n||'Someone').slice(0,24))}<i class="vfb" title="Verified with Google">✓</i>${profTag(x)}<small>${esc(x.v||'💬')} ${esc((VIBES.find(v=>v[0]===x.v)||VIBES[0])[1])}</small></b><button type="button" class="${s?'':'pri'}" data-hi="${esc(k)}" ${s?'disabled':''}>${lbl}</button></li>`}).join(''):'<li class="mempty">No one else is here right now. Stay a bit, or share Yaarana with friends 🌱</li>';
 }
-const lobbyLive=()=>strOk()&&!!myName&&profDone()&&ageOk()&&document.visibilityState==='visible';
+const lobbyLive=()=>strOk()&&!!myName&&profDone()&&verified()&&ageOk()&&document.visibilityState==='visible';
 let lobbyOnDisc=false;
-function lobbyBeat(){if(!uid)return;if(!(meetOpen||lobbyLive())||!strOk()){T.remove('lobby/'+uid);return}if(!lobbyOnDisc){lobbyOnDisc=true;try{T.onDisc('lobby/'+uid,null)}catch(e){}}T.set('lobby/'+uid,{n:myName,v:myVibe,t:T.now(),g:prof.g||null,a:prof.a||null,ph:prof.ph||null,bl:Object.keys(blocked).length?blocked:null})}
+function lobbyBeat(){if(!uid)return;if(!(meetOpen||lobbyLive())||!strOk()||!verified()){T.remove('lobby/'+uid);return}if(!lobbyOnDisc){lobbyOnDisc=true;try{T.onDisc('lobby/'+uid,null)}catch(e){}}T.set('lobby/'+uid,{n:myName,v:myVibe,vf:1,t:T.now(),g:prof.g||null,a:prof.a||null,ph:prof.ph||null,bl:Object.keys(blocked).length?blocked:null})}
 function openMeet(){
   const n=$('#jname').value.trim().slice(0,24)||myName;if(!n){$('#jerr').textContent='Type your name first';$('#jname').focus();return}
   if(!ageOk()){askAge(openMeet);return}
-  if(!profDone()){openProfile(true,openMeet);return}
+  if(!profDone()||!verified()){openProfile(true,openMeet);return}
   myName=n;sset('tp-name',n);meetOpen=true;$('#sheet').hidden=true;$('#meetsheet').hidden=false;lobbyBeat();renderMeet();
 }
 function closeMeet(){meetOpen=false;$('#meetsheet').hidden=true;lobbyBeat()}
