@@ -2659,6 +2659,16 @@ function botCrk(){const g=game;if(!g||g.type!=='crk'||!empty(g.win))return;if(so
 const CR={rc:.032,rs:.042,pk:.046,pc:.046,base:{A:.82,B:.18},bx:[.22,.78],fr:.97,e:.85,ew:.72,sub:4};
 const CRCOL={w:'#fbf3e4',b:'#2b1d1a',q:'#e2344f'};
 const crOwn=k=>k==='A'?'w':'b';
+const CRW={w:'White ⚪',b:'Black ⚫'};
+function crNm(g,k){const id=g.p&&g.p[k];return id===uid?'You':empty(id)?'Open':String(pname(id)).split(' ')[0]}
+function crMsg(g){const e=g.ev;if(!e)return g.msg||'';const k=e.k,o=k==='A'?'B':'A',me=mySeat(g,['A','B']),S=crNm(g,k),O=crNm(g,o),mine=me===k,theirs=me===o;
+  const cw=n=>n>1?n+' coins':'a coin';
+  if(e.foul)return mine?'Striker in the pocket: foul 😬 You lose one coin':`😬 ${S} potted the striker: foul, ${S} loses a coin`;
+  if(e.qm)return mine?e.qm:S+': '+e.qm;
+  if(e.own&&e.opp)return mine?`Nice 🎯 but one of ${O}'s coins went in too`:`${S} pocketed ${cw(e.own)}, and one of ${theirs?'yours':O+"'s"} too`;
+  if(e.own)return mine?(e.own>1?e.own+' coins in 🔥 Shoot again':'Nice shot 🎯 Shoot again'):`${S} pocketed ${e.own>1?e.own+' of their coins 🔥':'a coin 🎯'}`;
+  if(e.opp)return mine?`Oops 😅 you pocketed ${O}'s ${CRW[crOwn(o)]} coin: +${e.opp} for ${O}`:theirs?`😅 ${S} pocketed your coin: +${e.opp} for you!`:`😅 ${S} pocketed ${O}'s coin: +${e.opp} for ${O}`;
+  return''}
 const crMine=g=>!!g&&empty(g.win)&&(g.p[g.turn]===uid||(empty(g.p[g.turn])&&!Object.values(g.p||{}).includes(uid)));
 let crSX=.5,crAim=null,crMove=false,crSeen=null,crAt=null,crAnim=null,crTurnKey='',crBan=null,crAimSeen=null,crLoopOn=false;
 function crLoop(){if(crLoopOn)return;crLoopOn=true;const f=()=>{const busy=(crBan&&(!crBan.t||Date.now()-crBan.t<1900))||(crAimSeen&&Date.now()-crAimSeen.t0<2700);if(!busy||!document.querySelector('.crm')){crLoopOn=false;crDraw();return}if(!crAnim)crDraw();requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -2721,12 +2731,12 @@ function crResolve(g,k,S){
   if(!msg&&P.filter(c=>c===opp).length)msg='Oops, that was their coin';
   let win='-';
   if((pot[col]||0)>=9)win=k;else if((pot[opp]||0)>=9)win=k==='A'?'B':'A';
-  return{coins,pot,q,msg,turn:win==='-'&&again?k:(k==='A'?'B':'A'),win};
+  return{coins,pot,q,msg,ev:{k,own,opp:P.filter(c=>c===opp).length,foul:foul?1:0,qm:/Queen/.test(msg)?msg:''},turn:win==='-'&&again?k:(k==='A'?'B':'A'),win};
 }
 function crShoot(g,k,st){
   const from=arr(g.coins),S=crRun(from,st),r=crResolve(g,k,S),n=(g.b||0)+1;
   const p={...g.p};if(empty(p[k])&&!isBot(uid))p[k]=uid;
-  saveGame({...g,p,coins:r.coins,pot:r.pot,q:r.q,turn:r.turn,win:r.win,b:n,msg:r.msg,shot:{k:n,from,s:st,by:k},aim:null});
+  saveGame({...g,p,coins:r.coins,pot:r.pot,q:r.q,turn:r.turn,win:r.win,b:n,msg:r.msg,ev:r.ev,shot:{k:n,from,s:st,by:k},aim:null});
 }
 const crView=(k,x,y)=>k==='B'?[1-x,1-y]:[x,y];
 function crDraw(){
@@ -2748,6 +2758,10 @@ function crDraw(){
     c.lineWidth=Math.max(1,W*.003);c.strokeStyle=col==='b'?'#000':col==='s'?'#6b3fd1':'#00000040';c.stroke();
     c.beginPath();c.arc(p[0],p[1],rad*F*.55,0,7);c.strokeStyle=col==='b'?'#ffffff40':col==='s'?'#a66cff':'#00000025';c.stroke()};
   const k=g.turn,mine=crMine(g);
+  {const fs=Math.round(pad*.5);c.font=`800 ${fs}px Outfit,system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';
+    const top=me==='A'?'B':'A',lab=kk=>`${crNm(g,kk)==='You'?'YOU':crNm(g,kk).toUpperCase()} · ${kk===g.turn&&empty(g.win)?'▶ ':''}${crOwn(kk)==='w'?'WHITE':'BLACK'} COINS`;
+    for(const[kk,y]of[[me,W-pad/2],[top,pad/2]]){const t=lab(kk),tw=c.measureText(t).width+fs*1.4;c.fillStyle=crOwn(kk)==='w'?'#fbf3e4':'#1d120d';rr(c,W/2-tw/2,y-fs*.75,tw,fs*1.5,fs*.75);c.fill();
+      c.fillStyle=crOwn(kk)==='w'?'#3a2416':'#fbf3e4';c.fillText(t,W/2,y+fs*.05)}}
   if(crAnim){for(const o of crAnim.S.B){if(!o.in)coin(o.x,o.y,o.c,o.r)}return}
   for(const o of arr(g.coins))coin(o.x,o.y,o.c,CR.rc);
   const am=g.aim&&g.aim.k===(g.b||0)+1&&isBot(g.p[k])?g.aim:null;
@@ -2778,7 +2792,7 @@ function crDraw(){
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function crAnimate(g){
   const sh=g.shot;crSeen=sh.k;crAnim={S:crSim(arr(sh.from),sh.s)};tune([196],.05,'square');
-  const loop=()=>{if(!crAnim)return;for(let i=0;i<3;i++)crAnim.S.step();crDraw();if(crAnim.S.done){crAnim=null;if(crBan)crBan.t=0;crDraw();crLoop();if(game&&game.msg&&game.shot&&game.shot.k===sh.k)ctoast(game.msg)}else requestAnimationFrame(loop)};
+  const loop=()=>{if(!crAnim)return;for(let i=0;i<3;i++)crAnim.S.step();crDraw();if(crAnim.S.done){crAnim=null;if(crBan)crBan.t=0;crDraw();crLoop();if(game&&game.shot&&game.shot.k===sh.k){const m=crMsg(game);if(m)ctoast(m)}}else requestAnimationFrame(loop)};
   requestAnimationFrame(loop);
 }
 function crMount(){
@@ -2808,7 +2822,7 @@ function crmRender(g,B){
   const k=mySeat(g,['A','B']),pot=obj(g.pot),q=g.q||'';
   const lbl={A:'white ⚪',B:'black ⚫'};
   if(empty(g.win)&&!empty(g.p[g.turn])){const who=g.p[g.turn],mineT=crMine(g),bot=isBot(who),fresh=crBan&&(!crBan.t||Date.now()-crBan.t<1500);
-    $('#gstat').innerHTML=`<span class="turnpill ${mineT?'me':bot?'bot':'oth'}${fresh?' pop':''}">${mineT?'Your turn 🎯':bot?'🐼 Golu’s turn':esc(String(pname(who)).split(' ')[0])+'’s turn'}</span>${mineT?'<small class="tphint">pull back to shoot</small>':bot&&g.aim?'<small class="tphint">aiming…</small>':''}`}
+    $('#gstat').innerHTML=`<span class="turnpill ${mineT?'me':bot?'bot':'oth'}${fresh?' pop':''}">${mineT?'Your turn 🎯':bot?'🐼 Golu’s turn':esc(String(pname(who)).split(' ')[0])+'’s turn'}</span>${mineT?`<small class="tphint">hit your ${crOwn(g.turn)==='w'?'white ⚪':'black ⚫'} coins</small>`:bot&&g.aim?'<small class="tphint">aiming…</small>':''}`}
   else $('#gstat').textContent=turnText(g,['A','B'],lbl);
   const qs=kk=>q===kk?' 👑':'';
   B.innerHTML=`<canvas class="crm" aria-label="Carrom board"></canvas><div class="dwinfo">${['A','B'].map(kk=>`<span class="${empty(g.win)&&g.turn===kk?'on':''}" style="--pc:${kk==='A'?'#e9dcc4':'#2b1d1a'}"><i></i>${esc(kk===k?'You':empty(g.p[kk])?'Open':pname(g.p[kk]).split(' ')[0])} ${pot[crOwn(kk)]||0}/9${qs(kk)}</span>`).join('')}</div>`;
@@ -3522,6 +3536,9 @@ const TXC={'#ff6b6b':'#e5484d','#2ec27e':'#1f9d5c','#f5b82e':'#c98a00','#ffbf3c'
 function pColor(g,id){if(!g||!id)return'';let c='';
   if(g.type==='ludo'){const k=LC.find(k=>g.seats&&g.seats[k]===id);c=k?LCOL[k]:''}
   else if(['snl','uno','tp'].includes(g.type)){const i=arr(g.pl).indexOf(id);c=i>=0?PCOL[i]:''}
+  else if(g.type==='ttt'&&g.p){c=g.p.X===id?'var(--acc)':g.p.O===id?'var(--sup)':''}
+  else if(g.type==='crm'&&g.p){c=g.p.A===id?'#b08a5a':g.p.B===id?'#2b1d1a':''}
+  else if(g.type==='chess'&&g.p){c=g.p.w===id?'#b08a5a':g.p.b===id?'#2b1d1a':''}
   else if(g.type==='c4'&&g.p){c=g.p.R===id?'var(--acc)':g.p.Y===id?'#f5b82e':''}
   return TXC[c]||c}
 function scardHTML(g){if(!g||!['ttt','c4','chess','wall','crm','crk','ludo','uno','snl','tp'].includes(g.type))return'';
