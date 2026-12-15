@@ -317,6 +317,7 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
         <div id="vchat" aria-live="polite"></div>
         <div class="empty" id="empty"><div class="vinyl"></div><div>Pick a song to start<br>listening together</div></div>
         <button class="joinm" id="joinm" hidden>Tap to listen together</button>
+        <button class="joinm meoffb" id="meoffb" hidden>🔇 Paused just for you<small>Others are still listening · tap to rejoin</small></button>
       </div>
       <div>
         <div class="now">Now playing</div>
@@ -386,8 +387,12 @@ html,body{overflow-x:hidden;max-width:100%}
 .emo button{min-height:38px;padding:0 9px;font-size:20px;background:transparent;box-shadow:none;flex:none}
 .emo button:hover{background:var(--blush)}
 .emore{font-weight:800;color:var(--sup)!important;font-size:18px!important}
-.epick{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px;max-height:190px;overflow-y:auto;background:#fff;border-radius:18px;padding:8px;box-shadow:var(--sh2),0 0 0 1px var(--line);margin-top:8px;flex:none}
-.epick button{min-height:40px;padding:0;font-size:22px;background:transparent;box-shadow:none}.epick button:hover{background:var(--blush)}
+.etabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line);position:sticky;top:-8px;background:inherit;z-index:1}
+.etabs button{flex:none;min-height:34px;padding:0 10px;font-size:17px;border-radius:99px;display:flex;align-items:center;gap:5px;background:transparent;box-shadow:none}.etabs button small{font-size:12px;font-weight:700;color:var(--ink2)}
+.etabs button.on{background:var(--lil)}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px}.egrid .wide{grid-column:span 2;font-size:19px!important}
+.epick{display:block;max-height:230px;overflow-y:auto;background:#fff;border-radius:18px;padding:8px;box-shadow:var(--sh2),0 0 0 1px var(--line);margin-top:8px;flex:none}
+.egrid button{min-height:40px;padding:0;font-size:22px;background:transparent;box-shadow:none}.epick button:hover{background:var(--blush)}
 form.send{display:flex;gap:8px;flex:none;align-items:center}
 #sendf button{width:48px;height:48px;min-height:0;padding:0;display:grid;place-items:center;flex:none}
 #sendf button svg{width:22px;height:22px}
@@ -469,6 +474,7 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
 .scard{display:grid;gap:3px;padding:8px 10px;border-radius:16px;background:linear-gradient(135deg,#fff7e6,#f3eeff);box-shadow:inset 0 0 0 1.5px #f3e2b8;min-width:120px}
 html[data-theme=dark] .scard{background:linear-gradient(135deg,#3a2f12,#2a2148);box-shadow:inset 0 0 0 1.5px #5a4a1e}
 .sch{font-size:11.5px;font-weight:900;letter-spacing:.04em;color:#b7791f;text-transform:uppercase}
+.scd{flex:none;width:8px;height:8px;border-radius:50%;align-self:center}.scr span{flex:1}
 .scr{display:flex;justify-content:space-between;gap:6px;font-size:13px;font-weight:700}.scr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scr b{font-weight:900}.scr.me{color:var(--acc)}
 .gscroll.side.tight .scard{display:none}.gscroll.side .scard{width:100%;min-width:0;padding:5px 7px;margin-bottom:2px;gap:1px}.gscroll.side .scr{font-size:11.5px}.gscroll.side .sch{font-size:10px}
 
@@ -724,6 +730,12 @@ html[data-theme=dark] .sob{background:#2a2138}
 .sheet>div::before{content:"";justify-self:center;width:40px;height:5px;border-radius:3px;background:#e8dde6;margin-bottom:4px}
 @media(min-width:600px){.sheet{align-items:center}.sheet>div{border-radius:28px}.sheet>div::before{display:none}}
 .sheet h3{font-size:22px}
+.ppbox h3{margin:0 0 2px}.ppbox p{margin:0 0 12px}
+.ppopt{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;margin-bottom:10px;border-radius:18px;min-height:64px}
+.ppopt>span{font-size:24px;flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--lil)}
+.ppopt b{display:grid;gap:2px;font-size:15.5px}.ppopt small{font-weight:500;font-size:12.5px;color:var(--mut)}
+#ppno{width:100%}
+.meoffb{display:grid;gap:3px;text-align:center}.meoffb small{font-weight:500;font-size:12px;opacity:.9}
 .songsheet{max-height:90vh;overflow-y:auto;width:min(100%,560px)!important}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .shead button{min-height:38px}
@@ -1010,6 +1022,15 @@ html[data-theme=dark] #addlist li.addsec,#addlist li.addsec{background:none!impo
       <div id="plview" hidden></div>
     </div>
   </div>
+  <div class="sheet" id="ppsheet" hidden>
+    <div role="dialog" aria-modal="true" aria-labelledby="pph" class="ppbox">
+      <h3 id="pph">Pause the song?</h3>
+      <p class="mut">Others are listening with you right now.</p>
+      <button type="button" id="ppme" class="ppopt"><span>🔇</span><b>Just for me<small>Everyone else keeps listening. Tap ▶ to rejoin.</small></b></button>
+      <button type="button" id="ppall" class="ppopt"><span>⏸</span><b>For everyone<small>Stops the song for the whole room</small></b></button>
+      <button type="button" id="ppno">Cancel</button>
+    </div>
+  </div>
   <div class="sheet" id="plsheet" hidden>
     <div role="dialog" aria-modal="true" aria-labelledby="plh"><h3 id="plh">Save to playlist</h3><p class="mut" id="plsong" style="margin:-6px 0 0;font-size:13.5px"></p><ul id="pllist"></ul>
       <form id="plnew" class="plnew"><input type="text" id="plname" placeholder="New playlist name" maxlength="40" autocomplete="off"><button type="button" class="pri" data-mk="room">For this room</button><button type="button" data-mk="me">Just me</button></form>
@@ -1181,7 +1202,10 @@ function enterRoom(){
     const lm=msgs[msgs.length-1];if(lm)saveRoom({last:(lm.s?'':(lm.u===uid?'You: ':(lm.n||'')+': '))+String(lm.x).slice(0,40),at:lm.t},true);
     renderChat();markSeen();
   });
-  T.on(R+'/music',v=>{M=v&&/^[\w-]{11}$/.test(v.v||'')?v:null;applyMusic();renderMusic();noteRecent(M)});
+  T.on(R+'/music',v=>{const was=M;M=v&&/^[\w-]{11}$/.test(v.v||'')?v:null;
+    if(was&&M&&was.v===M.v&&was.pl!==M.pl&&M.pb&&M.pb!==myName)ctoast(M.pl?'▶ '+M.pb+' played the song for everyone':'⏸ '+M.pb+' paused for everyone · tap ▶ to play again');
+    if(M&&was&&was.v!==M.v)meOff=false;
+    applyMusic();renderMusic();noteRecent(M)});
   T.on(R+'/auto',v=>{auto=(Array.isArray(v)?v:Object.values(v||{})).filter(a=>a&&/^[\w-]{11}$/.test(a.v||''));renderQueue()});
   T.on(R+'/plist',v=>{roomPL=v||{};renderPL()});
   T.on(R+'/scores',v=>{scores=v||{};if(game)renderGame()});
@@ -1259,10 +1283,21 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 function post(x,s){if(!R)return;if(s&&/^(🏆|🤝)/.test(String(x))&&hasBot(game))return;if(!s){pushAll('msg',myName,String(x));markDay()}return T.push(R+'/msgs',{u:uid,n:myName,t:T.now(),x:String(x).slice(0,1000),...(s?{s:1}:{})})}
 ['😂','💀','😭','🥹','🫶','🔥','✨','👀','🫠','❤️'].forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.onclick=()=>{justSent=true;post(e)};$('#emo').append(b)});
 {const more=document.createElement('button');more.type='button';more.className='emore';more.textContent='＋';more.setAttribute('aria-label','More emojis');$('#emo').append(more);
- const EM=['😂','🤣','💀','😭','🥹','🥺','🫶','❤️','🩷','💜','💞','😍','🥰','😘','😎','🤓','🤡','🙄','😤','😳','🫣','🤭','🤫','🫠','😵‍💫','😴','🤯','🥳','🎉','✨','🔥','💯','👀','👋','🙏','👏','🙌','💅','💪','🤝','🫡','🤌','👌','👍','👎','🤞','🌚','🌝','🧿','🍿','☕','🍕','🎶','🎧','🎤','🎮','🎲','🏆','🚀','🌈','🌸','🦋','🐶','🐱','💸','📸','🫥','😶‍🌫️','🗿','🤷','💔','😇'];
- const pk=document.createElement('div');pk.className='epick';pk.hidden=true;pk.innerHTML=EM.map(e=>`<button type="button">${e}</button>`).join('');$('#cpanel').insertBefore(pk,$('#emo'));
+ const ECAT=[
+  ['🔥','Gen Z',['💀','😭','🫠','🥹','🫶','🗿','🤡','👀','💅','🫡','🤌','😮‍💨','🙂‍↕️','🙂‍↔️','🫨','🥲','🫣','🤭','😩','🥵','🥶','🤯','😤','🙃','😏','🫥','😶‍🌫️','🥀','🐐','🧢','🚩','💯','✨','🍵','🧍','🤸','🫂','👻','🌚','🥴','😬','🤧','🤷','🙌','👁️👄👁️','😭🙏','💀💀💀','🫵😂','🤓☝️','😳😳','💅✨','🔥🔥🔥','🙏🏻','🫶🏻','👀🍿','🤝','💔','🤐']],
+  ['😂','Faces',['😂','🤣','😅','😊','🙂','😉','😍','🥰','😘','😋','😜','🤪','😎','🤓','🧐','🙄','😒','😔','😢','😡','🤬','😳','🫢','🤫','🤔','😴','🤤','🤒','🤑','🤠','😇','🥳','😈','👿','🤖','👽','🫤','😐','😑','😶']],
+  ['❤️','Love',['❤️','🩷','🧡','💛','💚','💙','🩵','💜','🖤','🤍','🤎','💕','💞','💓','💗','💖','💘','💝','❤️‍🔥','❤️‍🩹','💋','🌹','💐','🥂','💍','🫶','😘','🥺','💌','🌙']],
+  ['👋','Hands',['👋','👍','👎','👏','🙌','🙏','🤝','🤞','✌️','🤟','🤘','👌','🤌','🤏','👈','👉','👆','👇','☝️','✋','🫰','🫵','💪','🫡','👊','✊','🤙','🖐️','🫳','🫴']],
+  ['🎉','Fun',['🎉','🎊','🥳','🎂','🎁','🎶','🎧','🎤','🎸','🎮','🎲','🏏','⚽','🏆','🥇','🍿','☕','🍕','🍔','🍟','🍩','🍫','🥤','🍻','🚀','🌈','🌸','🦋','🐶','🐱','🐼','🦄','🌴','🏖️','✈️','📸','💸','🧿','🪔','🙈']]];
+ let emr=[];try{emr=JSON.parse(localStorage.getItem('yaarana-emr')||'[]')}catch(e){}
+ const pk=document.createElement('div');pk.className='epick';pk.hidden=true;$('#cpanel').insertBefore(pk,$('#emo'));
+ let ecat=emr.length?-1:0;
+ const drawPk=()=>{const list=ecat<0?emr:ECAT[ecat][2];
+   pk.innerHTML=`<div class="etabs">${emr.length?`<button type="button" data-ec="-1" class="${ecat<0?'on':''}" aria-label="Recent">🕘</button>`:''}${ECAT.map((c,i)=>`<button type="button" data-ec="${i}" class="${ecat===i?'on':''}" aria-label="${c[1]}">${c[0]}<small>${c[1]}</small></button>`).join('')}</div><div class="egrid">${list.map(e=>`<button type="button" data-e="${e}" class="${[...e].length>2&&!/‍|️/.test(e)?'wide':''}">${e}</button>`).join('')}</div>`};
+ drawPk();
  more.onclick=()=>{pk.hidden=!pk.hidden};
- pk.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=$('#txt');t.value+=b.textContent;t.focus()});
+ pk.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.dataset.ec!=null){ecat=+b.dataset.ec;drawPk();return}
+   const v=b.dataset.e;if(!v)return;const t=$('#txt');t.value+=v;emr=[v,...emr.filter(x=>x!==v)].slice(0,24);try{localStorage.setItem('yaarana-emr',JSON.stringify(emr))}catch(x){}});
  document.addEventListener('click',e=>{if(!pk.hidden&&!e.target.closest('.epick')&&!e.target.closest('.emore'))pk.hidden=true});}
 $('#sendf').addEventListener('submit',e=>{e.preventDefault();const v=$('#txt').value.trim();if(!v)return;justSent=true;post(v);$('#txt').value='';T.update(R+'/members/'+uid,{ty:0})});
 let lastTy=0;$('#txt').addEventListener('input',()=>{const n=T.now();if(n-lastTy>2500){lastTy=n;T.update(R+'/members/'+uid,{ty:n})}});
@@ -1373,7 +1408,7 @@ function applyMusic(){
   if(curVid!==M.v){curVid=M.v;if(M.pl&&unlocked)player.loadVideoById(M.v,t);else player.cueVideoById(M.v,t);return}
   if(!unlocked)return;
   const st=player.getPlayerState(),ct=player.getCurrentTime()||0;
-  if(document.body.classList.contains('vmin')){if(st===1||st===3)player.pauseVideo();return}
+  if(document.body.classList.contains('vmin')||meOff){if(st===1||st===3)player.pauseVideo();return}
   if(M.pl){if(st!==1&&st!==3)player.playVideo();if(Math.abs(ct-t)>2)player.seekTo(t,true)}
   else{if(st===1||st===3)player.pauseVideo();if(Math.abs(ct-t)>2)player.seekTo(t,true)}
 }
@@ -1401,10 +1436,10 @@ function renderMusic(){try{renderPL()}catch(e){}
   $('#mtitle').textContent=M?(M.gts?'🎧 Guess the song!':(M.ti||'Loading song…')):'No song yet';
   document.querySelector('#player .vid').classList.toggle('gtsv',!!(M&&M.gts));
   $('#mby').textContent=M?(M.gts?'Song name hidden · Guess in Games':M.by==='Autoplay'?'Autoplay 🎶 from your list':'Added by '+(M.by||'someone')):"Add a song and you'll both hear it";
-  const pl=!!(M&&M.pl)&&!document.body.classList.contains('vmin');$('#pp').innerHTML=pl?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.8l9-6.2a1 1 0 0 0 0-1.6l-9-6.2c-.7-.5-1.6 0-1.6.8z"/></svg>';$('#pp').setAttribute('aria-label',pl?'Pause':'Play');
+  const pl=!!(M&&M.pl)&&!document.body.classList.contains('vmin')&&!meOff;$('#meoffb').hidden=!(meOff&&M&&M.pl);$('#pp').innerHTML=pl?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.8l9-6.2a1 1 0 0 0 0-1.6l-9-6.2c-.7-.5-1.6 0-1.6.8z"/></svg>';$('#pp').setAttribute('aria-label',pl?'Pause':'Play');
   ['#pp','#back','#fwd'].forEach(s=>$(s).disabled=!M);
   $('#nxt').disabled=!M;
-  $('#joinm').hidden=!(M&&M.pl&&(!unlocked||stuck)&&ytReady);$('#joinm').textContent=M&&M.gts?'🔊 Tap to hear the song':'Tap to listen together';
+  $('#joinm').hidden=!(M&&M.pl&&(!unlocked||stuck)&&ytReady&&!meOff);$('#joinm').textContent=M&&M.gts?'🔊 Tap to hear the song':'Tap to listen together';
 }
 let ownT=0;
 function onYTState(e){
@@ -1437,16 +1472,27 @@ let stuck=false,stuckSince=0;
 setInterval(()=>{
   // phones can block sound that wasn't started by a tap: if the song should be playing but isn't, ask for one tap
   let s=false;
-  try{if(M&&M.pl&&unlocked&&ytReady&&player&&curVid===M.v&&document.visibilityState==='visible'&&!document.body.classList.contains('vmin')){const st=player.getPlayerState(),mut=st===1&&player.isMuted&&player.isMuted();if((st!==1&&st!==3)||mut){stuckSince=stuckSince||Date.now();s=Date.now()-stuckSince>2500}else stuckSince=0}else stuckSince=0}catch(e){}
+  try{if(M&&M.pl&&unlocked&&ytReady&&player&&curVid===M.v&&document.visibilityState==='visible'&&!document.body.classList.contains('vmin')&&!meOff){const st=player.getPlayerState(),mut=st===1&&player.isMuted&&player.isMuted();if((st!==1&&st!==3)||mut){stuckSince=stuckSince||Date.now();s=Date.now()-stuckSince>2500}else stuckSince=0}else stuckSince=0}catch(e){}
   if(s!==stuck){stuck=s;renderMusic()}
 },1000);
 $('#joinm').onclick=()=>{unlocked=true;stuck=false;stuckSince=0;if(ytReady&&curVid){try{player.unMute();if((player.getVolume?.()??100)<5)player.setVolume(100)}catch(e){}player.playVideo()}applyMusic();renderMusic()};
+let meOff=false;
+const othersOn=()=>onlineIds().filter(k=>k!==uid&&!isBot(k)).length;
+function rejoinMusic(){meOff=false;unlocked=true;if(ytReady&&M&&M.pl){try{player.unMute()}catch(e){}player.playVideo()}applyMusic();renderMusic()}
+function togglePlay(){if(!M)return;const ct=curTime();unlocked=true;
+  if(ytReady){M.pl?player.pauseVideo():player.playVideo()}
+  setM({...M,pl:!M.pl,pos:ct,at:T.now(),pb:myName||''});}
 $('#pp').onclick=()=>{
   if(document.body.classList.contains('vmin')&&M&&M.pl){$('#vtog').click();return}
-  if(!M)return;const ct=curTime();unlocked=true;
-  if(ytReady){M.pl?player.pauseVideo():player.playVideo()}
-  setM({...M,pl:!M.pl,pos:ct,at:T.now()});
+  if(!M)return;
+  if(meOff){if(M.pl){rejoinMusic();return}meOff=false}
+  if(M.pl&&othersOn()){$('#ppsheet').hidden=false;return}
+  togglePlay();
 };
+$('#meoffb').onclick=rejoinMusic;
+$('#ppall').onclick=()=>{$('#ppsheet').hidden=true;togglePlay()};
+$('#ppme').onclick=()=>{$('#ppsheet').hidden=true;meOff=true;if(ytReady)player.pauseVideo();renderMusic();ctoast('🔇 Paused just for you. Others keep listening')};
+$('#ppno').onclick=()=>{$('#ppsheet').hidden=true};$('#ppsheet').addEventListener('click',e=>{if(e.target.id==='ppsheet')$('#ppsheet').hidden=true});
 function seek(d){if(!M)return;unlocked=true;const t=Math.max(0,curTime()+d);if(ytReady)player.seekTo(t,true);setM({...M,pos:t,at:T.now()})}
 $('#back').onclick=()=>seek(-10);$('#fwd').onclick=()=>seek(10);
 $('#prog').addEventListener('input',()=>dragging=true);
@@ -2768,7 +2814,8 @@ function addGolu(){
     const used=Object.values(seats),id=Object.keys(BOTN).find(b=>!used.includes(b)),e=LC.find(c=>empty(seats[c]));if(!id||!e)return;
     seats[e]=id;saveGame({...g,seats,bh:uid});ctoast(BOTN[id]+' took '+LNAME[e])}
 }
-function ludoTake(){const g=game;if(!g||mySeatL(g))return;const c=LC.find(c=>isBot(g.seats[c]));if(!c)return;saveGame({...g,seats:{...g.seats,[c]:uid}})}
+function ludoTake(){const g=game;if(!g||mySeatL(g))return;const c=LC.find(c=>isBot(g.seats[c]));if(!c)return;gset('seats/'+c,uid);try{post('🎲 '+myName+' took over '+LNAME[c]+' from Golu',1)}catch(e){}}
+let lTurnKey='',lTurnAt=0;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function tttVal(b,turn,me,d){const w=lineWin(b,LINES);if(w==='draw')return 0;if(!empty(w))return w===me?10-d:d-10;
   let best=turn===me?-99:99;for(let i=0;i<9;i++)if(empty(b[i])){b[i]=turn;const v=tttVal(b,turn==='X'?'O':'X',me,d+1);b[i]='-';best=turn===me?Math.max(best,v):Math.min(best,v)}return best}
@@ -2965,7 +3012,7 @@ function renderLudo(g,B){
   const turnName=pname(g.seats[g.turn]);
   if(!empty(g.win))$('#gstat').textContent=g.seats[g.win]===uid?'You win Ludo! 🏆':pname(g.seats[g.win])+' wins Ludo! 🏆';
   else if(g.turn===me)$('#gstat').textContent=g.rolled?'Tap a glowing token':'Your turn: roll the dice';
-  else $('#gstat').textContent=(me?'':'Watching · ')+turnName+"'s turn ("+LNAME[g.turn]+')';
+  else $('#gstat').innerHTML=(me?'':'Watching · ')+`<span style="color:${TXC[LCOL[g.turn]]||LCOL[g.turn]}">${esc(turnName)}</span>'s turn (${LNAME[g.turn]})`;
   const mv=g.turn===me&&g.rolled&&empty(g.win)?g.tok[me].map((p,i)=>canMove(p,g.dice)?i:-1).filter(i=>i>=0):[];
   const pos={},items=[];
   g.order.forEach(c=>g.tok[c].forEach((p,i)=>{const[y,x]=lcenter(c,p,i);const k=p<0?c+i:y+','+x;(pos[k]=pos[k]||[]).push(items.length);items.push({c,i,p,y,x,k})}));
@@ -2984,7 +3031,8 @@ function renderLudo(g,B){
   let foot='';
   if(!empty(g.win))foot='<button class="pri" data-act="rematch">Play again</button><button data-act="share">Share 📸</button>';
   const bc=LC.find(c=>isBot(g.seats[c]));if(!me&&bc&&empty(g.win))foot+=`<button class="pri" data-act="ltake">Take over ${LNAME[bc]} from Golu</button>`;
-  const tu=g.seats[g.turn];if(empty(g.win)&&tu!==uid&&members[tu]&&!members[tu].on)foot+=`<button data-act="lskip">Skip ${esc(pname(tu))}'s turn (away)</button>`;
+  const tkk=[g.at,g.turn,g.rolled,g.roll,JSON.stringify(g.tok)].join("|");if(tkk!==lTurnKey){lTurnKey=tkk;lTurnAt=Date.now();clearTimeout(window._lsk);window._lsk=setTimeout(()=>{try{renderGame()}catch(e){}},46000)}
+  const tu=g.seats[g.turn],slow=Date.now()-lTurnAt>45000;if(empty(g.win)&&tu!==uid&&!isBot(tu)&&((members[tu]&&!members[tu].on)||slow))foot+=`<button data-act="lskip">Skip ${esc(pname(tu))}'s turn${slow&&members[tu]&&members[tu].on?' (taking long)':' (away)'}</button>`;
   return foot+'<button data-act="new">New game</button>';
 }
 $('#gboard').addEventListener('click',e=>{
@@ -3431,12 +3479,18 @@ function gWinner(g){if(!g||!g.type)return null;
 function gPlayers(g){if(!g)return[];let p=[];
   if(g.p)p=Object.values(g.p);else if(g.seats)p=Object.values(g.seats);else if(g.pl)p=arr(g.pl);return p.filter(x=>x&&!empty(x))}
 function recordWin(g){const w=gWinner(g);if(!w||!R)return;const key=String(g.at)+(g.type==='tp'?'_'+g.hn:'');if(obj(scores[g.type])[key]===w)return;T.set(R+'/scores/'+g.type+'/'+key,w)}
+const TXC={'#ff6b6b':'#e5484d','#2ec27e':'#1f9d5c','#f5b82e':'#c98a00','#ffbf3c':'#c98a00','#5b8def':'#3b6fd8','#b16cf0':'#9447d6','#ff8fb1':'#e0567a'};
+function pColor(g,id){if(!g||!id)return'';let c='';
+  if(g.type==='ludo'){const k=LC.find(k=>g.seats&&g.seats[k]===id);c=k?LCOL[k]:''}
+  else if(['snl','uno','tp'].includes(g.type)){const i=arr(g.pl).indexOf(id);c=i>=0?PCOL[i]:''}
+  else if(g.type==='c4'&&g.p){c=g.p.R===id?'var(--acc)':g.p.Y===id?'#f5b82e':''}
+  return TXC[c]||c}
 function scardHTML(g){if(!g||!['ttt','c4','chess','wall','crm','crk','ludo','uno','snl','tp'].includes(g.type))return'';
   const res=Object.values(obj(scores[g.type])),tally={};let dr=0;res.forEach(w=>{if(w==='draw')dr++;else tally[w]=(tally[w]||0)+1});
   const ids=[...new Set([...gPlayers(g),...Object.keys(tally)])].filter(x=>!empty(x));if(!ids.length)return'';
   ids.sort((a,b)=>(tally[b]||0)-(tally[a]||0));
   const nm=id=>id===uid?(myName||'You').split(' ')[0]:isBot(id)?'Golu 🐼':((members[id]&&members[id].n)||pname(id)||'Friend').split(' ')[0];
-  return`<div class="scard"><div class="sch">🏆 Wins</div>${ids.slice(0,6).map(id=>`<div class="scr${id===uid?' me':''}"><span>${esc(nm(id))}</span><b>${tally[id]||0}</b></div>`).join('')}${dr?`<div class="scr"><span>🤝 Draws</span><b>${dr}</b></div>`:''}</div>`}
+  return`<div class="scard"><div class="sch">🏆 Wins</div>${ids.slice(0,6).map(id=>{const pc=pColor(g,id);return`<div class="scr${id===uid?' me':''}"${pc?` style="color:${pc}"`:''}>${pc?'<i class="scd" style="background:'+pc+'"></i>':''}<span>${esc(nm(id))}</span><b>${tally[id]||0}</b></div>`}).join('')}${dr?`<div class="scr"><span>🤝 Draws</span><b>${dr}</b></div>`:''}</div>`}
 function checkResult(old,g){
   if(!g||!g.type)return;try{recordWin(g)}catch(e){}
   const nm=pname;
