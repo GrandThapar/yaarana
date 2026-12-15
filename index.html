@@ -416,7 +416,7 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
       </div>
       <div id="msgs" aria-live="polite"></div>
       <div class="emo" id="emo"></div>
-      <form class="send" id="sendf"><input type="text" id="txt" placeholder="Message…" maxlength="1000" autocomplete="off" enterkeyhint="send"><button class="pri" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 19.6 20.4 12.6a.7.7 0 0 0 0-1.2L3.6 4.4a.6.6 0 0 0-.8.8L5.5 11 13 12l-7.5 1-2.7 5.8a.6.6 0 0 0 .8.8z"/></svg></button></form>
+      <form class="send" id="sendf"><button type="button" class="phbtn" id="phbtn" aria-label="Send a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></button><input type="file" id="phcam" accept="image/*" capture="environment" hidden><input type="file" id="phgal" accept="image/*" hidden><input type="text" id="txt" placeholder="Message…" maxlength="1000" autocomplete="off" enterkeyhint="send"><button class="pri" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 19.6 20.4 12.6a.7.7 0 0 0 0-1.2L3.6 4.4a.6.6 0 0 0-.8.8L5.5 11 13 12l-7.5 1-2.7 5.8a.6.6 0 0 0 .8.8z"/></svg></button></form>
     </section>
 
 <style>
@@ -735,6 +735,36 @@ html[data-theme=dark] .sob{background:#2a2138}
 .sheet>div::before{content:"";justify-self:center;width:40px;height:5px;border-radius:3px;background:#e8dde6;margin-bottom:4px}
 @media(min-width:600px){.sheet{align-items:center}.sheet>div{border-radius:28px}.sheet>div::before{display:none}}
 .sheet h3{font-size:22px}
+.phbtn{flex:none;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}.phbtn svg{width:23px;height:23px}
+.phedit{display:flex;flex-direction:column;gap:10px;max-height:94vh}
+.phtop{display:flex;align-items:center;justify-content:space-between;gap:8px}.phtop b{font-size:16px}.phtop button{min-height:40px;padding:0 16px}
+.phwrap{display:grid;place-items:center;background:#0d1412;border-radius:18px;overflow:hidden;min-height:200px}
+#phcv{max-width:100%;max-height:52vh;display:block}
+.phf{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px}
+.phf button{flex:none;display:grid;gap:4px;justify-items:center;padding:4px;border-radius:14px;background:transparent;box-shadow:none;font-size:12px;font-weight:700;min-height:0;color:var(--ink2)}
+.phf canvas{width:62px;height:62px;border-radius:12px;display:block;object-fit:cover}
+.phf button.on{color:var(--acc)}.phf button.on canvas{box-shadow:0 0 0 3px var(--acc)}
+.b.ph{padding:5px 5px 6px}.b.ph small{padding:2px 6px 0}.b.ph .cap{display:block;padding:5px 7px 0}.b.ph time{padding-right:6px}
+.cimg{display:block;width:230px;max-width:62vw;height:auto;min-height:140px;max-height:320px;object-fit:cover;border-radius:15px;background:#00000014;cursor:zoom-in}
+.cimg[src]{min-height:0}
+.phmode{display:flex;gap:6px;background:var(--lil);padding:4px;border-radius:99px}
+.phmode button{flex:1;min-height:38px;padding:0 6px;border-radius:99px;font-size:13px;font-weight:800;background:transparent;box-shadow:none;color:var(--ink2);white-space:nowrap}
+.phmode button.on{background:var(--card,#fff);color:var(--ink);box-shadow:0 2px 8px #0000001f}
+.vob{display:flex;align-items:center;gap:10px;min-width:190px;padding:10px 12px!important;cursor:pointer;font-weight:800}
+.vob .vi{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#ff3d7f;color:#fff}
+.vob.done .vi{background:#0000;box-shadow:inset 0 0 0 2px #ff3d7f88}.vob.done{cursor:default;font-weight:600;opacity:.85}
+.vob{flex-wrap:wrap}.vob>small{flex-basis:100%;margin-bottom:-4px}
+.vob span small{display:block;font-weight:600;font-size:12px;opacity:.8;padding:0!important;color:inherit!important}
+.vob>span:not(.vi){flex:1;min-width:0;line-height:1.25}
+.b.me.vob .vi{background:#ffffff33}
+.exp{position:absolute;margin:8px;padding:2px 8px;border-radius:99px;background:#000a;color:#fff;font-size:11.5px;font-weight:800}
+.b.ph{position:relative}
+.vobar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:16px;right:70px;height:5px;border-radius:9px;background:#ffffff40;overflow:hidden}.vobar i{display:block;height:100%;background:#fff;width:100%}
+.vocap{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));left:16px;right:16px;text-align:center;color:#fff;font-weight:700;font-size:16px;text-shadow:0 1px 6px #000}
+.imgview.vo img{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+.imgview{position:fixed;inset:0;z-index:300;background:#000e;display:grid;place-items:center;padding:16px}
+.imgview img{max-width:100%;max-height:92vh;border-radius:10px}
+#imgvx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;padding:0;background:#ffffff26!important;color:#fff!important;font-size:20px}
 .ppbox h3{margin:0 0 2px}.ppbox p{margin:0 0 12px}
 .ppopt{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;margin-bottom:10px;border-radius:18px;min-height:64px}
 .ppopt>span{font-size:24px;flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--lil)}
@@ -1037,6 +1067,24 @@ html[data-theme=dark] #addlist li.addsec,#addlist li.addsec{background:none!impo
       <div id="plview" hidden></div>
     </div>
   </div>
+  <div class="sheet" id="phpick" hidden>
+    <div role="dialog" aria-modal="true" aria-labelledby="phph" class="ppbox">
+      <h3 id="phph">Share a photo</h3>
+      <button type="button" id="phtake" class="ppopt"><span>📸</span><b>Take a photo<small>Opens your camera</small></b></button>
+      <button type="button" id="phchoose" class="ppopt"><span>🖼️</span><b>Choose from gallery<small>Pick a photo from your phone</small></b></button>
+      <button type="button" id="phpno" style="width:100%">Cancel</button>
+    </div>
+  </div>
+  <div class="sheet" id="phsheet" hidden>
+    <div role="dialog" aria-modal="true" aria-label="Edit photo" class="phedit">
+      <div class="phtop"><button type="button" id="phx">Cancel</button><b>Add a filter</b><button type="button" class="pri" id="phsend">Send</button></div>
+      <div class="phwrap"><canvas id="phcv"></canvas></div>
+      <div class="phf" id="phf"></div>
+      <div class="phmode" id="phmode" role="radiogroup" aria-label="How long the photo stays"><button type="button" data-m="v">👻 View once</button><button type="button" data-m="d">⏱ 24 hours</button></div>
+      <input type="text" id="phcap" maxlength="200" placeholder="Add a caption…" autocomplete="off" enterkeyhint="send">
+    </div>
+  </div>
+  <div class="imgview" id="imgview" hidden><div class="vobar" id="vobar" hidden><i></i></div><img id="imgvi" alt="Photo"><div class="vocap" id="vocap" hidden></div><button type="button" id="imgvx" aria-label="Close">✕</button></div>
   <div class="sheet" id="ppsheet" hidden>
     <div role="dialog" aria-modal="true" aria-labelledby="pph" class="ppbox">
       <h3 id="pph">Pause the song?</h3>
@@ -1223,6 +1271,7 @@ function enterRoom(){
     applyMusic();renderMusic();noteRecent(M)});
   T.on(R+'/auto',v=>{auto=(Array.isArray(v)?v:Object.values(v||{})).filter(a=>a&&/^[\w-]{11}$/.test(a.v||''));renderQueue()});
   T.on(R+'/plist',v=>{roomPL=v||{};renderPL()});
+  T.on(R+'/imgv',v=>{imgViews=v||{};renderChat()});
   T.on(R+'/scores',v=>{scores=v||{};if(game)renderGame()});
   T.on('users/'+uid+'/plist',v=>{myPL=v||{};renderPL()});
   T.on('users/'+uid+'/recent',v=>{const a=(Array.isArray(v)?v:Object.values(v||{})).filter(x=>x&&/^[\w-]{11}$/.test(x.v||''));if(!a.length)return;const m={};[...a,...recent].forEach(x=>{if(!m[x.v]||(x.t||0)>(m[x.v].t||0))m[x.v]=x});recent=Object.values(m).sort((p,q)=>(q.t||0)-(p.t||0));saveRecent(0)});
@@ -1285,14 +1334,83 @@ function renderChat(){
       html+=`<div class="sys">${esc(x)}</div>`;prevSys=x;prevSysN=1;prevU=null;return}
     prevSys='';prevSysN=0;
     const mine=m.u===uid;
-    html+=`<div class="b ${mine?'me':''}">${!mine&&prevU!==m.u?`<small>${esc(m.n||'Friend')}</small>`:''}${esc(m.x)}<time>${esc(hm(m.t))}</time></div>`;
+    const im=m.img&&/^[\w-]{4,40}$/.test(m.img)?m.img:'';
+    if(im&&m.vo){const vw=obj(imgViews[im]),seen=Object.keys(vw).filter(k=>k!==m.u),nm=!mine&&prevU!==m.u?`<small>${esc(m.n||'Friend')}</small>`:'';
+      if(mine){const who=seen.map(k=>pnameAny(k)).filter(Boolean);html+=`<div class="b ${mine?'me':''} vob done"><span class="vi">👻</span><span>Photo · view once<small>${who.length?'Opened by '+esc(who.join(', ')):'Not opened yet'}</small></span><time>${esc(hm(m.t))}</time></div>`}
+      else if(vw[uid])html+=`<div class="b vob done">${nm}<span class="vi">👻</span><span>Opened<small>View-once photo</small></span><time>${esc(hm(m.t))}</time></div>`;
+      else html+=`<div class="b vob" data-vo="${im}" data-cap="${m.cap?esc(m.x):''}" data-by="${esc(m.u)}">${nm}<span class="vi">👻</span><span>Tap to view photo<small>Disappears after you see it</small></span><time>${esc(hm(m.t))}</time></div>`;
+      prevU=m.u;return}
+    if(im&&m.ex&&Date.now()>m.ex){expireImg(im);html+=`<div class="b ${mine?'me':''} vob done"><span class="vi">⏱</span><span>Photo expired<small>24-hour photo</small></span><time>${esc(hm(m.t))}</time></div>`;prevU=m.u;return}
+    html+=im?`<div class="b ph ${mine?'me':''}">${!mine&&prevU!==m.u?`<small>${esc(m.n||'Friend')}</small>`:''}${m.ex?`<span class="exp">⏱ ${Math.max(1,Math.ceil((m.ex-Date.now())/3600000))}h left</span>`:''}<img class="cimg" data-img="${im}" alt="Photo"${imgCache[im]?` src="${imgCache[im]}"`:''}>${m.cap?`<span class="cap">${esc(m.x)}</span>`:''}<time>${esc(hm(m.t))}</time></div>`
+      :`<div class="b ${mine?'me':''}">${!mine&&prevU!==m.u?`<small>${esc(m.n||'Friend')}</small>`:''}${esc(m.x)}<time>${esc(hm(m.t))}</time></div>`;
     if(i===lastMine&&oth.length){const s=oth.filter(([,x])=>(x.seen||0)>=m.t);if(s.length===oth.length)html+='<div class="seen">Seen</div>';else if(s.length)html+=`<div class="seen">Seen by ${esc(s.map(([,x])=>x.n).join(', '))}</div>`}
     prevU=m.u;
   });
   const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<100;
   box.innerHTML=html;
   if(atBottom||firstChat||justSent){box.scrollTop=box.scrollHeight;firstChat=false;justSent=false}
+  loadImgs();
 }
+/* ================= photos ================= */
+const imgCache={},imgLoading={},imgGone={};let imgViews={},voT=null;
+function expireImg(id){if(imgGone[id]||!R)return;imgGone[id]=1;delete imgCache[id];T.remove(R+'/img/'+id).catch(()=>{})}
+function openVO(el){const id=el.dataset.vo,by=el.dataset.by;el.style.opacity=.5;
+  T.get(R+'/img/'+id).then(v=>{el.style.opacity='';const d=v&&typeof v.d==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.d)?v.d:'';
+    if(!d){ctoast('This photo is no longer available');T.set(R+'/imgv/'+id+'/'+uid,true);return}
+    const iv=$('#imgview');iv.classList.add('vo');$('#imgvi').src=d;$('#vocap').textContent=el.dataset.cap||'';$('#vocap').hidden=!el.dataset.cap;$('#vobar').hidden=false;iv.hidden=false;
+    const bar=$('#vobar i');bar.style.transition='none';bar.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition='width 10s linear';bar.style.width='0%'}));
+    clearTimeout(voT);voT=setTimeout(closeView,10000);
+    iv.dataset.vo=id;iv.dataset.by=by})}
+function closeView(){const iv=$('#imgview');clearTimeout(voT);const id=iv.dataset.vo;iv.hidden=true;$('#imgvi').removeAttribute('src');$('#vobar').hidden=true;$('#vocap').hidden=true;iv.classList.remove('vo');
+  if(id&&R){const by=iv.dataset.by;delete iv.dataset.vo;T.set(R+'/imgv/'+id+'/'+uid,true).then(()=>{const vw={...obj(imgViews[id]),[uid]:true};
+    const need=Object.entries(members).filter(([k,x])=>k!==by&&x&&x.n&&!isBot(k)).map(([k])=>k);if(need.every(k=>vw[k]))expireImg(id)})}}
+function loadImgs(){document.querySelectorAll('#msgs img.cimg:not([src])').forEach(el=>{const id=el.dataset.img;if(imgCache[id]){el.src=imgCache[id];return}if(imgLoading[id]||!R)return;imgLoading[id]=1;
+  T.get(R+'/img/'+id).then(v=>{const d=v&&typeof v.d==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.d)?v.d:'';if(!d){imgLoading[id]=0;return}imgCache[id]=d;
+    const box=$('#msgs'),nb=box.scrollHeight-box.scrollTop-box.clientHeight<140;document.querySelectorAll(`#msgs img.cimg[data-img="${id}"]`).forEach(e=>{e.src=d;e.onload=()=>{if(nb)box.scrollTop=box.scrollHeight}})}).catch(()=>{imgLoading[id]=0})})}
+$('#msgs').addEventListener('click',e=>{const vo=e.target.closest('[data-vo]');if(vo){openVO(vo);return}const im=e.target.closest('img.cimg[src]');if(!im)return;$('#imgvi').src=im.src;$('#imgview').hidden=false});
+$('#imgview').addEventListener('click',e=>{if(e.target.id!=='imgvi'||$('#imgview').classList.contains('vo'))closeView()});
+let phMode='v';try{phMode=localStorage.getItem('yaarana-phmode')||'v'}catch(e){}if(phMode!=='v'&&phMode!=='d')phMode='v';
+function paintMode(){$('#phmode').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.m===phMode);b.setAttribute('aria-checked',b.dataset.m===phMode)})}
+$('#phmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;phMode=b.dataset.m;try{localStorage.setItem('yaarana-phmode',phMode)}catch(x){}paintMode()});
+const PHF=[['Original',{}],['Warm',{r:1.08,ra:12,b:.88,sat:1.08}],['Cool',{r:.9,b:1.1,ba:10,sat:.95}],['Vivid',{sat:1.45,con:1.12}],['Rosy',{r:1.06,ra:14,ba:8,sat:1.1,lift:8}],['Vintage',{sep:.55,con:.92,lift:22,sat:.9}],['Fade',{con:.82,lift:30,sat:.8}],['B&W',{bw:1,con:1.1}],['Noir',{bw:1,con:1.45,bri:-8}]];
+let phBase=null,phSmall=null,phSel=0;
+function phApply(src,f){const o=new ImageData(new Uint8ClampedArray(src.data),src.width,src.height),d=o.data,
+  sat=f.sat??1,con=f.con??1,bri=f.bri||0,lift=f.lift||0,sep=f.sep||0,r=f.r??1,g=f.g??1,b=f.b??1,ra=f.ra||0,ga=f.ga||0,ba=f.ba||0,bw=f.bw;
+  if(!Object.keys(f).length)return o;
+  for(let i=0;i<d.length;i+=4){let R0=d[i],G0=d[i+1],B0=d[i+2];const L=.299*R0+.587*G0+.114*B0;
+    if(bw){R0=G0=B0=L}else if(sat!==1){R0=L+(R0-L)*sat;G0=L+(G0-L)*sat;B0=L+(B0-L)*sat}
+    if(sep){const sr=L*1.07+38,sg=L*.95+20,sb=L*.8;R0+=(sr-R0)*sep;G0+=(sg-G0)*sep;B0+=(sb-B0)*sep}
+    R0=R0*r+ra;G0=G0*g+ga;B0=B0*b+ba;
+    R0=(R0-128)*con+128+bri;G0=(G0-128)*con+128+bri;B0=(B0-128)*con+128+bri;
+    if(lift){R0=lift+R0*(1-lift/255);G0=lift+G0*(1-lift/255);B0=lift+B0*(1-lift/255)}
+    d[i]=R0;d[i+1]=G0;d[i+2]=B0}
+  return o}
+function phDraw(){const cv=$('#phcv');cv.width=phBase.width;cv.height=phBase.height;cv.getContext('2d').putImageData(phApply(phBase,PHF[phSel][1]),0,0)}
+function phThumbs(){$('#phf').innerHTML=PHF.map((f,i)=>`<button type="button" data-f="${i}" class="${i===phSel?'on':''}"><canvas width="${phSmall.width}" height="${phSmall.height}"></canvas>${f[0]}</button>`).join('');
+  $('#phf').querySelectorAll('canvas').forEach((c,i)=>c.getContext('2d').putImageData(phApply(phSmall,PHF[i][1]),0,0))}
+function phLoad(file){if(!file||!/^image\//.test(file.type||'image/')){ctoast('That file is not a photo');return}
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const M0=1080,sc=Math.min(1,M0/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*sc)),h=Math.max(1,Math.round(im.naturalHeight*sc));
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);phBase=x.getImageData(0,0,w,h);
+    const s2=document.createElement('canvas'),t=124,ss=Math.max(t/w,t/h);s2.width=t;s2.height=t;s2.getContext('2d').drawImage(im,(t-w*ss)/2,(t-h*ss)/2,w*ss,h*ss);phSmall=s2.getContext('2d').getImageData(0,0,t,t);
+    URL.revokeObjectURL(url);phSel=0;$('#phcap').value='';$('#phsheet').hidden=false;paintMode();phDraw();phThumbs()};
+  im.onerror=()=>{URL.revokeObjectURL(url);ctoast('Could not open that photo')};im.src=url}
+$('#phbtn').onclick=()=>{$('#phpick').hidden=false};
+$('#phtake').onclick=()=>{$('#phpick').hidden=true;$('#phcam').value='';$('#phcam').click()};
+$('#phchoose').onclick=()=>{$('#phpick').hidden=true;$('#phgal').value='';$('#phgal').click()};
+$('#phpno').onclick=()=>{$('#phpick').hidden=true};$('#phpick').addEventListener('click',e=>{if(e.target.id==='phpick')$('#phpick').hidden=true});
+['#phcam','#phgal'].forEach(s=>$(s).addEventListener('change',e=>phLoad(e.target.files&&e.target.files[0])));
+$('#phf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;phSel=+b.dataset.f;$('#phf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));phDraw()});
+$('#phx').onclick=()=>{$('#phsheet').hidden=true;phBase=null};
+$('#phcap').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#phsend').click()}});
+$('#phsend').onclick=async()=>{if(!phBase||!R)return;const btn=$('#phsend');btn.disabled=true;
+  try{let q=.8,d=$('#phcv').toDataURL('image/jpeg',q);while(d.length>420000&&q>.4){q-=.12;d=$('#phcv').toDataURL('image/jpeg',q)}
+    const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),cap=$('#phcap').value.trim().slice(0,200);
+    if(phMode!=='v')imgCache[id]=d;await T.set(R+'/img/'+id,{d,u:uid,t:T.now()});
+    justSent=true;pushAll('msg',myName,phMode==='v'?'👻 Sent you a photo':cap?'📷 '+cap:'📷 Photo');markDay();
+    await T.push(R+'/msgs',{u:uid,n:myName,t:T.now(),x:cap||(phMode==='v'?'👻 Photo':'📷 Photo'),img:id,...(cap?{cap:1}:{}),...(phMode==='v'?{vo:1}:phMode==='d'?{ex:T.now()+864e5}:{})});
+    $('#phsheet').hidden=true;phBase=null}
+  catch(err){ctoast('Photo could not be sent. Try again')}finally{btn.disabled=false}};
 const hasBot=g=>!!g&&(!!g.bot||Object.values(obj(g.p)).some(isBot)||arr(g.pl).some(isBot)||Object.values(obj(g.seats)).some(isBot));
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 function post(x,s){if(!R)return;if(s&&/^(🏆|🤝)/.test(String(x))&&hasBot(game))return;if(!s){pushAll('msg',myName,String(x));markDay()}return T.push(R+'/msgs',{u:uid,n:myName,t:T.now(),x:String(x).slice(0,1000),...(s?{s:1}:{})})}
