@@ -149,7 +149,6 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f
     <div class="hello" id="hello" hidden><div><h2 id="hhi">Hey 👋</h2><p class="mut">Pick a room or start a new one</p></div><button type="button" id="chname">Change name</button></div>
     <h1 class="jlogo"><img src="logo.svg" alt="Yaarana: Chat, Listen, Play" width="800" height="540"></h1>
     <p class="tag">Baatein, gaane, games. Your little corner to chat, vibe to the same song and play together.</p>
-    <button type="button" class="meetcard card" id="meetbtn"><span class="mcic">🌍</span><span><b>Meet new people</b><small id="meetcount">See who’s online and say hi</small></span><i>›</i></button>
     <div class="myrooms card" id="myrooms" hidden><div class="mrh">Your rooms</div><ul id="rlist"></ul></div>
     <div class="card waitbox" id="waitbox" hidden><div class="wspin"></div><h3 id="wtitle">Asking to join…</h3><p id="wtext" class="mut"></p><button type="button" id="wcancel">Cancel</button></div>
     <form id="joinf" class="card" autocomplete="off">
@@ -162,6 +161,12 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f
       <div class="jrow"><input type="text" id="jcode" maxlength="80" placeholder="Code or link" aria-label="Room code or invite link"><button type="button" id="jpaste" aria-label="Paste invite">📋</button><button id="jgo">Join</button></div>
       <div id="jerr" role="alert"></div>
     </form>
+    <button type="button" class="meethero" id="meetbtn" aria-label="Yaar Roulette: meet new people online">
+      <span class="mhic">🎲</span>
+      <span class="mhtx"><b class="mht">Yaar Roulette</b><span class="mhlive"><i class="ldot"></i><b id="meetcount">Live now</b> · meet someone new</span></span>
+      <span class="mhav" id="meetavs"></span>
+      <span class="mhcta">Spin</span>
+    </button>
   </div>
 </section>
 
@@ -207,11 +212,11 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
 </div>
 <div class="sheet" id="meetsheet" hidden>
   <div role="dialog" aria-modal="true" aria-labelledby="meeth" class="meetbox">
-    <div class="shead"><h3 id="meeth">🌍 Meet new people</h3><button type="button" id="meetclose">Done</button></div>
-    <p class="mut meetlive"><span class="ldot"></span><b id="meetn">0</b>&nbsp;<span id="meetnl">people online now</span></p>
+    <div class="shead"><h3 id="meeth">🎲 Yaar Roulette</h3><button type="button" id="meetclose">Done</button></div>
+    <p class="mut meetlive"><span class="ldot"></span><b id="meetn">0</b>&nbsp;<span id="meetnl">people online right now</span></p>
     <div class="meetvibe" id="meetvibe"></div>
     <ul id="meetlist"></ul>
-    <p class="meetoff" id="meetoff" hidden>🙈 You're hidden. Invites from strangers are off, so others can't see you, but you can still say hi. Turn it on in ☰ menu.</p>
+    <p class="meetoff" id="meetoff" hidden>🙈 You're hidden. Yaar Roulette invites are off, so others can't see you, but you can still say hi. Turn them on in the ☰ menu.</p>
     <p class="mut meetrules">You're visible here while this screen is open. Be kind 🙏 Never share your number, address or passwords. Anyone can be blocked in one tap.</p>
   </div>
 </div>
@@ -922,6 +927,20 @@ html[data-theme=dark] .meetcard{background:linear-gradient(135deg,#1f3a33,#2a214
 .ptag{font-style:normal;font-weight:700;font-size:12.5px;color:var(--mut);margin-left:4px}
 .invav{background-size:cover!important;background-position:center!important}
 #meetlist .rav{background-position:center}
+
+.meethero{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 10px 10px 12px;margin:12px 0 0;border-radius:18px;border:0;color:#fff!important;background:linear-gradient(120deg,#7c5cff,#c14fd6);box-shadow:0 6px 16px #7c5cff33;font:inherit;cursor:pointer}
+.mhic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:#ffffff2e}
+.mhtx{flex:1;min-width:0;display:grid;gap:1px}
+.mht{font-size:15.5px;font-weight:900}
+.mhlive{display:flex;align-items:center;gap:6px;font-size:12.5px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mhlive b{font-weight:800}
+.mhlive .ldot{flex:none;background:#3dffa8;box-shadow:0 0 0 3px #3dffa840;margin:0}
+.mhav{display:flex;flex:none}.mhav .rav{width:26px;height:26px;font-size:11px;margin-left:-8px;box-shadow:0 0 0 2px #ffffffd0;background-size:cover;background-position:center}
+.mhav .rav.more{background:#ffffff40;color:#fff;font-weight:800}
+.mhcta{flex:none;padding:8px 14px;border-radius:99px;background:#fff;color:#5b3fd6;font-weight:900;font-size:13.5px}
+html[data-theme=light] .meethero{background:linear-gradient(120deg,#14c99a,#0b8f80)!important;box-shadow:0 6px 16px #0ea88733!important}
+html[data-theme=light] .mhcta{color:#0b8a63}
+.mi.hot{box-shadow:inset 0 0 0 2px #ff8a7a!important;background:linear-gradient(135deg,#fff3ec,#eefaf5)!important}.mi.hot .tx{font-weight:900}
+html[data-theme=dark] .mi.hot{background:linear-gradient(135deg,#3a2433,#1f3a33)!important}
 #addlist{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:50vh;overflow:auto}
 #addlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:#faf7fd}
 #addlist li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#addlist li small{display:block;font-weight:600;color:var(--mut);font-size:12px}
@@ -1155,11 +1174,12 @@ function enterRoom(){
     const lm=msgs[msgs.length-1];if(lm)saveRoom({last:(lm.s?'':(lm.u===uid?'You: ':(lm.n||'')+': '))+String(lm.x).slice(0,40),at:lm.t},true);
     renderChat();markSeen();
   });
-  T.on(R+'/music',v=>{M=v&&/^[\w-]{11}$/.test(v.v||'')?v:null;applyMusic();renderMusic()});
+  T.on(R+'/music',v=>{M=v&&/^[\w-]{11}$/.test(v.v||'')?v:null;applyMusic();renderMusic();noteRecent(M)});
   T.on(R+'/auto',v=>{auto=(Array.isArray(v)?v:Object.values(v||{})).filter(a=>a&&/^[\w-]{11}$/.test(a.v||''));renderQueue()});
   T.on(R+'/plist',v=>{roomPL=v||{};renderPL()});
   T.on(R+'/scores',v=>{scores=v||{};if(game)renderGame()});
   T.on('users/'+uid+'/plist',v=>{myPL=v||{};renderPL()});
+  T.on('users/'+uid+'/recent',v=>{const a=(Array.isArray(v)?v:Object.values(v||{})).filter(x=>x&&/^[\w-]{11}$/.test(x.v||''));if(!a.length)return;const m={};[...a,...recent].forEach(x=>{if(!m[x.v]||(x.t||0)>(m[x.v].t||0))m[x.v]=x});recent=Object.values(m).sort((p,q)=>(q.t||0)-(p.t||0));saveRecent(0)});
   T.on(R+'/queue',v=>{queue=Object.entries(v||{}).map(([k,x])=>({k,...x})).filter(q=>/^[\w-]{11}$/.test(q.v||'')).sort((a,b)=>a.t-b.t);renderQueue()});
   T.on(R+'/call',v=>onCall(v));
   watchDaily();T.on(R+'/days',v=>{days=v||{};renderDaily()});
@@ -1447,7 +1467,16 @@ async function getTitle(id){
 const YTKEY=window.YT_API_KEY||'';
 const dec=s=>new DOMParser().parseFromString(String(s||''),'text/html').documentElement.textContent;
 let toastT=0;function toast(m){const a=$('#addmsg');a.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>{if(a.textContent===m)a.textContent=''},6000)}
-function openSongs(){$('#ssheet').hidden=false;if(!$('#results').children.length)chip(0)}
+function openSongs(){$('#ssheet').hidden=false;if(recent.length)showRecent();else if(!$('#results').children.length)chip(0)}
+let recent=(()=>{try{return JSON.parse(localStorage.getItem('yaarana-recent')||'[]').filter(x=>x&&/^[\w-]{11}$/.test(x.v||''))}catch(e){return[]}})();
+function saveRecent(sync){recent=recent.slice(0,30);try{localStorage.setItem('yaarana-recent',JSON.stringify(recent))}catch(e){}if(sync&&T.live&&uid)T.set('users/'+uid+'/recent',recent).catch(()=>{})}
+function noteRecent(m){
+  if(!m||!m.v||m.by==='Guess the Song'||String(m.v).startsWith('sample'))return;
+  const ti=m.ti||'',old=recent.find(x=>x.v===m.v);
+  if(recent[0]&&recent[0].v===m.v){if(ti&&recent[0].ti!==ti){recent[0].ti=ti;saveRecent(1)}return}
+  recent=[{v:m.v,ti:ti||(old&&old.ti)||'',t:Date.now()},...recent.filter(x=>x.v!==m.v)];saveRecent(1);
+  if(!$('#ssheet').hidden&&document.querySelector('#chips [data-chip=r].on'))showRecent();
+}
 function closeSongs(){$('#ssheet').hidden=true}
 $('#sclose').onclick=closeSongs;$('#ssheet').addEventListener('click',e=>{if(e.target.id==='ssheet')closeSongs()});
 function playNow(v,ti,by){
@@ -1471,10 +1500,10 @@ const H=3600e3,YR=new Date().getFullYear(),CH=[
   {n:'English pop',q:'english pop hits '+YR,lang:'en'},
   {n:'Sufi',q:'sufi songs hindi',lang:'hi'}
 ];
-$('#chips').innerHTML=CH.map((c,i)=>`<button type="button" data-chip="${i}">${esc(c.n)}</button>`).join('');
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)chip(+b.dataset.chip)});
+$('#chips').innerHTML='<button type="button" data-chip="r">🕘 Recent</button>'+CH.map((c,i)=>`<button type="button" data-chip="${i}">${esc(c.n)}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.chip==='r')showRecent();else chip(+b.dataset.chip)});
 function chip(i){
-  document.querySelectorAll('#chips button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.chip===String(i)));
   const c=CH[i];
   load('s_'+keyOf(c.q+(c.lang||'')),24*H,()=>ytSearch(c.q,c.lang),c.n);
 }
@@ -1528,8 +1557,16 @@ async function load(key,ttl,fetcher,label){
   try{
     shown=await cached(key,ttl,fetcher);
     $('#rhead').textContent=shown.length?label+(shown.sample?' (sample results: real search works once the YouTube key is added)':''):'No songs found. Try other words.';
-    $('#results').innerHTML=shown.map((x,i)=>`<li><div class="th" style="background-image:url(https://i.ytimg.com/vi/${encodeURIComponent(x.v)}/mqdefault.jpg)"></div><div class="rt"><b>${esc(x.ti)}</b><span>${esc(x.ch||'')}</span></div><div class="ra"><button class="pri" data-now="${i}">Play now</button><button class="nx" data-nx="${i}">Up next</button><button class="rh" data-sv="${i}" aria-label="Save to playlist">🤍</button></div></li>`).join('');
+    drawResults();
   }catch(e){$('#rhead').textContent=e.message}
+}
+function drawResults(){
+    $('#results').innerHTML=shown.map((x,i)=>`<li><div class="th" style="background-image:url(https://i.ytimg.com/vi/${encodeURIComponent(x.v)}/mqdefault.jpg)"></div><div class="rt"><b>${esc(x.ti)}</b><span>${esc(x.ch||'')}</span></div><div class="ra"><button class="pri" data-now="${i}">Play now</button><button class="nx" data-nx="${i}">Up next</button><button class="rh" data-sv="${i}" aria-label="Save to playlist">🤍</button></div></li>`).join('');
+}
+function showRecent(){
+  document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.chip==='r'));
+  shown=recent.slice();$('#rhead').hidden=false;
+  $('#rhead').textContent=shown.length?'🕘 Recently played · tap to play again':'Songs you play will show up here 🎶';drawResults();
 }
 $('#results').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;if(b.dataset.sv!=null){const x=shown[+b.dataset.sv];if(x)openSave(x.v,x.ti);return}const x=shown[+(b.dataset.now??b.dataset.nx)];if(!x)return;
@@ -3594,7 +3631,9 @@ const VIBES=[['💬','Just chat'],['🎵','Music'],['🎮','Games'],['😂','Mem
 const fresh=x=>x&&x.t&&T.now()-x.t<150000;
 function strPeer(){return Object.keys(members).find(k=>k!==uid)||''}
 function lobbyPeople(){return Object.entries(lobby).filter(([k,x])=>k!==uid&&fresh(x)&&!blocked[k]&&!(x.bl&&x.bl[uid]))}
-function renderMeetCount(){const n=lobbyPeople().length;$('#meetcount').textContent=n?`🟢 ${n} ${n===1?'person':'people'} online now · say hi`:'See who’s online and say hi';$('#meetn').textContent=n;$('#meetnl').textContent=n===1?'person online now':'people online now'}
+function meetSub(){const n=lobbyPeople().length;return n?`🟢 ${n} ${n===1?'person':'people'} online now · say hi`:'Meet new people · chat, play & vibe'}
+function renderMeetCount(){const L=lobbyPeople(),n=L.length;$('#meetcount').textContent=n?`${n} online`:'Live now';$('#meetn').textContent=n;$('#meetnl').textContent=n===1?'person online right now':'people online right now';
+  $('#meetavs').innerHTML=L.slice(0,3).map(([k,x])=>avHTML(x)).join('')+(n>3?`<span class="rav more">+${n-3}</span>`:'')}
 function renderMeet(){
   renderMeetCount();if(!meetOpen)return;$('#meetoff').hidden=strOk();document.querySelector('.meetrules').hidden=!strOk();
   $('#meetvibe').innerHTML='<span class="mut">Your vibe:</span>'+VIBES.map(([e,t])=>`<button type="button" class="${e===myVibe?'on':''}" data-vibe="${e}">${e} ${t}</button>`).join('');
@@ -3660,12 +3699,13 @@ function menuItems(){
   const pushOn='Notification' in window&&Notification.permission==='granted';
   const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   if(!R)return [
+    {k:'meet',ic:'🎲',t:'Yaar Roulette',s:meetSub(),hot:1},
     {k:'profile',ic:'👤',t:'My profile',s:profSummary()},
     {k:'newroom',ic:'➕',t:'New room',s:'Start a room and invite your people'},
     {k:'rename',ic:'✏️',t:'Change your name',s:myName?'Currently '+myName:'Set your name'},
     {sep:1},
     {k:'theme',ic:'🌓',t:'Theme',s:themeLabel()},
-    {k:'strangers',ic:'🌍',t:'Invites from strangers',s:strOk()?'On · people in Meet new people can say hi':'Off · you can still invite others',sw:strOk()},
+    {k:'strangers',ic:'🌍',t:'Yaar Roulette invites',s:strOk()?'On · new people can say hi to you':'Off · you can still say hi to others',sw:strOk()},
     {k:'sound',ic:'🔊',t:'Sounds',s:'Chimes for messages, games and wins',sw:!muted()},
     ...(inst?[]:[{k:'install',ic:'📲',t:'Add Yaarana to Home Screen',s:'Opens like an app, full screen'}]),
     {k:'help',ic:'💬',t:'Help & feedback',s:'Send a message to the Yaarana team'},
@@ -3673,13 +3713,14 @@ function menuItems(){
     ...(T.live&&T.auth&&gUser?[{sep:1},{k:'signout',ic:'🚪',t:'Sign out',s:'Removes your rooms list from this device',danger:1}]:[])
   ];
   return [
+    {k:'meet',ic:'🎲',t:'Yaar Roulette',s:meetSub(),hot:1},
     {k:'profile',ic:'👤',t:'My profile',s:profSummary()},
     {k:'invite',ic:'💌',t:'Invite people',s:'Room code '+code},
     {k:'appr',ic:'🔒',t:'Ask before letting people in',s:'New people wait for approval',sw:!!meta.approve},
     {sep:1},
     {k:'notif',ic:'🔔',t:'Notifications',s:pushOn?'On for this device':isIOS&&!standalone?'Add to Home Screen first (iPhone)':'Get alerts for messages and calls',sw:pushOn},
     {k:'theme',ic:'🌓',t:'Theme',s:themeLabel()},
-    {k:'strangers',ic:'🌍',t:'Invites from strangers',s:strOk()?'On · people in Meet new people can say hi':'Off · you can still invite others',sw:strOk()},
+    {k:'strangers',ic:'🌍',t:'Yaar Roulette invites',s:strOk()?'On · new people can say hi to you':'Off · you can still say hi to others',sw:strOk()},
     {k:'sound',ic:'🔊',t:'Sounds',s:'Chimes for messages, games and wins',sw:!muted()},
     ...(inst?[]:[{k:'install',ic:'📲',t:'Add Yaarana to Home Screen',s:'Opens like an app, full screen'}]),
     {sep:1},
@@ -3697,7 +3738,7 @@ function menuItems(){
 function renderMenu(){
   const g=T.live&&T.auth&&T.auth.currentUser&&!T.auth.currentUser.isAnonymous?T.auth.currentUser:null;
   $('#macct').innerHTML=`<span class="rav"${prof.ph?` style="background-image:url(${prof.ph});background-size:cover;color:transparent"`:''}>${esc(((myName||'?').trim()[0]||'?').toUpperCase())}</span><div><b>${esc(myName||'Guest')}</b><small>${g?esc('Signed in · '+(g.email||'Google')):'Guest on this device'}</small></div>`+(T.live&&T.auth?(g?'':`<button class="gbtn" data-m="google">${GSVG}Sign in</button>`):'');
-  $('#mlist').innerHTML=menuItems().map(i=>i.sep?'<div class="msep"></div>':`<button class="mi${i.danger?' danger':''}" data-m="${i.k}"><span class="ic">${i.ic}</span><span class="tx">${esc(i.t)}<small>${esc(i.s)}</small></span>${i.sw!==undefined?`<span class="sw${i.sw?' on':''}"></span>`:''}</button>`).join('');
+  $('#mlist').innerHTML=menuItems().map(i=>i.sep?'<div class="msep"></div>':`<button class="mi${i.danger?' danger':''}${i.hot?' hot':''}" data-m="${i.k}"><span class="ic">${i.ic}</span><span class="tx">${esc(i.t)}<small>${esc(i.s)}</small></span>${i.sw!==undefined?`<span class="sw${i.sw?' on':''}"></span>`:''}</button>`).join('');
 }
 document.body.append($('#menusheet'));
 const openMenu=()=>{leaveArm=0;renderMenu();$('#menusheet').hidden=false};
@@ -3729,6 +3770,7 @@ $('#menusheet').addEventListener('click',async e=>{
   if(k==='help'){close();location.href='mailto:junejainc@gmail.com?subject='+encodeURIComponent('Yaarana feedback')}
   if(k==='google'){close();googleIn()}
   if(k==='newroom'){close();if(R){try{sessionStorage.setItem('yaarana-new','1')}catch(e){}goHome()}else $('#create').click()}
+  if(k==='meet'){close();openMeet();return}
   if(k==='profile'){close();openProfile();return}
   if(k==='rename'){close();$('#join').classList.add('edname');$('#jname').focus()}
   if(k==='signout'){close();googleOut()}
