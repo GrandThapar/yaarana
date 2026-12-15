@@ -217,7 +217,7 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
     <div class="meetvibe" id="meetvibe"></div>
     <ul id="meetlist"></ul>
     <p class="meetoff" id="meetoff" hidden>🙈 You're hidden. Yaar Roulette invites are off, so others can't see you, but you can still say hi. Turn them on in the ☰ menu.</p>
-    <p class="mut meetrules">You're visible here while this screen is open. Be kind 🙏 Never share your number, address or passwords. Anyone can be blocked in one tap.</p>
+    <p class="mut meetrules">While Yaar Roulette invites are on, people can find you whenever Yaarana is open. Be kind 🙏 Never share your number, address or passwords. Anyone can be blocked in one tap.</p>
   </div>
 </div>
 <div class="sheet" id="invsheet" hidden>
@@ -929,6 +929,7 @@ html[data-theme=dark] .meetcard{background:linear-gradient(135deg,#1f3a33,#2a214
 #meetlist .rav{background-position:center}
 
 .meethero{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 10px 10px 12px;margin:12px 0 0;border-radius:18px;border:0;color:#fff!important;background:linear-gradient(120deg,#7c5cff,#c14fd6);box-shadow:0 6px 16px #7c5cff33;font:inherit;cursor:pointer}
+.invmeet{margin:4px 0 2px}
 .mhic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:#ffffff2e}
 .mhtx{flex:1;min-width:0;display:grid;gap:1px}
 .mht{font-size:15.5px;font-weight:900}
@@ -1046,6 +1047,11 @@ html[data-theme=dark] #addlist li.addsec,#addlist li.addsec{background:none!impo
       <div class="linkbox" id="rlink"></div>
       <div class="btns"><a class="wa" id="wa" href="#" target="_blank" rel="noopener">WhatsApp</a><button id="copy">Copy link</button></div>
       <button id="nshare" hidden>More ways to share</button>
+      <button type="button" class="meethero invmeet" id="invmeet" aria-label="Yaar Roulette: meet new people online">
+        <span class="mhic">🎲</span>
+        <span class="mhtx"><b class="mht">No one to invite? Spin!</b><span class="mhlive"><i class="ldot"></i><b class="meetcount2">Live now</b> · meet someone new</span></span>
+        <span class="mhcta">Spin</span>
+      </button>
       <div class="btns"><button id="leave">All rooms</button><button class="pri" id="close">Done</button></div>
     </div>
   </div>
@@ -1137,6 +1143,7 @@ let knockOff=null;
 async function start(){
   R='rooms/'+code;
   $('#jerr').textContent='';
+  setTimeout(()=>{try{lobbyBeat()}catch(e){}},300);
   let sr=null;try{sr=JSON.parse(sessionStorage.getItem('yaarana-sroom')||'null');sessionStorage.removeItem('yaarana-sroom')}catch(e){}
   if(sr&&sr.code!==code)sr=null;if(sr&&sr.role==='host')isNewRoom=true;
   if(!isNewRoom&&!(await canEnter()))return knock();
@@ -3620,7 +3627,7 @@ $('#psave').onclick=()=>{
   myName=n;sset('tp-name',n);$('#jname').value=n;try{setHomeMode()}catch(x){}
   T.set('users/'+uid+'/profile',prof);T.set('pub/'+uid,{n,g:profG,a,ph:profPh||null,t:T.now()});
   if(R)T.update(R+'/members/'+uid,{n});
-  $('#profsheet').hidden=true;const nx=profNext;profNext=null;if(nx)nx();else{try{ctoast('✅ Profile saved')}catch(x){}}};
+  $('#profsheet').hidden=true;try{lobbyBeat()}catch(x){}const nx=profNext;profNext=null;if(nx)nx();else{try{ctoast('✅ Profile saved')}catch(x){}}};
 $('#profclose').onclick=()=>{$('#profsheet').hidden=true;profNext=null};
 async function pullProfile(){try{const v=await T.get('users/'+uid+'/profile');if(v&&(!prof.t||v.t>prof.t)){prof=v;try{localStorage.setItem('yaarana-prof',JSON.stringify(prof))}catch(e){}}}catch(e){}}
 
@@ -3632,7 +3639,7 @@ const fresh=x=>x&&x.t&&T.now()-x.t<150000;
 function strPeer(){return Object.keys(members).find(k=>k!==uid)||''}
 function lobbyPeople(){return Object.entries(lobby).filter(([k,x])=>k!==uid&&fresh(x)&&!blocked[k]&&!(x.bl&&x.bl[uid]))}
 function meetSub(){const n=lobbyPeople().length;return n?`🟢 ${n} ${n===1?'person':'people'} online now · say hi`:'Meet new people · chat, play & vibe'}
-function renderMeetCount(){const L=lobbyPeople(),n=L.length;$('#meetcount').textContent=n?`${n} online`:'Live now';$('#meetn').textContent=n;$('#meetnl').textContent=n===1?'person online right now':'people online right now';
+function renderMeetCount(){const L=lobbyPeople(),n=L.length;$('#meetcount').textContent=n?`${n} online`:'Live now';document.querySelectorAll('.meetcount2').forEach(e=>e.textContent=n?`${n} online`:'Live now');$('#meetn').textContent=n;$('#meetnl').textContent=n===1?'person online right now':'people online right now';
   $('#meetavs').innerHTML=L.slice(0,3).map(([k,x])=>avHTML(x)).join('')+(n>3?`<span class="rav more">+${n-3}</span>`:'')}
 function renderMeet(){
   renderMeetCount();if(!meetOpen)return;$('#meetoff').hidden=strOk();document.querySelector('.meetrules').hidden=!strOk();
@@ -3640,15 +3647,17 @@ function renderMeet(){
   const L=lobbyPeople().sort((a,b)=>b[1].t-a[1].t);
   $('#meetlist').innerHTML=L.length?L.map(([k,x])=>{const s=sent[k];const lbl=s==='p'?'Waiting…':s==='d'?'Not now':'👋 Say hi';return`<li>${avHTML(x)}<b>${esc(String(x.n||'Someone').slice(0,24))}${profTag(x)}<small>${esc(x.v||'💬')} ${esc((VIBES.find(v=>v[0]===x.v)||VIBES[0])[1])}</small></b><button type="button" class="${s?'':'pri'}" data-hi="${esc(k)}" ${s?'disabled':''}>${lbl}</button></li>`}).join(''):'<li class="mempty">No one else is here right now. Stay a bit, or share Yaarana with friends 🌱</li>';
 }
-function lobbyBeat(){if(!meetOpen)return;if(!strOk()){T.remove('lobby/'+uid);return}T.set('lobby/'+uid,{n:myName,v:myVibe,t:T.now(),g:prof.g||null,a:prof.a||null,ph:prof.ph||null,bl:Object.keys(blocked).length?blocked:null})}
+const lobbyLive=()=>strOk()&&!!myName&&profDone()&&ageOk()&&document.visibilityState==='visible';
+let lobbyOnDisc=false;
+function lobbyBeat(){if(!uid)return;if(!(meetOpen||lobbyLive())||!strOk()){T.remove('lobby/'+uid);return}if(!lobbyOnDisc){lobbyOnDisc=true;try{T.onDisc('lobby/'+uid,null)}catch(e){}}T.set('lobby/'+uid,{n:myName,v:myVibe,t:T.now(),g:prof.g||null,a:prof.a||null,ph:prof.ph||null,bl:Object.keys(blocked).length?blocked:null})}
 function openMeet(){
   const n=$('#jname').value.trim().slice(0,24)||myName;if(!n){$('#jerr').textContent='Type your name first';$('#jname').focus();return}
   if(!ageOk()){askAge(openMeet);return}
   if(!profDone()){openProfile(true,openMeet);return}
-  myName=n;sset('tp-name',n);meetOpen=true;$('#meetsheet').hidden=false;lobbyBeat();T.onDisc('lobby/'+uid,null);clearInterval(lobbyHB);lobbyHB=setInterval(lobbyBeat,45000);renderMeet();
+  myName=n;sset('tp-name',n);meetOpen=true;$('#sheet').hidden=true;$('#meetsheet').hidden=false;lobbyBeat();renderMeet();
 }
-function closeMeet(){meetOpen=false;$('#meetsheet').hidden=true;clearInterval(lobbyHB);T.remove('lobby/'+uid)}
-$('#meetbtn').onclick=openMeet;$('#meetclose').onclick=closeMeet;$('#meetsheet').addEventListener('click',e=>{if(e.target.id==='meetsheet')closeMeet()});
+function closeMeet(){meetOpen=false;$('#meetsheet').hidden=true;lobbyBeat()}
+$('#meetbtn').onclick=openMeet;$('#invmeet').onclick=openMeet;$('#meetclose').onclick=closeMeet;$('#meetsheet').addEventListener('click',e=>{if(e.target.id==='meetsheet')closeMeet()});
 $('#meetvibe').addEventListener('click',e=>{const b=e.target.closest('[data-vibe]');if(!b)return;myVibe=b.dataset.vibe;sset('tp-vibe',myVibe);lobbyBeat();renderMeet()});
 $('#meetlist').addEventListener('click',e=>{const b=e.target.closest('[data-hi]');if(!b)return;const to=b.dataset.hi;
   if(Object.values(sent).filter(s=>s==='p').length>=3){b.textContent='Wait for replies first';return}
@@ -3656,14 +3665,14 @@ $('#meetlist').addEventListener('click',e=>{const b=e.target.closest('[data-hi]'
   const un=T.on('inv/'+to+'/'+uid,v=>{if(!v){return}if(v.st==='a'&&v.room){un();sent[to]='a';T.remove('inv/'+to+'/'+uid);goStranger(v.room,'guest',(lobby[to]&&lobby[to].n)||'')}else if(v.st==='d'){un();sent[to]='d';renderMeet()}});
   setTimeout(()=>{if(sent[to]==='p'){sent[to]='d';T.remove('inv/'+to+'/'+uid);try{un()}catch(x){}renderMeet()}},120000)});
 function goStranger(c,role,peerN){try{sessionStorage.setItem('yaarana-sroom',JSON.stringify({code:c,role,peerN}))}catch(e){}
-  if(meetOpen){meetOpen=false;clearInterval(lobbyHB);T.remove('lobby/'+uid)}
+  if(meetOpen){meetOpen=false;$('#meetsheet').hidden=true}
   if(R&&code!==c){location.hash=c;location.reload();return}
   if(myName&&!$('#jname').value)$('#jname').value=myName;isNewRoom=role==='host';code=c;history.replaceState(null,'','#'+c);$('#meetsheet').hidden=true;start()}
 function onInvites(v){
   if(!strOk()){Object.entries(v||{}).forEach(([k,x])=>{if(x&&x.st==='p')T.update('inv/'+uid+'/'+k,{st:'d'})});return}
   const list=Object.entries(v||{}).filter(([k,x])=>x&&x.st==='p'&&fresh(x)&&!blocked[k]&&!invSeen[k]);
   if(!list.length||!$('#invsheet').hidden)return;
-  const[k,x]=list[0];invShow={k,...x};$('#invav').textContent=x.ph?'':ini(x.n);$('#invav').style.backgroundImage=x.ph?`url(${x.ph})`:'';$('#invh').textContent=String(x.n||'Someone').slice(0,24)+(x.a?', '+x.a:'')+' wants to chat 👋';$('#invsub').textContent='Vibe: '+(x.v||'💬')+' '+((VIBES.find(q=>q[0]===x.v)||VIBES[0])[1])+' · a new person from Meet new people';
+  const[k,x]=list[0];invShow={k,...x};$('#invav').textContent=x.ph?'':ini(x.n);$('#invav').style.backgroundImage=x.ph?`url(${x.ph})`:'';$('#invh').textContent=String(x.n||'Someone').slice(0,24)+(x.a?', '+x.a:'')+' wants to chat 👋';$('#invsub').textContent='Vibe: '+(x.v||'💬')+' '+((VIBES.find(q=>q[0]===x.v)||VIBES[0])[1])+' · new yaar from Yaar Roulette 🎲';
   $('#invsheet').hidden=false;try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
 }
 $('#invyes').onclick=()=>{const x=invShow;if(!x)return;$('#invsheet').hidden=true;invSeen[x.k]=1;const c=rid(8).toUpperCase();
@@ -3676,6 +3685,8 @@ function strangerBoot(){
   T.on('users/'+uid+'/blocked',v=>{blocked=v||{};renderMeet()});
   T.on('inv/'+uid,onInvites);
   setInterval(renderMeetCount,30000);
+  lobbyBeat();clearInterval(lobbyHB);lobbyHB=setInterval(lobbyBeat,45000);
+  document.addEventListener('visibilitychange',lobbyBeat);addEventListener('pagehide',()=>{try{T.remove('lobby/'+uid)}catch(e){}});
 }
 
 /* ================= home mode ================= */
