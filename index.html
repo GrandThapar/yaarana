@@ -314,7 +314,7 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
 </style>
   <div id="minibar" hidden><button type="button" class="mbt" id="mbtop" aria-label="Show the player"><span class="mbeq"><i></i><i></i><i></i></span><span class="mbtx"><b id="mbtitle"></b><small id="mbby"></small></span></button><button type="button" class="ib" id="mbpp" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.8l9-6.2a1 1 0 0 0 0-1.6l-9-6.2c-.7-.5-1.6 0-1.6.8z"/></svg></button><button type="button" class="ib" id="mbnx" aria-label="Next song"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6.2v11.6c0 .8.9 1.3 1.6.8l8.2-5.8a1 1 0 0 0 0-1.6L7.6 5.4C6.9 4.9 6 5.4 6 6.2z"/><rect x="16.5" y="5.5" width="2.4" height="13" rx="1.2"/></svg></button></div>
   <section id="player">
-    <div class="in card">
+    <div class="in card"><button type="button" class="maxb" data-fz="v" title="Full screen video" aria-label="Full screen video"><svg class="mxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><svg class="mxo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span class="mxt">Show everything</span></button>
       <div class="vid">
         <div id="yt"></div>
         <div id="vchat" aria-live="polite"></div>
@@ -407,7 +407,7 @@ form.send{display:flex;gap:8px;flex:none;align-items:center}
   </div>
   <main data-tab="chat" id="main">
     <section class="panel card" id="cpanel">
-      <h2>Chat</h2>
+      <h2>Chat</h2><button type="button" class="maxb" data-fz="c" title="Full screen chat" aria-label="Full screen chat"><svg class="mxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><svg class="mxo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span class="mxt">Show everything</span></button>
       <div class="pushbar" id="pushbar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span id="pushtx"></span><button id="pushon" class="pri">Turn on</button><button id="pushx" aria-label="Dismiss">✕</button></div>
       <div class="daily" id="daily" hidden>
         <div class="dtop" id="dtop"><span class="dl">Today's question · <span id="dstate"></span></span><button id="streak" class="streak">🔥</button></div>
@@ -747,8 +747,43 @@ html[data-theme=dark] .sob{background:#2a2138}
   .gscroll.side2>#gfoot{grid-column:2;grid-row:2/span 3;flex-direction:column;flex-wrap:nowrap;margin:0;gap:8px;align-self:start}
   .gscroll.side2>#gfoot button{width:100%;white-space:normal;min-height:38px;padding:4px 8px;font-size:13.5px;border-radius:14px}
 }
+.maxb{display:none}
+@media(min-width:821px) and (min-height:521px){
+  #player .in,#cpanel,#gpanel{position:relative}
+  .maxb{display:inline-flex;align-items:center;gap:6px;position:absolute;top:12px;right:12px;z-index:5;min-height:0;height:38px;min-width:38px;padding:0 10px;border-radius:999px;justify-content:center;background:var(--card,#fff);color:var(--ink2);box-shadow:inset 0 0 0 1.5px var(--line),0 2px 8px #0000000f;font-size:13.5px;font-weight:800}
+  .maxb svg{width:18px;height:18px;flex:none}.maxb .mxo,.maxb .mxt{display:none}
+  .maxb:hover{color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+  #player .maxb{top:18px;right:18px}
+  #player #mtitle,#player .now{margin-right:46px}
+  #gpanel.has:not(.pick) #gname{margin-right:50px}
+  body.fz-p #gpanel.has:not(.pick) #gname{margin-right:190px}
+  body.fz-p #gpanel.pick .gscroll>h2{margin-right:190px}
+  body.fz .maxb.on{background:#0ea887;color:#fff;box-shadow:0 4px 14px #0ea88755;padding:0 14px}
+  body.fz .maxb.on .mxi{display:none}body.fz .maxb.on .mxo,body.fz .maxb.on .mxt{display:inline}
+  body.fz .maxb:not(.on){display:none}
+  /* full-screen video */
+  body.fz-v main{display:none!important}
+  body.fz-v #player{flex:1;max-width:none;padding:12px 16px 16px;min-height:0;display:flex}
+  body.fz-v #player .in{flex:1;grid-template-columns:minmax(0,1fr) 300px;align-items:stretch}
+  body.fz-v #player .vid{height:auto!important;max-height:none!important;aspect-ratio:auto!important;min-height:200px}
+  body.fz-v #player .in>div:last-child{align-self:center}
+  /* full-screen chat or game: one panel, music carries on in a small player on the right */
+  body.fz-c main,body.fz-p main{grid-template-columns:minmax(0,1fr)!important;max-width:none;padding-right:16px}
+  body.fz-c #gpanel,body.fz-p #cpanel{display:none!important}
+  body.fz-c #player,body.fz-p #player{display:none}
+  body.fz-c.hasong #player,body.fz-p.hasong #player{display:block;position:fixed;right:16px;bottom:16px;width:340px;padding:0;z-index:8;margin:0}
+  body.fz-c.hasong #player .in,body.fz-p.hasong #player .in{grid-template-columns:1fr!important;gap:6px;padding:8px;box-shadow:0 10px 34px #0003}
+  body.fz-c.hasong #player .vid,body.fz-p.hasong #player .vid{height:200px!important;min-height:200px;max-height:none;aspect-ratio:auto!important}
+  body.fz-c.hasong #player #mby,body.fz-p.hasong #player #mby,body.fz-c.hasong #player .now,body.fz-p.hasong #player .now,body.fz-c.hasong #player .pills,body.fz-p.hasong #player .pills,body.fz-c.hasong #player .times,body.fz-p.hasong #player .times,body.fz-c.hasong #player #prog,body.fz-p.hasong #player #prog,body.fz-c.hasong #player .maxb,body.fz-p.hasong #player .maxb{display:none!important}
+  body.fz-c.hasong #player #mtitle,body.fz-p.hasong #player #mtitle{font-size:14px;-webkit-line-clamp:1;margin:0 4px}
+  body.fz-c.hasong #player .ctl,body.fz-p.hasong #player .ctl{margin:2px 0;gap:8px}body.fz-c.hasong #pp,body.fz-p.hasong #pp{width:44px;height:44px}
+  body.fz-c.hasong main{padding-right:372px}
+  body.fz-p.hasong main{padding-right:372px}
+  body.fz-c #cpanel{max-width:980px;width:100%;justify-self:center}
+}
 </style>
     <section class="panel card" id="gpanel">
+      <button type="button" class="maxb" data-fz="p" title="Full screen game" aria-label="Full screen game"><svg class="mxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><svg class="mxo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span class="mxt">Show everything</span></button>
       <button type="button" id="gname" aria-label="Change game"><span class="gni"></span><b class="gnn"></b><span class="gnc">Pick game</span></button>
       <button type="button" id="gbig" aria-label="Make the game bigger"><svg class="gbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><svg class="gbo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></button>
       <div class="gscroll" id="gscroll">
@@ -1392,6 +1427,13 @@ function renderChat(){
   if(atBottom||firstChat||justSent){box.scrollTop=box.scrollHeight;firstChat=false;justSent=false}
   loadImgs();
 }
+/* ================= full-screen one part (laptop) ================= */
+function setFz(k){const b=document.body,cur=['v','c','p'].find(x=>b.classList.contains('fz-'+x));const nk=cur===k?'':k;
+  b.classList.remove('fz','fz-v','fz-c','fz-p');document.querySelectorAll('.maxb').forEach(x=>x.classList.toggle('on',!!nk&&x.dataset.fz===nk));
+  if(nk){b.classList.add('fz','fz-'+nk);if(nk==='c'){const m=$('#msgs');setTimeout(()=>m.scrollTop=m.scrollHeight,50)}}
+  [60,300].forEach(t=>setTimeout(()=>{try{fitBoard();if(game&&game.type==='crm')crDraw()}catch(e){}},t))}
+document.addEventListener('click',e=>{const b=e.target.closest('.maxb');if(b){e.stopPropagation();setFz(b.dataset.fz)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('fz')&&!document.querySelector('.sheet:not([hidden])'))setFz('')});
 /* ================= photos ================= */
 const imgCache={},imgLoading={},imgGone={};let imgViews={},voT=null;
 function expireImg(id){if(imgGone[id]||!R)return;imgGone[id]=1;delete imgCache[id];T.remove(R+'/img/'+id).catch(()=>{})}
@@ -1603,7 +1645,7 @@ $('#mbtop').onclick=()=>{scrollTo({top:0,behavior:'smooth'})};
  setAH();addEventListener('resize',setAH);addEventListener('orientationchange',rot);try{screen.orientation.addEventListener('change',rot)}catch(e){}
  setHH();addEventListener('resize',setHH);
  try{new IntersectionObserver(es=>{for(const e of es){playerSeen=e.isIntersecting;renderMini2()}},{threshold:0.15}).observe(document.querySelector('#player .vid'))}catch(e){}}
-function renderMusic(){try{renderPL()}catch(e){}
+function renderMusic(){try{renderPL()}catch(e){}document.body.classList.toggle('hasong',!!M);
   $('#empty').hidden=!!M&&ytReady;
   $('#pbox').hidden=!M;
   renderMini2();
