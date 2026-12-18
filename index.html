@@ -11,6 +11,7 @@ history.replaceState(null,'',location.pathname+(/^[A-Za-z0-9]{3,12}$/.test(rest)
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f8fbfa">
+<meta name="color-scheme" content="only light">
 <title>Tizzy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +22,7 @@ history.replaceState(null,'',location.pathname+(/^[A-Za-z0-9]{3,12}$/.test(rest)
 <link rel="manifest" href="manifest.json">
 <style>
 #vtog{display:none}
-:root{color-scheme:light;--bg:#fdf7f6;--card:#ffffff;--ink:#2b1838;--ink2:#5e4a6b;--mut:#9b8aa6;--line:#efe3ee;--acc:#f8655a;--acc2:#ff9a62;--sup:#8457f2;--plum:#4a1d6e;--lil:#f3eefe;--blush:#fff2ec;--sun:#ffb547;--ok:#20c08a;
+:root{color-scheme:only light;--bg:#fdf7f6;--card:#ffffff;--ink:#2b1838;--ink2:#5e4a6b;--mut:#9b8aa6;--line:#efe3ee;--acc:#f8655a;--acc2:#ff9a62;--sup:#8457f2;--plum:#4a1d6e;--lil:#f3eefe;--blush:#fff2ec;--sun:#ffb547;--ok:#20c08a;
 --grad:linear-gradient(135deg,#ff9f62 0%,#ff7272 42%,#9a62f5 100%);--sh1:0 1px 2px #2a10300a,0 4px 14px #2a10300d;--sh2:0 2px 6px #2a10300d,0 18px 40px #f8655a1f;--glow:0 6px 18px #d46aa04d;--r:24px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 input,textarea,select{font-size:max(16px,1em)}
@@ -109,7 +110,7 @@ html[data-theme=dark] .lbar .lnote{color:#cdbfe0}
 (function(){var t='light';try{t=localStorage.getItem('yaarana-theme')||'light'}catch(e){}
 var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
 document.documentElement.dataset.theme=d?'dark':'light';
-var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f':'#f8fbfa';})();
+var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f':'#f8fbfa';var c=document.querySelector('meta[name=color-scheme]');if(c)c.content=d?'dark':'only light';})();
 </script>
 </head>
 <body>
@@ -727,8 +728,8 @@ html[data-theme=dark] .sob{background:#2a2138}
   body.gbig main[data-tab=play] #gpanel.has:not(.pick) .gscroll{flex:1 1 auto}
   body.gbig main[data-tab=play] #gpanel.has:not(.pick) .gchat{flex:0 0 auto;height:150px}
   body.gbig #app>main{padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important}
-  main[data-tab=play] #gpanel.has:not(.pick) .gscroll{flex:0 1 auto}
-  main[data-tab=play] #gpanel.has:not(.pick) .gchat{flex:1 1 0;height:auto;min-height:0}
+  main[data-tab=play] #gpanel.has:not(.pick) .gscroll{flex:1 1 auto}
+  main[data-tab=play] #gpanel.has:not(.pick) .gchat{flex:0 0 auto;height:clamp(76px,16%,130px);min-height:0}
   body.gbig main[data-tab=play] #gstat{font-size:15px;margin:2px 0 6px}
   body.gbig #gbig{background:linear-gradient(135deg,#ff9f62,#a66cff);color:#fff;box-shadow:0 6px 16px #a66cff55}
   main[data-tab=play] .gfoot{margin:8px -16px 0;padding:0 16px 2px;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}main[data-tab=play] .gfoot::-webkit-scrollbar{display:none}main[data-tab=play] .gfoot button{flex:none;white-space:nowrap}
@@ -1739,6 +1740,7 @@ function setPane(k,on){
 $('#mopen').onclick=()=>{$('#mdot').hidden=true;setTab('chat')};
 setPane('chat',true);document.body.classList.remove('gmin');
 $('#gtog').onclick=()=>setPane('game',document.body.classList.contains('gmin'));
+let autoMinAt=0;
 $('#vtog').onclick=e=>{e.stopPropagation();const m=!document.body.classList.contains('vmin');document.body.classList.toggle('vmin',m);
   $('#vtog').setAttribute('aria-label',m?'Show video':'Minimise video');
   if(m&&M&&M.pl)ctoast('🎧 Song paused for you only. Tap ⌄ or ▶ to bring the video back');
@@ -2246,7 +2248,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.active
 function renderGame(){
   const g=game,B=$('#gboard'),F=$('#gfoot');
   document.querySelectorAll('#picks button').forEach(b=>b.classList.toggle('on',!!g&&b.dataset.g===g.type));
-  $('#gpanel').classList.toggle('has',!!(g&&g.type));if(document.body.classList.contains('gon')!==!!(g&&g.type)){document.body.classList.toggle('gon',!!(g&&g.type));setTimeout(fitBoard,60)}{const m=g&&GMETA[g.type];if(m){$('#gname .gni').textContent=m.i;$('#gname .gnn').textContent=m.n}}{const s2=!!g&&(!$('#gchat').classList.contains('off')&&!document.body.classList.contains('gbig'))&&!$('#gpanel').classList.contains('pick')&&['tp','uno'].includes(g.type)&&!!g.started;$('#gscroll').classList.toggle('side2',s2)}
+  $('#gpanel').classList.toggle('has',!!(g&&g.type));try{if(g&&g.type&&g.at&&narrow()&&tab==='play'&&!$('#gpanel').classList.contains('pick')&&!document.body.classList.contains('vmin')&&autoMinAt!==g.at){autoMinAt=g.at;$('#vtog').click()}}catch(e){}if(document.body.classList.contains('gon')!==!!(g&&g.type)){document.body.classList.toggle('gon',!!(g&&g.type));setTimeout(fitBoard,60)}{const m=g&&GMETA[g.type];if(m){$('#gname .gni').textContent=m.i;$('#gname .gnn').textContent=m.n}}{const s2=!!g&&(!$('#gchat').classList.contains('off')&&!document.body.classList.contains('gbig'))&&!$('#gpanel').classList.contains('pick')&&['tp','uno'].includes(g.type)&&!!g.started;$('#gscroll').classList.toggle('side2',s2)}
   $('#gscroll').classList.toggle('side',!!g&&(!$('#gchat').classList.contains('off')&&!document.body.classList.contains('gbig'))&&!$('#gpanel').classList.contains('pick')&&(['chess','ttt','c4','wall','crm','crk'].includes(g.type)||(g.type==='ludo'&&g.started)));{const on=document.querySelector('#picks button.on');if(on&&narrow()){const p=$('#picks');if(on.offsetLeft<p.scrollLeft||on.offsetLeft>p.scrollLeft+p.clientWidth-60)p.scrollLeft=on.offsetLeft-20}}
   if(!g||!g.type){B.innerHTML='';F.innerHTML='';$('#gstat').textContent='Pick a game to start';return}
   let foot='<button data-act="new">New game</button>';
@@ -4319,7 +4321,7 @@ let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 let leaveArm=0;
 function themePref(){try{return localStorage.getItem('yaarana-theme')||'light'}catch(e){return'light'}}
 function themeLabel(){return{light:'Light ☀️ · tap to switch',dark:'Dark 🌙 · tap to switch',auto:'Auto 🌓 · follows your phone'}[themePref()]}
-function applyTheme(){const t=themePref(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f':'#f8fbfa'}
+function applyTheme(){const t=themePref(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17121f':'#f8fbfa';const c=document.querySelector('meta[name=color-scheme]');if(c)c.content=d?'dark':'only light'}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 function menuItems(){
   const pushOn='Notification' in window&&Notification.permission==='granted';
