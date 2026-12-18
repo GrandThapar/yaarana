@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.gotizzy.app",
+        "sha256_cert_fingerprints": ["1F:ED:F5:DA:3A:EF:9E:49:37:ED:D9:CF:DD:4F:8C:44:40:96:BF:8C:FD:88:CA:F6:FB:66:D7:1A:FA:30:F6:1D"]
+      }
+    }]
