@@ -1,4 +1,4 @@
-// Shows Yaarana notifications when the app is closed or in the background.
+// Shows Tizzy notifications when the app is closed or in the background.
 importScripts('config.js');
 importScripts(
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
