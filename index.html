@@ -892,6 +892,7 @@ html[data-theme=dark] .sob{background:#213833}
     <section class="panel card" id="gpanel">
       <button type="button" class="maxb" data-fz="p" title="Full screen game" aria-label="Full screen game"><svg class="mxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><svg class="mxo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span class="mxt">Show everything</span></button>
       <button type="button" id="gname" aria-label="Change game"><span class="gni"></span><b class="gnn"></b><span class="gnc">Pick game</span></button>
+      <button type="button" id="gbgm" aria-label="Game music on or off">🎵</button>
       <button type="button" id="gbig" aria-label="Make the game bigger"><svg class="gbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><svg class="gbo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></button>
       <div class="gscroll" id="gscroll">
       <h2>Play</h2>
@@ -2332,7 +2333,7 @@ function renderGame(){
     B.insertAdjacentHTML('afterbegin',`<div class="needyaar"><div class="nyi">👋</div><div class="nyt"><b>${esc(mm.n)} needs ${mm.p==='2'?'2 people':'at least 2 people'}</b><span>Invite a friend to play with you. You can start now; they'll catch up when they join.</span></div><div class="nyb"><button class="pri" data-act="invite">Invite a friend</button><button data-act="meetg">⚡ Match</button></div></div>`);
     const st=$('#gstat');if(/Revealing|Waiting for/.test(st.textContent))st.textContent='Waiting for a friend to join 👋'}}
   F.innerHTML=scardHTML(g)+foot+(narrow()?'':'<button class="gswitch" data-act="switch">🎮 Play other games</button>');
-  botTick();g2Tick();fitBoard();
+  botTick();g2Tick();fitBoard();try{bgmUpdate()}catch(e){}
 }
 $('#gboard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.act==='invite'){$('#invite').click();return}if(b.dataset.act==='meetg'){try{openMeet()}catch(x){}return}if(b.dataset.i!=null)move(+b.dataset.i);if(b.dataset.c!=null)pick(b.dataset.c)});
 $('#gfoot').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.act;if(!a||!game)return;
@@ -2511,6 +2512,34 @@ function gtsRender(g,B){
   return (!rev&&Object.keys(ans).length?'<button data-x="greveal">Reveal now</button>':'')+(rev?'<button class="pri" data-x="gnext">Next song</button>':'')+'<button data-act="new">Restart</button>';
 }
 
+
+/* ================= game background music (generated, royalty-free) ================= */
+const BGM={ctx:null,master:null,lp:null,timer:0,next:0,step:0,bar:0,on:false,noise:null};
+const bgmPref=()=>{try{return localStorage.getItem('tizzy-bgm')!=='0'}catch(e){return true}};
+const mtf=m=>440*Math.pow(2,(m-69)/12);
+const BCH=[[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,65]],BROOT=[45,41,36,43],BPENT=[69,72,74,76,79,81,84];
+function bgmInit(){if(BGM.ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  try{const c=BGM.ctx=(typeof actx!=='undefined'&&actx)||new AC();BGM.master=c.createGain();BGM.master.gain.value=0;BGM.lp=c.createBiquadFilter();BGM.lp.type='lowpass';BGM.lp.frequency.value=2600;BGM.lp.connect(BGM.master).connect(c.destination);
+    const nb=c.createBuffer(1,c.sampleRate*.2,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;BGM.noise=nb;return true}catch(e){return false}}
+function bgmTone(f,t,dur,vol,type,atk){const c=BGM.ctx,o=c.createOscillator(),g=c.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(atk||.01));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(BGM.lp);o.start(t);o.stop(t+dur+.05)}
+function bgmKick(t){const c=BGM.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g).connect(BGM.master);o.start(t);o.stop(t+.32)}
+function bgmHat(t,v){const c=BGM.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=BGM.noise;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);s.connect(f).connect(g).connect(BGM.master);s.start(t);s.stop(t+.08)}
+function bgmStep(t){const st=BGM.step%16,ci=BGM.bar%4,sx=60/86/4;
+  if(st===0){BCH[ci].forEach(m=>bgmTone(mtf(m),t,sx*16,.018,'triangle',.35));bgmTone(mtf(BCH[ci][0]+12),t,sx*16,.006,'sine',.5)}
+  if(st===0||st===10)bgmTone(mtf(BROOT[ci]),t,sx*5,.075,'sine',.02);if(st===7)bgmTone(mtf(BROOT[ci]+7),t,sx*3,.05,'sine',.02);
+  if(st===0||st===8)bgmKick(t);if(st%4===2)bgmHat(t,.022);if(st===4||st===12)bgmHat(t,.012);
+  if([3,6,11,14].includes(st)&&Math.random()<.7){const n=BPENT[Math.floor(Math.random()*BPENT.length)];bgmTone(mtf(n),t,.45,.026,'triangle',.005)}
+  BGM.step++;if(BGM.step%16===0)BGM.bar++}
+function bgmTick(){const c=BGM.ctx;if(!c)return;const sx=60/86/4;while(BGM.next<c.currentTime+.18){bgmStep(BGM.next);BGM.next+=sx}}
+function bgmWant(){try{const call=!$('#callui').hidden,song=!!(M&&M.pl&&!meOff);return !!(game&&game.type)&&tab==='play'&&!song&&!call&&!muted()&&bgmPref()&&document.visibilityState==='visible'&&!!R}catch(e){return false}}
+function bgmUpdate(){const want=bgmWant();$('#gbgm').classList.toggle('off',!bgmPref());$('#gbgm').hidden=!(game&&game.type)||muted();
+  if(want&&!BGM.on){if(!bgmInit())return;const c=BGM.ctx;if(c.state==='suspended'){c.resume().catch(()=>{})}BGM.on=true;BGM.next=c.currentTime+.08;BGM.step=0;clearInterval(BGM.timer);BGM.timer=setInterval(bgmTick,40);
+    BGM.master.gain.cancelScheduledValues(c.currentTime);BGM.master.gain.setTargetAtTime(.55,c.currentTime,.6)}
+  else if(!want&&BGM.on){BGM.on=false;const c=BGM.ctx;BGM.master.gain.cancelScheduledValues(c.currentTime);BGM.master.gain.setTargetAtTime(0,c.currentTime,.25);const tm=BGM.timer;setTimeout(()=>{if(!BGM.on)clearInterval(tm)},900)}}
+$('#gbgm').onclick=e=>{e.stopPropagation();const on=!bgmPref();try{localStorage.setItem('tizzy-bgm',on?'1':'0')}catch(x){}ctoast(on?'🎵 Game music on':'🔇 Game music off');bgmUpdate()};
+addEventListener('pointerdown',()=>{try{if(BGM.ctx&&BGM.ctx.state==='suspended')BGM.ctx.resume();bgmUpdate()}catch(e){}},true);
+document.addEventListener('visibilitychange',()=>{try{bgmUpdate()}catch(e){}});
+setInterval(()=>{try{bgmUpdate()}catch(e){}},1500);
 /* ================= Emoji Movie ================= */
 const EMJ=[['🔥🐎🤠🤠🏜️','Sholay'],['🏏🌧️👑💰','Lagaan'],['3️⃣🤪🎓','3 Idiots'],['❤️👰🚆🌻','DDLJ'],['😊😢👨‍👩‍👦🏰','Kabhi Khushi Kabhie Gham'],
 ['🤼‍♀️👧👧🥇','Dangal'],['👽📻🙏❓','PK'],['⭐🌍👦🎨','Taare Zameen Par'],['🚂🌴🌶️💃','Chennai Express'],['🙋‍♂️🇮🇳👻⌚','Mr. India'],
@@ -4666,6 +4695,12 @@ html[data-theme=dark] .profbox.wiz .pstep input{box-shadow:inset 0 0 0 2px #eaf6
 .invappr{padding:10px 12px!important;border-radius:16px}.invappr b{font-size:14px}.invappr small{font-size:12px}
 .invmlink{background:none!important;box-shadow:none!important;color:#3d4d49;font-size:14px;font-weight:600;min-height:40px;padding:0;text-align:center}.invmlink b{color:#0b8f72}
 html[data-theme=dark] .invcode{background:#13201d;box-shadow:inset 0 0 0 1.5px #24352f}html[data-theme=dark] .invsub,html[data-theme=dark] .invmlink{color:#a9b8b4}
+#gbgm{flex:none;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font-size:20px;background:#fff!important;box-shadow:inset 0 0 0 1.5px #dcefe8!important}
+#gbgm.off{filter:grayscale(1);opacity:.55}#gbgm.off::after{content:'';position:absolute;width:26px;height:2.5px;background:#c0392b;transform:rotate(-40deg);border-radius:2px}#gbgm{position:relative;display:grid;place-items:center}
+html[data-theme=dark] #gbgm{background:#16241f!important;box-shadow:inset 0 0 0 1.5px #24352f!important}
+#gbgm{position:absolute!important;z-index:3;width:40px!important;height:40px!important;top:8px;right:58px}
+@media(max-width:820px),(orientation:landscape) and (max-height:520px){main[data-tab=play] #gpanel.has:not(.pick) #gname{right:106px!important}}
+#gpanel.pick #gbgm,#gpanel:not(.has) #gbgm{display:none!important}
 </style>
 
 </body>
