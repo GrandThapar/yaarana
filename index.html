@@ -2317,11 +2317,16 @@ function renderGame(){
     foot='<button data-act="pass">Pass (new letter)</button><button data-act="new">Restart</button>';
     $('#antf').addEventListener('submit',e=>{e.preventDefault();antPlay($('#antin').value)});
   }
+  {const mm=GMETA[g.type];if(mm&&!mm.b&&/^2/.test(mm.p||'')&&onlineIds().filter(k=>!isBot(k)).length<2&&g.phase!=='done'){
+    B.insertAdjacentHTML('afterbegin',`<div class="needyaar"><div class="nyi">👋</div><div class="nyt"><b>${esc(mm.n)} needs ${mm.p==='2'?'2 people':'at least 2 people'}</b><span>Invite a friend to play with you. You can start now; they'll catch up when they join.</span></div><div class="nyb"><button class="pri" data-act="invite">Invite a friend</button><button data-act="meetg">⚡ Match</button></div></div>`);
+    const st=$('#gstat');if(/Revealing|Waiting for/.test(st.textContent))st.textContent='Waiting for a friend to join 👋'}}
   F.innerHTML=scardHTML(g)+foot+(narrow()?'':'<button class="gswitch" data-act="switch">🎮 Play other games</button>');
   botTick();g2Tick();fitBoard();
 }
-$('#gboard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.i!=null)move(+b.dataset.i);if(b.dataset.c!=null)pick(b.dataset.c)});
+$('#gboard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.act==='invite'){$('#invite').click();return}if(b.dataset.act==='meetg'){try{openMeet()}catch(x){}return}if(b.dataset.i!=null)move(+b.dataset.i);if(b.dataset.c!=null)pick(b.dataset.c)});
 $('#gfoot').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.act;if(!a||!game)return;
+  if(a==='invite'){$('#invite').click();return}
+  if(a==='meetg'){try{openMeet()}catch(e){}return}
   if(a==='switch'){$('#gpanel').classList.toggle('pick');renderGame();$('#gscroll').scrollTop=0;return}
   if(a==='new')startGame(game.type,false);
   if(a==='lstart')ludoStart();
@@ -4343,7 +4348,7 @@ function menuItems(){
     ...(inst?[]:[{k:'install',ic:'📲',t:'Add Tizzy to Home Screen',s:'Opens like an app, full screen'}])];
   const more=[{sec:'More'},{k:'help',ic:'💬',t:'Help & feedback',s:'Send a message to the Tizzy team'},{k:'legal',ic:'📄',t:'Privacy & terms',s:'How we handle your data, and the rules'}];
   if(!R)return [
-    {tiles:[{k:'newroom',ic:'➕',t:'New room'},{k:'join',ic:'🔗',t:'Join a room'},{k:'profile',ic:'👤',t:'My profile'}]},
+    {tiles:[{k:'newroom',ic:'➕',t:'New room',s:'Start a fresh one',hot:1},{k:'join',ic:'🔗',t:'Join a room',s:'Enter a code'},{k:'profile',ic:'👤',t:'My profile',s:'Name & photo'}]},
     {k:'meet',ic:'⚡',t:'Tizzy Match',s:meetSub(),hot:1},
     {sec:'You'},
     {k:'profile',ic:'👤',t:'My profile',s:profSummary()},
@@ -4352,7 +4357,7 @@ function menuItems(){
     ...(T.live&&T.auth&&gUser?[{sep:1},{k:'signout',ic:'🚪',t:'Sign out',s:'Removes your rooms list from this device',danger:1}]:[])
   ];
   return [
-    {tiles:[{k:'rooms',ic:'🏠',t:'All rooms'},{k:'newroom',ic:'➕',t:'New room'},{k:'invite',ic:'💌',t:'Invite'}]},
+    {tiles:[{k:'invite',ic:'💌',t:'Invite friends',s:'Add people here',hot:1},{k:'rooms',ic:'🏠',t:'All rooms',s:'Go to your chats'},{k:'newroom',ic:'➕',t:'New room',s:'Start a fresh one'}]},
     {k:'meet',ic:'⚡',t:'Tizzy Match',s:meetSub(),hot:1},
     {sec:'This room · '+code},
     {k:'appr',ic:'🔒',t:'Ask before letting people in',s:'New people wait for approval',sw:!!meta.approve},
@@ -4368,7 +4373,7 @@ function menuItems(){
 function renderMenu(){
   const g=T.live&&T.auth&&T.auth.currentUser&&!T.auth.currentUser.isAnonymous?T.auth.currentUser:null;
   $('#macct').innerHTML=`<span class="rav"${prof.ph?` style="background-image:url(${prof.ph});background-size:cover;color:transparent"`:''}>${esc(((myName||'?').trim()[0]||'?').toUpperCase())}</span><div><b>${esc(myName||'Guest')}</b><small>${g?esc('Signed in · '+(g.email||'Google')):'Guest on this device'}</small></div>`+(T.live&&T.auth?(g?'':`<button class="gbtn" data-m="google">${GSVG}Sign in</button>`):'');
-  $('#mlist').innerHTML=menuItems().map(i=>i.tiles?`<div class="mtiles">${i.tiles.map(t=>`<button class="mtile${t.hot?' hot':''}" data-m="${t.k}"><span>${t.ic}</span>${esc(t.t)}</button>`).join('')}</div>`:i.sec?`<div class="msec">${esc(i.sec)}</div>`:i.sep?'<div class="msep"></div>':`<button class="mi${i.danger?' danger':''}${i.hot?' hot':''}" data-m="${i.k}"><span class="ic">${i.ic}</span><span class="tx">${esc(i.t)}<small>${esc(i.s)}</small></span>${i.sw!==undefined?`<span class="sw${i.sw?' on':''}"></span>`:''}</button>`).join('');
+  $('#mlist').innerHTML=menuItems().map(i=>i.tiles?`<div class="mtiles">${i.tiles.map(t=>`<button class="mtile${t.hot?' hot':''}" data-m="${t.k}"><span>${t.ic}</span><b>${esc(t.t)}</b>${t.s?`<small>${esc(t.s)}</small>`:''}</button>`).join('')}</div>`:i.sec?`<div class="msec">${esc(i.sec)}</div>`:i.sep?'<div class="msep"></div>':`<button class="mi${i.danger?' danger':''}${i.hot?' hot':''}" data-m="${i.k}"><span class="ic">${i.ic}</span><span class="tx">${esc(i.t)}<small>${esc(i.s)}</small></span>${i.sw!==undefined?`<span class="sw${i.sw?' on':''}"></span>`:''}</button>`).join('');
 }
 document.body.append($('#menusheet'));
 const openMenu=()=>{leaveArm=0;renderMenu();$('#menusheet').hidden=false};
@@ -4508,6 +4513,19 @@ html[data-theme=light] .picks .gcard[data-g=emj]{background:#14C9A0!important;bo
 html[data-theme=light] .meethero{background:linear-gradient(135deg,#14C9A0,#3fd9b5)!important;box-shadow:0 10px 24px #14C9A044!important}
 html[data-theme=light] #gbig{background:#14C9A0!important;color:#fff!important}
 html[data-theme=light] .micbtn,html[data-theme=light] #sendf .sendbtn,html[data-theme=light] #mchat .send button:last-child{background:#14C9A0!important;color:#fff!important}
+.needyaar{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:14px;margin:0 0 12px;border-radius:20px;background:#fff;box-shadow:0 6px 18px #14c9a022,inset 0 0 0 2px #14c9a0}
+.needyaar .nyi{font-size:30px;grid-row:span 2}.needyaar .nyt{display:grid;gap:2px}.needyaar .nyt b{font-size:16px;color:#10221e}.needyaar .nyt span{font-size:13px;color:#5b6b67;line-height:1.35}
+.needyaar .nyb{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}.needyaar .nyb button{flex:1;min-height:42px;font-weight:800}
+html[data-theme=dark] .needyaar{background:#1c2a27}html[data-theme=dark] .needyaar .nyt b{color:#fff}
+.mtiles{gap:10px!important}
+.mtile{min-height:112px!important;padding:12px 6px 10px!important;gap:5px!important;align-content:start;text-align:center;background:#fff!important;box-shadow:0 4px 14px #10221e0d,inset 0 0 0 1.5px #dcefe8!important}
+.mtile span{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#e3f8f0;font-size:22px!important}
+.mtile b{font-size:14px;font-weight:800;color:#10221e;line-height:1.15}
+.mtile small{font-size:11.5px;font-weight:600;color:#5b6b67;line-height:1.2}
+.mtile.hot{background:#14C9A0!important;box-shadow:0 8px 20px #14c9a055!important}
+.mtile.hot span{background:#ffffff33}.mtile.hot b,.mtile.hot small{color:#fff!important}
+html[data-theme=dark] .mtile{background:#1c2a27!important;box-shadow:inset 0 0 0 1.5px #2d4540!important}html[data-theme=dark] .mtile b{color:#fff}html[data-theme=dark] .mtile small{color:#a9b8b4}html[data-theme=dark] .mtile span{background:#14c9a022}
+html[data-theme=dark] .mtile.hot{background:#14C9A0!important}
 </style>
 
 </body>
