@@ -283,18 +283,32 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
   </div>
 <div class="sheet" id="profsheet" hidden>
   <div role="dialog" aria-modal="true" aria-labelledby="profh" class="profbox">
+    <div class="pwtop"><button type="button" id="pwback" aria-label="Back">‹</button><div class="pwbar"><i id="pwfill"></i></div></div>
     <div class="shead"><h3 id="profh">My profile</h3><button type="button" id="profclose">Close</button></div>
     <p class="mut profnote" id="profwhy" hidden>Complete your profile to meet new people 🌍</p>
-    <div class="pverify" id="pverify"></div>
-    <div class="pphoto"><label class="phwrap" for="pfile"><span id="pimg">?</span><i>📷</i></label><input type="file" id="pfile" accept="image/*,.heic,.heif" hidden><div><b>Photo</b><small>Optional</small><button type="button" id="prmphoto" hidden>Remove photo</button></div></div>
-    <label for="pname">Name</label><input type="text" id="pname" maxlength="24" autocomplete="name" placeholder="What should people call you?">
-    <label>Gender</label><div class="pseg" id="pgender"><button type="button" data-g="m">Male</button><button type="button" data-g="f">Female</button><button type="button" data-g="o">Other</button><button type="button" data-g="x">Prefer not to say</button></div>
-    <label for="page">Age</label><input type="number" id="page" min="18" max="99" inputmode="numeric" placeholder="18+">
-    <label for="pbio">About you <span class="mut">(2–3 lines, optional)</span></label><textarea id="pbio" maxlength="120" rows="3" placeholder="Chai lover ☕ weekend cricketer, always up for a game of Ludo 🎲"></textarea><small class="pcnt" id="pbioc">0/120</small>
-    <label>Things you love <span class="mut">(pick up to 3)</span></label><div class="plikes" id="plikes"></div>
-    <label for="pmob">Mobile <span class="mut">(optional)</span></label><input type="tel" id="pmob" maxlength="15" autocomplete="tel" inputmode="tel" placeholder="10-digit number">
+    <div class="pstep" data-s="verify"><h2 class="pwh">Verify it’s really you</h2><p class="pws">One tap with Google keeps Tizzy safe. Needed for Tizzy Match. Your email is never shown to anyone.</p><div class="pverify" id="pverify"></div></div>
+    <div class="pstep" data-s="photo"><h2 class="pwh">Add a photo</h2><p class="pws">Optional. A clear face photo gets more hellos 👋</p><div class="pphoto"><label class="phwrap" for="pfile"><span id="pimg">?</span><i>📷</i></label><input type="file" id="pfile" accept="image/*,.heic,.heif" hidden><div><b>Photo</b><small>Optional</small><button type="button" id="prmphoto" hidden>Remove photo</button></div></div></div>
+    <div class="pstep" data-s="name"><h2 class="pwh">What should we call you?</h2><p class="pws">This is how friends and new people will see you.</p><label for="pname">Name</label><input type="text" id="pname" maxlength="24" autocomplete="name" placeholder="Your first name"></div>
+    <div class="pstep" data-s="age"><h2 class="pwh">How old are you?</h2><p class="pws">Tizzy is for people 18 and above. Your age shows on your profile.</p><label for="page">Age</label><input type="number" id="page" min="18" max="99" inputmode="numeric" placeholder="18+"></div>
+    <div class="pstep" data-s="gender"><h2 class="pwh">How do you identify?</h2><p class="pws">Pick what fits you best.</p><label>Gender</label><div class="pseg" id="pgender"><button type="button" data-g="m">Male</button><button type="button" data-g="f">Female</button><button type="button" data-g="o">Other</button><button type="button" data-g="x">Prefer not to say</button></div></div>
+    <div class="pstep" data-s="meetpref"><h2 class="pwh">Who would you like to meet?</h2><p class="pws">On Tizzy Match. You can choose more than one and change it any time.</p><label>Meet on Tizzy Match</label>
+      <label class="pwall"><input type="checkbox" id="pmall"> <span>I’m open to meeting everyone</span></label>
+      <div class="pchk" id="pmpref"><button type="button" data-mp="m">Men <i></i></button><button type="button" data-mp="f">Women <i></i></button><button type="button" data-mp="o">Everyone else <i></i></button></div>
+      <p class="pwnote">👁️ You’ll only be shown to people who want to meet your gender.</p></div>
+    <div class="pstep" data-s="intent"><h2 class="pwh">What are you here for?</h2><p class="pws">Choose 1 or 2. This shows on your profile so you find your kind of people.</p><label>Here for</label>
+      <div class="pchk" id="pintent"></div><p class="pwnote">👁️ Shown on your profile.</p></div>
+    <div class="pstep" data-s="likes"><h2 class="pwh">Choose 5 things you’re really into</h2><p class="pws">Cricket fan or K-drama binger? Add interests so you vibe with people who love them too.</p><label>Things you love <span class="mut">(up to 5)</span></label>
+      <div class="plsearch"><span>🔍</span><input type="search" id="plsearch" placeholder="What are you into?" autocomplete="off"></div><div class="plikes" id="plikes"></div></div>
+    <div class="pstep" data-s="bio"><h2 class="pwh">Say something about you</h2><p class="pws">2–3 lines. Optional, but it’s the easiest way to start a chat.</p><label for="pbio">About you <span class="mut">(2–3 lines, optional)</span></label><textarea id="pbio" maxlength="120" rows="3" placeholder="Chai lover ☕ weekend cricketer, always up for a game of Ludo 🎲"></textarea><small class="pcnt" id="pbioc">0/120</small></div>
+    <div class="pstep" data-s="phone"><h2 class="pwh">Can we get your number, please?</h2><p class="pws">We only use your number to make sure everyone on Tizzy Match is real.</p>
+      <div class="pph"><span class="ppcc">🇮🇳 +91</span><input type="tel" id="pphone" maxlength="10" inputmode="numeric" autocomplete="tel-national" placeholder="Mobile number"></div>
+      <div class="pchan" id="pchan"><button type="button" data-ch="wa" class="on">WhatsApp</button><button type="button" data-ch="sms">SMS</button></div>
+      <div id="potpw" hidden><label for="potp">Enter the 6-digit code</label><input type="text" id="potp" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••"><button type="button" class="plink" id="presend">Didn’t get it? Send again</button></div>
+      <p class="pwnote">🔒 We never share this with anyone and it won’t be on your profile.</p></div>
+    <div class="pstep editonly" data-s="mob"><label for="pmob">Mobile <span class="mut">(optional)</span></label><input type="tel" id="pmob" maxlength="15" autocomplete="tel" inputmode="tel" placeholder="10-digit number"></div>
     <p class="mut pprivacy">🔒 Email and mobile stay private. Others only see your name, photo, age and gender.</p>
     <div id="perr" role="alert"></div>
+    <div class="pwfoot"><button type="button" id="pwskip">Skip</button><span id="pwcount"></span><button type="button" class="pwgo" id="pwnext" aria-label="Next">›</button></div>
     <button type="button" class="pri" id="psave">Save profile</button>
     <p class="mut pguest" id="pguest" hidden>Not verified yet: you can still join rooms your friends share. Tizzy Match needs ✓ Google.</p>
   </div>
@@ -1332,19 +1346,16 @@ html[data-theme=dark] #addlist li.addsec,#addlist li.addsec{background:none!impo
   </div>
 
   <div class="sheet" id="sheet" hidden>
-    <div role="dialog" aria-modal="true" aria-labelledby="shh">
-      <h3 id="shh">Invite your friend</h3>
-      <div id="codewrap"><div class="mut">Room code</div><div class="code" id="rcode"></div></div>
-      <label class="ptog"><input type="checkbox" id="appr"><span><b>Ask before letting people in</b><small id="privnote">New people wait until someone here lets them in.</small></span></label>
-      <div class="linkbox" id="rlink"></div>
-      <div class="btns"><a class="wa" id="wa" href="#" target="_blank" rel="noopener">WhatsApp</a><button id="copy">Copy link</button></div>
-      <button id="nshare" hidden>More ways to share</button>
-      <button type="button" class="meethero invmeet" id="invmeet" aria-label="Tizzy Match: meet new people online">
-        <span class="mhic">⚡</span>
-        <span class="mhtx"><b class="mht">No one to invite? Get a match!</b><span class="mhlive"><i class="ldot"></i><b class="meetcount2">Live now</b> · meet someone new</span></span>
-        <span class="mhcta">Match</span>
-      </button>
-      <div class="btns"><button id="leave">All rooms</button><button class="pri" id="close">Done</button></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="shh" class="invbox">
+      <div class="shead"><h3 id="shh">Invite friends</h3><button type="button" class="pri" id="close">Done</button></div>
+      <p class="invsub">Send the link. Your friend taps it and lands right in this room.</p>
+      <div id="codewrap" class="invcode"><span>Room code</span><div class="code" id="rcode"></div></div>
+      <a class="wa wabig" id="wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Send on WhatsApp</a>
+      <div class="btns invmore"><button id="copy">🔗 Copy link</button><button id="nshare" hidden>↗ Share</button></div>
+      <div class="linkbox" id="rlink" hidden></div>
+      <label class="ptog invappr"><input type="checkbox" id="appr"><span><b>Ask before letting people in</b><small id="privnote">New people wait until someone here lets them in.</small></span></label>
+      <button type="button" class="invmlink" id="invmeet">⚡ No one to invite? <b>Try Tizzy Match ›</b></button>
+      <button id="leave" hidden>All rooms</button>
     </div>
   </div>
 </div>
@@ -4209,28 +4220,85 @@ let prof={};try{prof=JSON.parse(localStorage.getItem('yaarana-prof')||'{}')||{}}
 const GEN={m:'Male',f:'Female',o:'Other',x:''};const GEM={m:'M',f:'F',o:'Other',x:''};
 function profDone(){return !!(prof.n&&prof.g&&prof.a>=18)}
 const verified=()=>!!(gUser&&gUser.email);
-function paintVerify(){const v=verified();
+function paintVerify(){const v=verified();try{if(wiz&&v&&wiz.steps[wiz.i]==='verify')setTimeout(pwPaint,0)}catch(e){}
   $('#pverify').innerHTML=v?`<div class="pvok"><span class="vk">✓</span><div><b>Verified with Google</b><small>${esc(gUser.email)}</small></div></div>`
     :`<button type="button" class="gbtn2" id="pgoogle"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button><span class="pvhint">One tap · fills your name & email · shows others you're a real person ✓</span>`;
   $('#pguest').hidden=v;$('#psave').textContent=v?'Save profile':(profNext===openMeet?'Save profile':'Save & continue without Google')}
 $('#pverify').addEventListener('click',e=>{if(!e.target.closest('#pgoogle'))return;
-  try{sessionStorage.setItem('yaarana-pdraft',JSON.stringify({n:$('#pname').value.trim(),g:profG,a:$('#page').value,m:$('#pmob').value,ph:profPh,lk:profLk,bio:$('#pbio').value,meet:profNext===openMeet?1:0}))}catch(x){}
+  try{sessionStorage.setItem('yaarana-pdraft',JSON.stringify({n:$('#pname').value.trim(),g:profG,a:$('#page').value,m:$('#pmob').value,ph:profPh,lk:profLk,mp:profMp,in:profIn,bio:$('#pbio').value,meet:profNext===openMeet?1:0,st:wiz?'verify':''}))}catch(x){}
   if(!T.live||!T.auth){$('#perr').textContent='Google sign-in works on gotizzy.com';return}googleIn()});
 function profSummary(){return profDone()?(verified()?'✓ Verified · ':'Not verified · ')+[prof.a,GEN[prof.g]].filter(Boolean).join(' · ')+(prof.ph?' · 📷':''):'Add your details · needed to meet new people'}
 function avHTML(x){return x.ph?`<span class="rav" style="background-image:url(${String(x.ph).replace(/[^\w+/=:;,.-]/g,'')});background-size:cover;color:transparent">.</span>`:`<span class="rav">${esc(ini(x.n))}</span>`}
-const LIKES=['🎵 Music','🏏 Cricket','🎬 Movies','🎮 Gaming','✈️ Travel','🍕 Food','💃 Dancing','📚 Books','😂 Memes','💪 Fitness','📸 Photos','🐶 Pets','🎨 Art','💻 Tech','🙏 Spiritual','☕ Chai'];
+const LIKES=['🎵 Music','🏏 Cricket','🎬 Movies','🎮 Gaming','✈️ Travel','🍕 Food','💃 Dancing','📚 Books','😂 Memes','💪 Fitness','📸 Photos','🐶 Pets','🎨 Art','💻 Tech','🙏 Spiritual','☕ Chai','🎤 Singing','🎸 Guitar','🍿 Bollywood','📺 Web series','🇰🇷 K-dramas','🍥 Anime','⚽ Football','🏋️ Gym','🧘 Yoga','🍳 Cooking','🌮 Street food','🚗 Road trips','🏔️ Trekking','🏖️ Beaches','👟 Sneakers','👗 Fashion','💄 Makeup','🏍️ Bikes','🚀 Startups','✍️ Poetry','🎭 Stand-up','🎧 Podcasts','🔮 Astrology','🎉 Festivals','🎟️ Concerts','🌙 Late nights','🐱 Cats','🌱 Plants','♟️ Chess','🎲 Board games','☕ Coffee','🍰 Baking','📷 Photography','🕺 Garba'];
 let profLk=[];
-function paintLikes(){$('#plikes').innerHTML=LIKES.map(l=>`<button type="button" class="${profLk.includes(l)?'on':''}" data-lk="${l}">${l}</button>`).join('')}
-$('#plikes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.lk;if(profLk.includes(l))profLk=profLk.filter(x=>x!==l);else{if(profLk.length>=3){$('#perr').textContent='Pick up to 3: tap one to remove it first';return}profLk=[...profLk,l]}$('#perr').textContent='';paintLikes()});
+function paintLikes(){const q=($('#plsearch').value||'').trim().toLowerCase();const L=LIKES.filter(l=>!q||l.toLowerCase().includes(q)||profLk.includes(l));
+  $('#plikes').innerHTML=L.map(l=>`<button type="button" class="${profLk.includes(l)?'on':''}" data-lk="${l}">${l}</button>`).join('')||'<p class="mut">No match. Try another word</p>';try{pwPaint()}catch(e){}}
+$('#plsearch').addEventListener('input',paintLikes);
+$('#plikes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.lk;if(profLk.includes(l))profLk=profLk.filter(x=>x!==l);else{if(profLk.length>=5){$('#perr').textContent='Pick up to 5: tap one to remove it first';return}profLk=[...profLk,l]}$('#perr').textContent='';paintLikes()});
 $('#pbio').addEventListener('input',()=>{$('#pbioc').textContent=$('#pbio').value.length+'/120'});
-const cleanLk=a=>(Array.isArray(a)?a:[]).filter(x=>LIKES.includes(x)).slice(0,3);
+const cleanLk=a=>(Array.isArray(a)?a:[]).filter(x=>LIKES.includes(x)).slice(0,5);
 function profTag(x){const t=[x.a,GEM[x.g]].filter(Boolean).join(' ');return t?` <em class="ptag">${esc(t)}</em>`:''}
-let profNext=null,profG='',profPh='';
+let profNext=null,profG='',profPh='',profMp=[],profIn=[],wiz=null,otpSent=false,otpCh='wa';
+const INTENTS=[['friends','🤝 New friends'],['music','🎵 Music buddies'],['games','🎮 Gaming squad'],['chat','💬 Just chatting'],['memes','😂 Memes & fun'],['night','🌙 Late-night talks']];
+function paintMp(){document.querySelectorAll('#pmpref [data-mp]').forEach(b=>b.classList.toggle('on',profMp.includes(b.dataset.mp)));$('#pmall').checked=profMp.length===3}
+function paintIn(){$('#pintent').innerHTML=INTENTS.map(([k,t])=>`<button type="button" data-in="${k}" class="${profIn.includes(k)?'on':''}">${t} <i></i></button>`).join('');try{pwPaint()}catch(e){}}
+$('#pmpref').addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(!b)return;const k=b.dataset.mp;profMp=profMp.includes(k)?profMp.filter(x=>x!==k):[...profMp,k];paintMp();$('#perr').textContent=''});
+$('#pmall').addEventListener('change',()=>{profMp=$('#pmall').checked?['m','f','o']:[];paintMp()});
+$('#pintent').addEventListener('click',e=>{const b=e.target.closest('[data-in]');if(!b)return;const k=b.dataset.in;if(profIn.includes(k))profIn=profIn.filter(x=>x!==k);else{if(profIn.length>=2){$('#perr').textContent='Choose up to 2: tap one to remove it first';return}profIn=[...profIn,k]}$('#perr').textContent='';paintIn()});
+const phoneCfg=()=>window.MSG91_WIDGET&&window.MSG91_WIDGET.widgetId?window.MSG91_WIDGET:null;
+const phoneOn=()=>!!phoneCfg()||(/^(localhost|127\.)/.test(location.hostname)&&(()=>{try{return localStorage.getItem('tizzy-phonetest')==='1'}catch(e){return false}})());
+function wizSteps(){const st=['name','age','gender','photo','meetpref','intent','likes','bio'];if(!verified())st.push('verify');if(phoneOn()&&!prof.pv)st.push('phone');return st}
+const OPT={photo:1,meetpref:1,intent:1,likes:1,bio:1,verify:1,phone:1};
+function pwShow(){const box=$('.profbox');document.querySelectorAll('.pstep').forEach(e=>e.classList.toggle('cur',!!wiz&&e.dataset.s===wiz.steps[wiz.i]));
+  if(!wiz){$('#psave').hidden=false;return}$('#psave').hidden=true;const k=wiz.steps[wiz.i];
+  $('#pwfill').style.width=((wiz.i+1)/wiz.steps.length*100)+'%';$('#pwback').style.visibility=wiz.i>0?'visible':'hidden';
+  const must=(k==='verify'||k==='phone')&&profNext===openMeet;$('#pwskip').hidden=!OPT[k]||must;$('#pwskip').textContent=k==='verify'?'Skip for now':'Skip';
+  $('#perr').textContent='';box.scrollTop=0;pwPaint();
+  setTimeout(()=>{const f=box.querySelector('.pstep.cur input[type=text],.pstep.cur input[type=number],.pstep.cur input[type=tel]');if(f&&!f.value&&!narrow())f.focus()},120)}
+function pwPaint(){if(!wiz)return;const k=wiz.steps[wiz.i],last=wiz.i===wiz.steps.length-1;
+  $('#pwcount').textContent=k==='likes'?profLk.length+'/5 selected':k==='intent'?profIn.length+'/2 selected':'';
+  const nb=$('#pwnext');nb.textContent=k==='phone'&&!otpSent?'Send code':k==='phone'?'Verify':last?'Done ✓':'›';nb.classList.toggle('wide',nb.textContent.length>1);
+  if(k==='verify'){nb.hidden=!verified()}else nb.hidden=false}
+function pwCheck(k){const err=m=>{$('#perr').textContent=m;return false};
+  if(k==='name'&&!$('#pname').value.trim())return err('Add your name');
+  if(k==='age'){const a=parseInt($('#page').value,10);if(!a)return err('Add your age');if(a<18)return err('Tizzy is only for people 18 and above');if(a>99)return err('Check your age')}
+  if(k==='gender'&&!profG)return err('Choose one option');
+  if(k==='bio'){const bio=$('#pbio').value;if(/\d[\d\s-]{6,}\d/.test(bio)||/@\w{3,}|https?:|www\./i.test(bio))return err('Keep numbers, @handles and links out of “About you” to stay safe')}
+  return true}
+function pwGo(d){if(!wiz)return;wiz.i=Math.max(0,Math.min(wiz.steps.length-1,wiz.i+d));pwShow()}
+function pwFinish(){$('#psave').click()}
+$('#pwnext').onclick=async()=>{if(!wiz)return;const k=wiz.steps[wiz.i];if(!pwCheck(k))return;
+  if(k==='phone'){await phoneStep();return}
+  if(wiz.i===wiz.steps.length-1)return pwFinish();pwGo(1)};
+$('#pwskip').onclick=()=>{if(!wiz)return;const k=wiz.steps[wiz.i];if(k==='likes')profLk=[];if(k==='intent')profIn=[];if(k==='meetpref')profMp=[];
+  if(wiz.i===wiz.steps.length-1)return pwFinish();pwGo(1)};
+$('#pwback').onclick=()=>pwGo(-1);
+$('#pchan').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;otpCh=b.dataset.ch;document.querySelectorAll('#pchan button').forEach(x=>x.classList.toggle('on',x===b))});
+let msgLoaded=null;
+function loadMsg91(){if(msgLoaded)return msgLoaded;const c=phoneCfg();if(!c)return Promise.resolve(false);
+  msgLoaded=new Promise(ok=>{const sc=document.createElement('script');sc.src='https://verify.msg91.com/otp-provider.js';sc.onload=()=>{try{window.initSendOTP({widgetId:c.widgetId,tokenAuth:c.tokenAuth,exposeMethods:true,success:()=>{},failure:()=>{}});ok(true)}catch(e){ok(false)}};sc.onerror=()=>ok(false);document.head.appendChild(sc)});return msgLoaded}
+async function phoneStep(){const num=$('#pphone').value.replace(/\D/g,'');const err=m=>{$('#perr').textContent=m};
+  if(!/^[6-9]\d{9}$/.test(num))return err('Enter your 10-digit Indian mobile number');
+  const test=!phoneCfg();
+  if(!otpSent){err('');$('#pwnext').disabled=true;
+    if(test){otpSent=true;$('#potpw').hidden=false;ctoast('Test mode: use code 123456')}
+    else{const okL=await loadMsg91();if(!okL){$('#pwnext').disabled=false;return err('Could not start verification. Try again')}
+      await new Promise(r=>window.sendOtp('91'+num,()=>{otpSent=true;$('#potpw').hidden=false;r()},()=>{err('Could not send the code. Check the number and try again');r()}))}
+    $('#pwnext').disabled=false;pwPaint();setTimeout(()=>$('#potp').focus(),100);return}
+  const otp=$('#potp').value.replace(/\D/g,'');if(otp.length!==6)return err('Enter the 6-digit code');
+  const done=()=>{prof.pv=1;ctoast('✅ Number verified');if(wiz.i===wiz.steps.length-1)pwFinish();else pwGo(1)};
+  if(test){if(otp==='123456')done();else err('Wrong code. Try again');return}
+  $('#pwnext').disabled=true;window.verifyOtp(otp,data=>{$('#pwnext').disabled=false;try{phoneToken=data&&(data.message||data.token)||''}catch(e){}done()},()=>{$('#pwnext').disabled=false;err('Wrong or expired code. Try again')})}
+let phoneToken='';
+$('#presend').onclick=()=>{otpSent=false;$('#potp').value='';$('#potpw').hidden=true;try{if(phoneCfg()&&window.retryOtp){window.retryOtp(otpCh==='wa'?'12':'11',()=>{otpSent=true;$('#potpw').hidden=false;pwPaint()},()=>{});return}}catch(e){}phoneStep()};
 function openProfile(req,next){profNext=next||null;$('#profwhy').hidden=!req;$('#profwhy').textContent=next===openMeet?(verified()?'Complete your profile to meet new people 🌍':'Tizzy Match is for verified people only. One tap with Google 👇'):'Welcome! Tell us a bit about you to get started 👋';$('#profclose').hidden=!!req&&!profDone();
   const g=T.live&&T.auth&&T.auth.currentUser&&!T.auth.currentUser.isAnonymous?T.auth.currentUser:null;
   let d=null;try{d=JSON.parse(sessionStorage.getItem('yaarana-pdraft')||'null');sessionStorage.removeItem('yaarana-pdraft')}catch(x){}d=d||{};
   $('#pname').value=d.n||prof.n||myName||(g&&g.displayName?g.displayName.trim().split(' ')[0].slice(0,24):'')||$('#jname').value.trim()||'';$('#page').value=d.a||prof.a||'';$('#pmob').value=d.m||prof.m||'';
-  profG=d.g||prof.g||'';profPh=d.ph||prof.ph||'';profLk=cleanLk(d.lk||prof.lk);$('#pbio').value=d.bio??prof.bio??'';$('#pbioc').textContent=$('#pbio').value.length+'/120';paintLikes();paintProf();paintVerify();$('#perr').textContent='';$('#profsheet').hidden=false}
+  profG=d.g||prof.g||'';profPh=d.ph||prof.ph||'';profLk=cleanLk(d.lk||prof.lk);profMp=(d.mp||prof.mp||[]).filter(x=>'mfo'.includes(x));profIn=(d.in||prof.in||[]).filter(x=>INTENTS.some(i=>i[0]===x));$('#plsearch').value='';$('#pphone').value='';$('#potp').value='';$('#potpw').hidden=true;otpSent=false;paintMp();paintIn();$('#pbio').value=d.bio??prof.bio??'';$('#pbioc').textContent=$('#pbio').value.length+'/120';paintLikes();paintProf();paintVerify();$('#perr').textContent='';
+  wiz=(req&&!profDone())||!!d.st?{steps:wizSteps(),i:0}:null;$('.profbox').classList.toggle('wiz',!!wiz);
+  if(wiz&&d.st){const k=wiz.steps.indexOf(d.st);wiz.steps=wizSteps();wiz.i=Math.max(0,Math.min(wiz.steps.length-1,k<0?wiz.steps.length-1:k+(verified()?0:0)));const vi=wiz.steps.indexOf('verify');if(vi<0){const after=['phone'].filter(x=>wiz.steps.includes(x));wiz.i=after.length?wiz.steps.indexOf('phone'):wiz.steps.length-1}}
+  pwShow();$('#profsheet').hidden=false}
 function paintProf(){document.querySelectorAll('#pgender button').forEach(b=>b.classList.toggle('on',b.dataset.g===profG));
   const i=$('#pimg');i.textContent=profPh?'':ini($('#pname').value||myName);i.style.backgroundImage=profPh?`url(${profPh})`:'';$('#prmphoto').hidden=!profPh}
 $('#pgender').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;profG=b.dataset.g;paintProf()});
@@ -4251,9 +4319,9 @@ $('#psave').onclick=()=>{
   if(mob&&!/^(\+?\d{10,13})$/.test(mob))return err('Mobile should be 10 digits, or leave it empty');
   const bio=$('#pbio').value.replace(/\s+/g,' ').trim().slice(0,120);
   if(/\d[\d\s-]{6,}\d/.test(bio)||/@\w{3,}|https?:|www\./i.test(bio))return err('Keep numbers, @handles and links out of “About you” to stay safe');
-  prof={n,e:em,g:profG,a,m:mob||'',ph:profPh||'',bio,lk:profLk.slice(0,3),t:Date.now()};try{localStorage.setItem('yaarana-prof',JSON.stringify(prof))}catch(x){}
+  prof={n,e:em,g:profG,a,m:mob||'',ph:profPh||'',bio,lk:profLk.slice(0,5),mp:profMp.slice(0,3),in:profIn.slice(0,2),pv:prof.pv||0,t:Date.now()};try{localStorage.setItem('yaarana-prof',JSON.stringify(prof))}catch(x){}
   myName=n;sset('tp-name',n);$('#jname').value=n;try{setHomeMode()}catch(x){}
-  T.set('users/'+uid+'/profile',prof);T.set('pub/'+uid,{n,g:profG,a,ph:profPh||null,vf:verified()?1:null,bio:bio||null,lk:prof.lk.length?prof.lk:null,t:T.now()});
+  T.set('users/'+uid+'/profile',prof);T.set('pub/'+uid,{n,g:profG,a,ph:profPh||null,vf:verified()?1:null,bio:bio||null,lk:prof.lk.length?prof.lk:null,in:prof.in.length?prof.in:null,t:T.now()});
   if(R)T.update(R+'/members/'+uid,{n});
   $('#profsheet').hidden=true;try{lobbyBeat()}catch(x){}const nx=profNext;profNext=null;if(nx)nx();else{try{ctoast('✅ Profile saved')}catch(x){}}};
 $('#profclose').onclick=()=>{$('#profsheet').hidden=true;profNext=null};
@@ -4265,7 +4333,10 @@ let lobby={},blocked={},myVibe=sget('tp-vibe')||'💬',lobbyHB=0,meetOpen=false,
 const VIBES=[['💬','Just chat'],['🎵','Music'],['🎮','Games'],['😂','Memes'],['🌙','Late night']];
 const fresh=x=>x&&x.t&&T.now()-x.t<150000;
 function strPeer(){return Object.keys(members).find(k=>k!==uid)||''}
-function lobbyPeople(){return Object.entries(lobby).filter(([k,x])=>k!==uid&&fresh(x)&&x.vf&&!blocked[k]&&!(x.bl&&x.bl[uid]))}
+const gBucket=g=>g==='m'||g==='f'?g:'o';
+function prefOk(x){const mine=prof.mp&&prof.mp.length?prof.mp:null,theirs=Array.isArray(x.mp)&&x.mp.length?x.mp:null;
+  return (!mine||!x.g||mine.includes(gBucket(x.g)))&&(!theirs||!prof.g||theirs.includes(gBucket(prof.g)))}
+function lobbyPeople(){return Object.entries(lobby).filter(([k,x])=>k!==uid&&fresh(x)&&x.vf&&!blocked[k]&&!(x.bl&&x.bl[uid])&&prefOk(x))}
 function meetSub(){const n=lobbyPeople().length;return n?`🟢 ${n} ${n===1?'person':'people'} online now · say hi`:'Meet new people · chat, play & vibe'}
 function renderMeetCount(){const L=lobbyPeople(),n=L.length;$('#meetcount').textContent=n?`${n} online`:'Live now';document.querySelectorAll('.meetcount2').forEach(e=>e.textContent=n?`${n} online`:'Live now');$('#meetn').textContent=n;$('#meetnl').textContent=n===1?'person online right now':'people online right now';
   $('#meetavs').innerHTML=''}
@@ -4277,7 +4348,7 @@ function renderMeet(){
 }
 const lobbyLive=()=>strOk()&&!!myName&&profDone()&&verified()&&ageOk()&&document.visibilityState==='visible';
 let lobbyOnDisc=false;
-function lobbyBeat(){if(!uid)return;if(!(meetOpen||lobbyLive())||!strOk()||!verified()){T.remove('lobby/'+uid);return}if(!lobbyOnDisc){lobbyOnDisc=true;try{T.onDisc('lobby/'+uid,null)}catch(e){}}T.set('lobby/'+uid,{n:myName,v:myVibe,vf:1,t:T.now(),g:prof.g||null,a:prof.a||null,ph:prof.ph||null,bio:prof.bio||null,lk:prof.lk&&prof.lk.length?prof.lk:null,bl:Object.keys(blocked).length?blocked:null})}
+function lobbyBeat(){if(!uid)return;if(!(meetOpen||lobbyLive())||!strOk()||!verified()){T.remove('lobby/'+uid);return}if(!lobbyOnDisc){lobbyOnDisc=true;try{T.onDisc('lobby/'+uid,null)}catch(e){}}T.set('lobby/'+uid,{n:myName,v:myVibe,vf:1,t:T.now(),g:prof.g||null,a:prof.a||null,ph:prof.ph||null,bio:prof.bio||null,lk:prof.lk&&prof.lk.length?prof.lk:null,bl:Object.keys(blocked).length?blocked:null,mp:prof.mp&&prof.mp.length?prof.mp:null,in:prof.in&&prof.in.length?prof.in:null})}
 function openMeet(){
   const n=$('#jname').value.trim().slice(0,24)||myName;if(!n){$('#jerr').textContent='Type your name first';$('#jname').focus();return}
   if(!ageOk()){askAge(openMeet);return}
@@ -4543,6 +4614,58 @@ html[data-theme=dark] #txt{box-shadow:inset 0 0 0 1.5px #2a3f3a!important}
 html[data-theme=dark] .meethero button,html[data-theme=dark] #meetbtn{background:#14C9A0!important;color:#fff!important}
 html[data-theme=dark] .meethero{background:#13201d!important;box-shadow:inset 0 0 0 1.5px #14c9a066!important}
 html[data-theme=dark] .mhcta{background:#14C9A0!important;color:#fff!important}html[data-theme=dark] .send:focus-within input,html[data-theme=dark] #sendf:focus-within{--x:0}html[data-theme=dark] #txt:focus{box-shadow:inset 0 0 0 2px #14C9A0!important;border-color:#14C9A0!important}
+/* ===== profile: steps (wizard) + edit list ===== */
+.pstep{display:grid;gap:8px}.pwh,.pws,.pwtop,.pwfoot,.pstep[data-s=phone],.pwnote{display:none}
+.profbox:not(.wiz) .pstep[data-s=verify]{order:-2}.profbox:not(.wiz) .pstep[data-s=photo]{order:-1}
+.profbox:not(.wiz){display:flex!important;flex-direction:column}
+.pchk{display:grid;gap:8px}.pchk button{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 16px;border-radius:999px;background:#f3f5f5!important;box-shadow:inset 0 0 0 1.5px #dfe6e4!important;font-weight:700;font-size:16px;color:#10221e;text-align:left}
+.pchk button i{width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 2px #10221e;flex:none;display:grid;place-items:center;font-style:normal}
+.pchk button.on{background:#fff!important;box-shadow:inset 0 0 0 2px #14C9A0!important}.pchk button.on i{background:#14C9A0;box-shadow:none}.pchk button.on i::after{content:'✓';color:#fff;font-size:14px;font-weight:900}
+.pwall{display:flex!important;align-items:center;gap:10px;font-size:15px!important;font-weight:700!important;color:#10221e!important;margin:2px 0!important}.pwall input{width:22px;height:22px;accent-color:#14C9A0}
+.plsearch{display:flex;align-items:center;gap:8px;background:#f1f4f3;border-radius:999px;padding:0 16px}.plsearch input{flex:1;background:transparent!important;box-shadow:none!important;border:0!important;min-height:48px}
+.plikes{display:flex!important;flex-wrap:wrap;gap:8px}.plikes button{min-height:40px;padding:0 14px;border-radius:999px;background:#fff!important;box-shadow:inset 0 0 0 1.5px #cfd8d5!important;font-weight:700;font-size:14px}
+.plikes button.on{background:#14C9A0!important;color:#fff!important;box-shadow:none!important}
+.pph{display:flex;gap:8px}.ppcc{display:grid;place-items:center;padding:0 14px;border-radius:16px;box-shadow:inset 0 0 0 1.5px #cfd8d5;font-weight:800;white-space:nowrap}.pph input{flex:1;font-size:18px!important;letter-spacing:.04em}
+.pchan{display:flex;gap:8px}.pchan button{flex:1;min-height:42px;border-radius:999px;font-weight:800;background:#f3f5f5!important}.pchan button.on{background:#e3f8f0!important;box-shadow:inset 0 0 0 2px #14C9A0!important;color:#0b8f72}
+#potp{font-size:22px!important;letter-spacing:.4em;text-align:center}.plink{background:none!important;box-shadow:none!important;color:#0b8f72;font-weight:700;min-height:36px;padding:0}
+.profbox.wiz{position:fixed!important;inset:0!important;max-width:none!important;max-height:none!important;width:auto!important;border-radius:0!important;margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 14px) 22px calc(env(safe-area-inset-bottom,0px) + 18px)!important;display:flex!important;flex-direction:column;gap:12px!important;background:#fff!important;overflow:auto}
+.profbox.wiz .shead,.profbox.wiz .pprivacy,.profbox.wiz .editonly,.profbox.wiz #profwhy,.profbox.wiz .pguest,.profbox.wiz .pstep:not(.cur){display:none!important}
+.profbox.wiz .pstep>label:not(.pwall){display:none}
+.profbox.wiz .pwtop{display:flex;align-items:center;gap:12px;min-height:40px}
+#pwback{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:30px;line-height:1;background:transparent!important;box-shadow:none!important;color:#10221e}
+.pwbar{flex:1;height:6px;border-radius:6px;background:#e6ecea;overflow:hidden}.pwbar i{display:block;height:100%;width:0;background:#10221e;border-radius:6px;transition:width .3s}
+.profbox.wiz .pwh{display:block;font:800 30px/1.12 Bricolage,"Plus Jakarta Sans",sans-serif;letter-spacing:-.02em;color:#10221e;margin:14px 0 0}
+.profbox.wiz .pws{display:block;font-size:16px;line-height:1.45;color:#5b6b67;margin:0 0 10px}
+.profbox.wiz .pwnote{display:block;font-size:14px;color:#3d4d49;margin-top:8px}
+.profbox.wiz .pstep.cur{display:grid;gap:12px;flex:1;align-content:start}
+.profbox.wiz .pstep input[type=text],.profbox.wiz .pstep input[type=number],.profbox.wiz .pstep input[type=tel]{min-height:58px;font-size:20px!important;border-radius:16px!important;box-shadow:inset 0 0 0 2px #10221e!important}
+.profbox.wiz .pseg{display:grid!important;grid-template-columns:1fr!important;gap:8px}.profbox.wiz .pseg button{min-height:54px;border-radius:999px;font-size:16px;justify-content:flex-start;padding:0 18px}
+.profbox.wiz .pphoto{justify-content:center}.profbox.wiz .pphoto .phwrap{width:150px;height:150px}
+.profbox.wiz .pwfoot{display:flex;align-items:center;gap:12px;position:sticky;bottom:0;background:#fff;padding-top:8px}
+#pwskip{background:none!important;box-shadow:none!important;font-weight:800;color:#10221e;padding:0 4px;min-height:44px}
+#pwcount{flex:1;text-align:right;font-weight:700;color:#3d4d49}
+.pwgo{width:64px;height:64px;min-height:0;padding:0;border-radius:50%;background:#14C9A0!important;color:#fff!important;font-size:34px;line-height:1;box-shadow:0 8px 20px #14c9a055!important;margin-left:auto}
+.pwgo.wide{width:auto;padding:0 26px;border-radius:999px;font-size:17px;font-weight:800}
+.pwgo[hidden]{display:none}
+html[data-theme=dark] .profbox.wiz,html[data-theme=dark] .profbox.wiz .pwfoot{background:#0c1614!important}
+html[data-theme=dark] .profbox.wiz .pwh,html[data-theme=dark] #pwback,html[data-theme=dark] #pwskip,html[data-theme=dark] .pchk button,html[data-theme=dark] .pwall{color:#eaf6f2!important}
+html[data-theme=dark] .pchk button{background:#16241f!important;box-shadow:inset 0 0 0 1.5px #24352f!important}html[data-theme=dark] .pchk button i{box-shadow:inset 0 0 0 2px #eaf6f2}
+html[data-theme=dark] .plikes button{background:#16241f!important;box-shadow:inset 0 0 0 1.5px #24352f!important}html[data-theme=dark] .plikes button.on{background:#14C9A0!important}
+html[data-theme=dark] .profbox.wiz .pstep input{box-shadow:inset 0 0 0 2px #eaf6f2!important}html[data-theme=dark] .pwbar i{background:#14C9A0}
+.profbox.wiz::before,.profbox.wiz::after{display:none!important}
+.profbox:not(.wiz) .shead{order:-4}.profbox:not(.wiz) #profwhy{order:-3}
+.profbox.wiz .pwfoot{box-shadow:0 24px 0 24px #fff}html[data-theme=dark] .profbox.wiz .pwfoot{box-shadow:0 24px 0 24px #0c1614}
+.invbox{gap:12px!important}
+.invbox .shead{display:flex;align-items:center;justify-content:space-between}.invbox .shead #close{min-height:40px;padding:0 20px;border-radius:999px}
+.invsub{margin:-6px 0 0;font-size:14.5px;color:#5b6b67;line-height:1.4}
+.invcode{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:20px;background:#f1f9f6;box-shadow:inset 0 0 0 1.5px #d3efe5}
+.invcode span{font-size:13px;font-weight:800;color:#5b6b67}.invcode .code{font-size:30px!important;letter-spacing:.08em;margin:0!important;line-height:1.1}
+.wabig{display:flex!important;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:999px;font-size:17px;font-weight:800;text-decoration:none}
+.invmore{grid-template-columns:1fr 1fr}.invmore button{min-height:48px;font-weight:800}
+.invmore:has(#nshare[hidden]){grid-template-columns:1fr}
+.invappr{padding:10px 12px!important;border-radius:16px}.invappr b{font-size:14px}.invappr small{font-size:12px}
+.invmlink{background:none!important;box-shadow:none!important;color:#3d4d49;font-size:14px;font-weight:600;min-height:40px;padding:0;text-align:center}.invmlink b{color:#0b8f72}
+html[data-theme=dark] .invcode{background:#13201d;box-shadow:inset 0 0 0 1.5px #24352f}html[data-theme=dark] .invsub,html[data-theme=dark] .invmlink{color:#a9b8b4}
 </style>
 
 </body>
