@@ -729,6 +729,8 @@ html[data-theme=dark] .sob{background:#2a2138}
   body.gbig main[data-tab=play] #gpanel.has:not(.pick) .gchat{flex:0 0 auto;height:150px}
   body.gbig #app>main{padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important}
   main[data-tab=play] #gpanel.has:not(.pick) .gscroll{flex:1 1 auto}
+  body:not(.gcopen) main[data-tab=play] #gchat{display:none!important}
+  body:not(.gcopen) main[data-tab=play] .gscroll{flex:1 1 auto!important}
   main[data-tab=play] #gpanel.has:not(.pick) .gchat{flex:0 0 auto;height:clamp(76px,16%,130px);min-height:0}
   body.gbig main[data-tab=play] #gstat{font-size:15px;margin:2px 0 6px}
   body.gbig #gbig{background:linear-gradient(135deg,#ff9f62,#a66cff);color:#fff;box-shadow:0 6px 16px #a66cff55}
@@ -1738,6 +1740,11 @@ function setPane(k,on){
   if(game)renderGame();setTimeout(fitBoard,30);
 }
 $('#mopen').onclick=()=>{$('#mdot').hidden=true;setTab('chat')};
+{const mt=$('#mtxt');let keep=0;const gc=$('#gchat');
+ if(gc)gc.addEventListener('pointerdown',()=>{keep=Date.now()});
+ mt.addEventListener('focus',()=>{document.body.classList.add('gcopen');$('#mdot').hidden=true;try{renderGChat();const el=$('#gchat');el.scrollTop=el.scrollHeight}catch(e){}setTimeout(fitBoard,80)});
+ mt.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement===mt||Date.now()-keep<600)return;document.body.classList.remove('gcopen');setTimeout(fitBoard,80)},250));
+ document.addEventListener('pointerdown',e=>{if(document.body.classList.contains('gcopen')&&!e.target.closest('#gchat,#mchat')&&document.activeElement!==mt){document.body.classList.remove('gcopen');setTimeout(fitBoard,80)}});}
 setPane('chat',true);document.body.classList.remove('gmin');
 $('#gtog').onclick=()=>setPane('game',document.body.classList.contains('gmin'));
 let autoMinAt=0;
@@ -4468,6 +4475,39 @@ html[data-theme=light] body::before{background:radial-gradient(70vw 45vh at -5% 
 html[data-theme=light] .meethero{background:linear-gradient(135deg,#3fd0b0,#7fe2cf)!important;box-shadow:0 10px 24px #3fd0b040!important}
 .jtag{display:block;font:700 15px Bricolage,sans-serif;letter-spacing:.18em;color:#5b6b67;margin-top:2px}html[data-theme=dark] .jtag{color:#a9b8b4}
 html[data-theme=dark] .jlogo img,html[data-theme=dark] .brand img{content:url(tizzy-logo-white.svg)}
+/* calm, neutral layout: white cards on a soft grey page, one teal accent */
+html[data-theme=light] #player>.in.card{background:#fff!important;box-shadow:0 1px 3px #10221e0f,inset 0 0 0 1px #e3e8e7!important}
+html[data-theme=light] #gpanel #gname{background:#f3f5f5!important;box-shadow:none!important}
+html[data-theme=light] #gpanel .scard{background:#f6f8f8!important;box-shadow:inset 0 0 0 1px #e3e8e7!important;max-width:100%;box-sizing:border-box;overflow:hidden}
+html[data-theme=light] #gpanel .gfoot button:not(.pri){background:#f3f5f5!important;box-shadow:none!important}
+html[data-theme=light] #mchat{background:#fff!important;border-top:1px solid #e9eeed!important}
+html[data-theme=light] #gchat{background:#fafbfb!important;border-top:1px solid #e9eeed!important}
+html[data-theme=light] #mchat #mtxt{background:#f3f5f5!important}
+html[data-theme=light] .picks .gcard{background:#fff!important;box-shadow:inset 0 0 0 1px #e3e8e7!important}
+html[data-theme=light] .picks .gcard::before{display:none!important}
+html[data-theme=light] .picks .gcard[data-g=ludo]{background:#fff!important;box-shadow:inset 0 0 0 1px #e3e8e7!important}
+html[data-theme=light] .picks .gcard[data-g=ludo] :is(b,span,.gmeta){color:inherit!important}
+html[data-theme=light] .picks .gcard[data-g=ludo] b{color:#10221e!important}
+html[data-theme=light] .picks .gcard[data-g=ludo] span{color:#5b6b67!important}
+html[data-theme=light] .picks .gcard[data-g=ludo] .gtag{background:#10221e!important;color:#fff!important}
+html[data-theme=light] .picks .gcard .gtag{background:#eef2f1!important;color:#10221e!important}
+html[data-theme=light] .picks .gcard[data-g=emj] .gtag{background:#fff!important;color:#00936f!important}
+.scard{box-sizing:border-box;max-width:100%}.scr{min-width:0;align-items:center}.scr span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.scr b,.scr .scd{flex:none}
+.gscroll.side #gfoot,.gscroll.side .gfoot{margin:0!important;padding:0!important;min-width:0;max-width:100%;overflow:visible}
+.side2 .scard{width:100%!important;min-width:0!important;padding:5px 7px;gap:1px}.side2 .scr{font-size:11.5px}.side2 .sch{font-size:10px}
+html[data-theme=light] .emj:not(.rev){background:#f3f7f6!important;box-shadow:inset 0 0 0 1px #e3e8e7!important}
+/* Tizzy identity: mint + doodle wallpaper */
+html[data-theme=light] body,html[data-theme=light] body::before{background:url(doodle.svg) 0 0/180px 180px,#eaf8f2!important}
+html[data-theme=light] #cpanel,html[data-theme=light] #gpanel{background:url(doodle.svg) 0 0/180px 180px,#f3fbf8!important;box-shadow:inset 0 0 0 1px #cdeee1!important}
+html[data-theme=light] #msgs{background:transparent!important}
+html[data-theme=light] .b:not(.me){background:#fff!important}
+html[data-theme=light] .pri,html[data-theme=light] button.pri,html[data-theme=light] #invite,html[data-theme=light] #create{background:#14C9A0!important;color:#fff!important;box-shadow:0 8px 20px #14C9A055!important}
+html[data-theme=light] .tabs button[aria-selected=true]{background:#14C9A0!important;color:#fff!important;box-shadow:0 6px 16px #14C9A055!important}
+html[data-theme=light] .b.me{background:#14C9A0!important;color:#fff!important}
+html[data-theme=light] .picks .gcard[data-g=emj]{background:#14C9A0!important;box-shadow:0 12px 28px #14C9A044!important}
+html[data-theme=light] .meethero{background:linear-gradient(135deg,#14C9A0,#3fd9b5)!important;box-shadow:0 10px 24px #14C9A044!important}
+html[data-theme=light] #gbig{background:#14C9A0!important;color:#fff!important}
+html[data-theme=light] .micbtn,html[data-theme=light] #sendf .sendbtn,html[data-theme=light] #mchat .send button:last-child{background:#14C9A0!important;color:#fff!important}
 </style>
 
 </body>
