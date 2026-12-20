@@ -1280,9 +1280,12 @@ html[data-theme=dark] #addlist li.addsec,#addlist li.addsec{background:none!impo
       <div class="shead"><h3 id="ssh">Add a song</h3><button id="sclose">Done</button></div>
       <form class="srow" id="addf"><input type="search" id="link" placeholder="Search songs or paste a link" autocomplete="off" enterkeyhint="search"><button class="pri">Search</button></form>
       <div class="srow2"><button type="button" id="paste" style="min-height:36px;font-size:13.5px">Paste a YouTube link</button><button type="button" id="plopen" class="plopen">📚 Playlists</button></div>
+      <div class="mixh">✨ Tizzy Mixes</div>
+      <div class="mixes" id="mixes"></div>
       <div class="chips" id="chips"></div>
       <div id="addmsg"></div>
       <div class="rh" id="rhead" hidden></div>
+      <div class="mixbar" id="mixbar" hidden><button type="button" class="pri" data-mx="all">▶ Play all</button><button type="button" data-mx="shuf">🔀 Shuffle</button></div>
       <ul class="results" id="results"></ul>
       <div class="qh" id="qhead"></div>
       <ul id="queue"></ul>
@@ -1975,7 +1978,38 @@ const H=3600e3,YR=new Date().getFullYear(),CH=[
   {n:'Sufi',q:'sufi songs hindi',lang:'hi'}
 ];
 $('#chips').innerHTML='<button type="button" data-chip="r">🕘 Recent</button>'+CH.map((c,i)=>`<button type="button" data-chip="${i}">${esc(c.n)}</button>`).join('');
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.chip==='r')showRecent();else chip(+b.dataset.chip)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#mixbar').hidden=true;document.querySelectorAll('#mixes button').forEach(x=>x.classList.remove('on'));if(b.dataset.chip==='r')showRecent();else chip(+b.dataset.chip)});
+
+/* ---------- Tizzy Mixes: ready-made playlists, one shared search every few days ---------- */
+const MIXES=[
+  {id:'trend',e:'🔥',n:'Trending India',s:'Hot right now',q:'trending hindi songs this week '+YR+' official video',lang:'hi',g:['#ff7a59','#ff3d77']},
+  {id:'eng',e:'🌍',n:'English Pop Hits',s:'Sabrina, Taylor, Weeknd',q:'top english pop songs '+YR+' official music video',lang:'en',g:['#7b68ee','#3aa0ff']},
+  {id:'reels',e:'📱',n:'Viral on Reels',s:'The songs everyone’s using',q:'viral instagram reels songs '+YR+' official',lang:'hi',g:['#ff5fa2','#ffb627']},
+  {id:'love',e:'💘',n:'Gen Z Love',s:'New romantic Hindi',q:'new romantic hindi songs '+YR+' official video',lang:'hi',g:['#ff8fab','#c06cff']},
+  {id:'hiphop',e:'🎤',n:'Desi Hip-Hop',s:'Seedhe Maut, KR$NA, Raftaar',q:'desi hip hop songs '+YR+' official video',lang:'hi',g:['#222b3a','#5b6b8a']},
+  {id:'pun',e:'🕺',n:'Punjabi Party',s:'Turn it up',q:'new punjabi party songs '+YR+' official video',lang:'pa',g:['#ffb627','#ff7a59']},
+  {id:'indie',e:'🎸',n:'Indie Feels',s:'Anuv Jain, Prateek Kuhad',q:'indian indie songs anuv jain prateek kuhad official',lang:'hi',g:['#14c9a0','#2a9d8f']},
+  {id:'chill',e:'🎧',n:'English Chill',s:'R&B and soft vibes',q:'chill english songs r&b '+YR+' official video',lang:'en',g:['#3aa0ff','#14c9a0']},
+  {id:'sad',e:'💔',n:'Sad & Slow',s:'For the feels',q:'sad hindi songs heartbreak official video',lang:'hi',g:['#5b6b8a','#7b68ee']},
+  {id:'kpop',e:'💜',n:'K-pop Hits',s:'BTS, BLACKPINK, Stray Kids',q:'kpop hits '+YR+' official mv',lang:'ko',g:['#c06cff','#ff5fa2']},
+  {id:'gym',e:'💪',n:'Workout',s:'English and Hindi bangers',q:'gym workout songs english hindi '+YR+' official',lang:'en',g:['#ff3d77','#222b3a']},
+  {id:'90s',e:'📻',n:'90s Throwback',s:'Mummy-papa approved',q:'90s bollywood hit songs official video',lang:'hi',g:['#ffb627','#8bd346']}
+];
+async function mixFetch(c){
+  if(!YTKEY)return noKey();
+  const it=await yt('search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=40&regionCode=IN'+(c.lang?'&relevanceLanguage='+c.lang:'')+'&q='+encodeURIComponent(c.q));
+  let list=it.map(x=>({v:x.id?.videoId,raw:dec(x.snippet?.title),ch:dec(x.snippet?.channelTitle).slice(0,60)})).filter(x=>/^[\w-]{11}$/.test(x.v||'')&&!COMPIL.test(x.raw));
+  try{const d=await yt('videos?part=contentDetails&id='+list.map(x=>x.v).join(','));const dur={};d.forEach(x=>dur[x.id]=isoSec(x.contentDetails?.duration));list=list.filter(x=>dur[x.v]>=90&&dur[x.v]<=480)}catch(e){}
+  const seen=new Set();return list.map(x=>({v:x.v,ti:cleanTitle(x.raw),ch:x.ch})).filter(x=>{const k=songName(x.ti).toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,25);
+}
+$('#mixes').innerHTML=MIXES.map((c,i)=>`<button type="button" data-mix="${i}" style="--m1:${c.g[0]};--m2:${c.g[1]}"><span>${c.e}</span><b>${esc(c.n)}</b><small>${esc(c.s)}</small></button>`).join('');
+$('#mixes').addEventListener('click',async e=>{const b=e.target.closest('[data-mix]');if(!b)return;const c=MIXES[+b.dataset.mix];
+  document.querySelectorAll('#mixes button,#chips button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#mixbar').hidden=true;
+  await load('mix_'+c.id+'_'+YR,3*24*H,()=>mixFetch(c),c.e+' '+c.n);
+  if(shown.length&&!shown.sample&&b.classList.contains('on'))$('#mixbar').hidden=false;
+  $('#rhead').scrollIntoView({block:'start',behavior:'smooth'})});
+$('#mixbar').addEventListener('click',e=>{const b=e.target.closest('[data-mx]');if(!b||!shown.length)return;plPlay(shown.map(x=>({v:x.v,ti:x.ti})),b.dataset.mx==='shuf')});
+$('#addf').addEventListener('submit',()=>{$('#mixbar').hidden=true;document.querySelectorAll('#mixes button').forEach(x=>x.classList.remove('on'))},true);
 function chip(i){
   document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.chip===String(i)));
   const c=CH[i];
@@ -2097,7 +2131,7 @@ function renderPLView(){
    (def?'':`<button type="button" class="pldel" data-pl="del">Delete this playlist</button>`);
 }
 function plPlay(list,shuf){if(!list.length)return;const s=shuf?shuffle(list.slice()):list.slice();playNow(s[0].v,s[0].ti);T.set(R+'/auto',s.slice(1,40).map(x=>({v:x.v,ti:x.ti||''})));closeSongs();ctoast('▶ Playing '+s.length+' song'+(s.length>1?'s':'')+' together')}
-function showPL(on){$('#plview').hidden=!on;['#addf','.srow2','#chips','#addmsg','#rhead','#results','#qhead','#queue'].forEach(s=>{const e=$(s);if(e)e.style.display=on?'none':''});if(on){plOpen=null;renderPLView()}}
+function showPL(on){$('#plview').hidden=!on;['#addf','.srow2','.mixh','#mixes','#mixbar','#chips','#addmsg','#rhead','#results','#qhead','#queue'].forEach(s=>{const e=$(s);if(e)e.style.display=on?'none':''});if(on){plOpen=null;renderPLView()}}
 $('#plopen').onclick=()=>showPL(true);
 $('#plview').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b)return;const a=b.dataset.pl;
   if(a==='back'){showPL(false);return}if(a==='list'){plOpen=null;renderPLView();return}
@@ -4850,6 +4884,14 @@ body.csplit #app:not([hidden]){margin-top:var(--csh)!important;height:calc(var(-
 #callui.big #csplit{display:grid}
 #csplit.on{background:#14c9a0!important;color:#fff}
 body.csplit.gbig #app>main{padding-top:8px!important}
+.mixh{font-weight:800;font-size:14px;margin:4px 2px 6px;color:#10221e}
+.mixes{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.mixes::-webkit-scrollbar{display:none}
+.mixes button{flex:0 0 132px;height:118px;scroll-snap-align:start;display:grid;align-content:end;justify-items:start;gap:1px;padding:10px 12px;border-radius:20px;text-align:left;color:#fff!important;background:linear-gradient(140deg,var(--m1),var(--m2))!important;box-shadow:0 6px 16px #10221e22!important;position:relative;overflow:hidden;min-height:0}
+.mixes button span{position:absolute;top:8px;right:10px;font-size:34px;filter:drop-shadow(0 3px 6px #0003)}
+.mixes button b{font-size:15px;line-height:1.15;text-shadow:0 1px 4px #0003}.mixes button small{font-size:11px;opacity:.9;line-height:1.2;font-weight:600}
+.mixes button.on{outline:3px solid #10221e;outline-offset:2px}
+.mixbar{display:flex;gap:8px;margin:2px 0 10px}.mixbar[hidden]{display:none!important}.mixbar button{flex:1;min-height:44px;font-weight:800}
+html[data-theme=dark] .mixh{color:#eafbf6}html[data-theme=dark] .mixes button.on{outline-color:#fff}
 </style>
 
 </body>
