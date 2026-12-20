@@ -2336,7 +2336,7 @@ function renderGame(){
     const st=$('#gstat');if(/Revealing|Waiting for/.test(st.textContent))st.textContent='Waiting for a friend to join 👋'}}
   {const mm=GMETA[g.type];if(mm&&mm.b&&/class="pri golu"/.test(foot)&&onlineIds().filter(k=>!isBot(k)).length<2){
     B.insertAdjacentHTML('afterbegin',`<div class="needyaar golup"><div class="nyi">🐼</div><div class="nyt"><b>No one else here yet</b><span>Want to play ${esc(mm.n)} with Golu, our game bot? Friends can still join later.</span></div><div class="nyb"><button class="pri" data-act="golup">Play with Golu 🐼</button><button data-act="invite">Invite</button></div></div>`)}}
-  F.innerHTML=scardHTML(g)+foot+(narrow()?'':'<button class="gswitch" data-act="switch">🎮 Play other games</button>');
+  F.innerHTML=scardHTML(g.type==='crk'&&soView&&soView.at===g.at?soView:g)+foot+(narrow()?'':'<button class="gswitch" data-act="switch">🎮 Play other games</button>');
   botTick();g2Tick();fitBoard();try{bgmUpdate()}catch(e){}
 }
 $('#gboard').addEventListener('pointerdown',e=>{const b=e.target.closest('.c4 button');if(!b)return;const c=+b.dataset.i%7;document.querySelectorAll('.c4 button').forEach(x=>x.classList.toggle('colhi',+x.dataset.i%7===c));setTimeout(()=>document.querySelectorAll('.c4 .colhi').forEach(x=>x.classList.remove('colhi')),450)});
@@ -2960,7 +2960,7 @@ function g2Tick(){
 
 /* ================= Super Over (timing cricket) ================= */
 const SO={balls:6,wk:2};
-let soAt=null,soLast='',soAuto=false,soCv=null,soS=null,soRAF=0,soNextT=0;
+let soView=null,soSnap=null,soAt=null,soLast='',soAuto=false,soCv=null,soS=null,soRAF=0,soNextT=0;
 function soInn(g,k){const x=obj(obj(g.inn)[k]);return{r:x.r||0,w:x.w||0,b:arr(x.b)}}
 function soDone(g,k){const i=soInn(g,k);if(i.b.length>=SO.balls||i.w>=SO.wk)return true;if(k===g.order[1]&&g.tgt!=null&&i.r>=g.tgt)return true;return false}
 function soSeed(g,n,k){let x=(Math.abs(g.at|0)+n*7919+((k||g.turn)==='A'?13:71))%2147483647;x=(x*48271)%2147483647;return x/2147483647}
@@ -3134,13 +3134,16 @@ function soStep(now){
   else{const dir=S.dir||(S.dir=(Math.random()<.5?-1:1)*(.6+Math.random()*.6)),q=Math.min(1,re/(o==='6'?900:700)),up=o==='6'?.75:o==='4'?.18:.08,dist=o==='6'?.65:o==='4'?.7:.35;
     st.ball={x:fr.x+dir*dist*q,y:fr.y-up*Math.sin(q*Math.PI*(o==='6'?.55:.5))-.2*q,sy:fr.sy-.45*q,r:fr.r*(1+(o==='6'?.8:0)*Math.sin(q*Math.PI))}}
   soDraw(st);
-  if(re>1250&&!S.done){S.done=true;if(S.kind==='live')soPlay(o)}
+  if(re>1250&&!S.done){S.done=true;if(S.kind==='live')soPlay(o);else try{renderGame()}catch(x){}}
   if(re>1500){soS=null;soIdle();return}
   soRAF=requestAnimationFrame(soStep)}
 function soIdle(){const g=game;if(!g||g.type!=='crk')return;soDraw({hint:soMine(g)?(soAuto?'':'Tap here to face the ball'):''})}
 function soBallsHTML(i){return Array.from({length:SO.balls},(_,j)=>{const o=i.b[j];return`<i class="sob ${o==null?'':o==='W'?'w':o==='4'||o==='6'?'sb4':''}">${o==null?'':o}</i>`}).join('')}
-function crkRender(g,B){
-  if(soAt!==g.at){soAt=g.at;soS=null;soAuto=false;soLast=g.b||0;cancelAnimationFrame(soRAF)}
+function crkRender(G0,B){
+  const prevG=soSnap&&soSnap.at===G0.at?soSnap:null;soSnap=G0;
+  if(soAt!==G0.at){soAt=G0.at;soS=null;soAuto=false;soLast=G0.b||0;cancelAnimationFrame(soRAF)}
+  if(G0.last&&(G0.b||0)!==soLast){const L=G0.last;if(G0.p[L.k]!==uid){soLast=G0.b||0;soStart({kind:'replay',k:L.k,d:soDelivery(G0,L.n-1,L.k),o:L.o,view:prevG})}}
+  const g=(soS&&soS.kind==='replay'&&!soS.done&&soS.view)||G0;soView=g;
   const [k1,k2]=g.order,me=Object.keys(g.p).find(k=>g.p[k]===uid),nm=k=>k===me?(myName||'You').split(' ')[0]:empty(g.p[k])?'Open':pname(g.p[k]).split(' ')[0];
   const i1=soInn(g,k1),i2=soInn(g,k2),k=g.turn,mine=soMine(g);
   let st;
@@ -3150,8 +3153,8 @@ function crkRender(g,B){
   $('#gstat').textContent=st;
   const row=(kk,i,lbl)=>`<div class="sorow${kk===k&&empty(g.win)?' on':''}"><b>${esc(nm(kk))}</b><span>${i.r}/${i.w}</span><small>${lbl}</small><div class="sobs">${soBallsHTML(i)}</div></div>`;
   B.innerHTML=`<div class="soboard">${row(k1,i1,'1st innings')}${row(k2,i2,g.tgt!=null?'Target '+g.tgt:'2nd innings')}</div>`;B.prepend(soCanvas());
-  if(g.last&&(g.b||0)!==soLast){soLast=g.b||0;const L=g.last;
-    if(g.p[L.k]!==uid)soStart({kind:'replay',k:L.k,d:soDelivery(g,L.n-1,L.k),o:L.o});
+  if(G0.last&&(G0.b||0)!==soLast){soLast=G0.b||0;const L=G0.last,g=G0;
+    if(false);
     else if(mine&&soAuto&&L.k===k){clearTimeout(soNextT);soNextT=setTimeout(()=>{if(soMine(game)&&!soS)soBowl()},900)}
     else if(!mine)soAuto=false}
   requestAnimationFrame(()=>{if(!soS)soIdle()});
