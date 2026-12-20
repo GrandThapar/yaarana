@@ -2152,6 +2152,7 @@ $('#plclose').onclick=()=>{$('#plsheet').hidden=true};$('#plsheet').addEventList
 
 /* ================= games ================= */
 const GAMES=[
+  {k:'wd',n:'Daily Word 🟩',d:'One new word a day, same for everyone'},
   {k:'bp',n:'Block Pop 🧩',d:'Drag blocks, clear rows and columns'},
   {k:'emj',n:'Emoji Movie 🎬',d:'Guess the film from emojis'},
   {k:'ludo',n:'Ludo',d:'2 to 4 players'},
@@ -2188,6 +2189,7 @@ const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const C4L=(()=>{const L=[];for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){const l=[];for(let k=0;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>5||cc<0||cc>6)break;l.push(rr*7+cc)}if(l.length===4)L.push(l)}return L})();
 const randL=()=>'ABCDEFGHIJKLMNOPRSTUVY'[Math.floor(Math.random()*22)];
 const GMETA={
+  wd:{c:'brain',i:'🟩',n:'Daily Word',d:'Guess today’s 5-letter word in 6 tries',p:'1+',t:'✨ New · daily',g:['#e3fbe9','#fff4c7']},
   bp:{c:'brain',i:'🧩',n:'Block Pop',d:'Drag blocks, pop rows and columns',p:'1+',t:'🔥 Trending',g:['#d9fff1','#fff1c9']},
   emj:{c:'party',i:'🎬',n:'Emoji Movie',d:'Guess the Bollywood film from emojis',p:'1+',t:'✨ New',b:1,g:['#d9fff1','#ffe3f1']},
   gts:{c:'party',i:'🎧',n:'Guess the Song',d:'Name the song before your friends',p:'2+',t:'⭐ Exclusive',g:['#ffd9e8','#e7dcff']},
@@ -2224,6 +2226,7 @@ function startGame(k,keep){
   if(k==='tod'){g.cur=uid;g.kind='-';g.lvl=(keep&&game&&game.lvl)||'cute';g.seen=[]}
   if(k==='gts'||k==='emj')g.phase='setup';
   if(k==='bp'){g.sc=keep&&game&&game.sc?game.sc:{}}
+  if(k==='wd'){g.res=game&&game.type==='wd'&&game.res?game.res:{}}
   if(k==='crk'){g.p=prev?{A:game.p.B||uid,B:game.p.A||'-'}:{A:uid,B:'-'};g.order=['A','B'];g.turn='A';g.win='-';g.inn={};g.tgt=null;g.b=0;g.last=null;soAuto=false}
   if(k==='crm'){g.p=prev?{A:game.p.B||uid,B:game.p.A||'-'}:{A:uid,B:'-'};g.turn='A';g.win='-';g.coins=crInit();g.pot={w:0,b:0};g.q=null;g.b=0;g.shot=null;g.msg=''}
   if(k==='wall'){g.p=prev?{A:game.p.B||uid,B:game.p.A||'-'}:{A:uid,B:'-'};g.turn='A';g.win='-';g.pos={A:[DN-1,4],B:[0,4]};g.walls=[];g.wl={A:DWALLS,B:DWALLS};dwMode=false;dwPrev=null}
@@ -2289,7 +2292,7 @@ function antPlay(song){
 function fitBoard(){
   // phones: the whole game must fit above the chat strip; shrink the board (or the game area) instead of hiding parts
   const S=$('#gscroll');if(!S)return;
-  const b=S.querySelector('#lboard,.chess,.snl,.c4,.ttt,.dwb,#dgc,.crm,.crk,.bpw'),G=$('#gboard');
+  const b=S.querySelector('#lboard,.chess,.snl,.c4,.ttt,.dwb,#dgc,.crm,.crk,.bpw,.wdw'),G=$('#gboard');
   const on=(narrow()?tab==='play':true)&&$('#gpanel').classList.contains('has')&&!$('#gpanel').classList.contains('pick');
   if(!on){if(b)b.style.width='';if(G)G.style.zoom='';return}
   S.classList.remove('tight');if(b){b.style.width='';if(G)G.style.zoom=''}else if(G)G.style.zoom='';
@@ -2591,6 +2594,66 @@ function bgmUnlock(e){if(e&&e.target&&e.target.closest&&e.target.closest('#playe
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,bgmUnlock,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{try{bgmUpdate()}catch(e){}});
 setInterval(()=>{try{bgmUpdate()}catch(e){}},1500);
+/* ================= Daily Word (same 5-letter word for everyone each day) ================= */
+const WD_ANS=["ABOUT","ABOVE","ACTOR","ADULT","AFTER","AGAIN","AGENT","AGREE","AHEAD","ALARM","ALBUM","ALERT","ALIVE","ALLOW","ALONE","ALONG","ANGEL","ANGER","ANGLE","ANGRY","APPLE","APPLY","ARENA","ARGUE","ARISE","ASIDE","AWARD","AWARE","AWFUL","BACON","BADGE","BAKER","BASIC","BEACH","BEARD","BEAST","BEGIN","BEING","BELOW","BENCH","BERRY","BIRTH","BLACK","BLADE","BLAME","BLANK","BLAST","BLEND","BLESS","BLIND","BLOCK","BLOOM","BOARD","BOAST","BONUS","BOOST","BOOTH","BRAIN","BRAKE","BRAND","BRAVE","BREAD","BREAK","BRICK","BRIDE","BRIEF","BRING","BROAD","BROWN","BRUSH","BUDDY","BUILD","BUNCH","BURST","BUYER","CABIN","CABLE","CAMEL","CANDY","CARGO","CARRY","CATCH","CAUSE","CHAIN","CHAIR","CHALK","CHARM","CHART","CHASE","CHEAP","CHECK","CHEEK","CHEER","CHESS","CHEST","CHIEF","CHILD","CHILL","CHOIR","CIVIC","CLAIM","CLASS","CLEAN","CLEAR","CLERK","CLICK","CLIFF","CLIMB","CLOCK","CLOSE","CLOTH","CLOUD","CLOWN","COACH","COAST","COCOA","COUCH","COUNT","COURT","COVER","CRAFT","CRANE","CRASH","CRAZY","CREAM","CRIME","CRISP","CROWD","CROWN","CRUSH","CURVE","CYCLE","DAILY","DANCE","DREAM","DRESS","DRINK","DRIVE","EAGER","EAGLE","EARLY","EARTH","EIGHT","ELBOW","ELDER","EMPTY","ENJOY","ENTER","ENTRY","EQUAL","ERROR","EVENT","EVERY","EXACT","EXIST","EXTRA","FAITH","FALSE","FANCY","FEAST","FENCE","FEVER","FIELD","FIFTY","FIGHT","FINAL","FLAME","FLASH","FLEET","FLOAT","FLOCK","FLOOR","FLOUR","FLUID","FOCUS","FORCE","FORGE","FORTY","FOUND","FRAME","FRESH","FRONT","FROST","FRUIT","FUNNY","GHOST","GIANT","GIVEN","GLASS","GLOBE","GLOVE","GRACE","GRADE","GRAIN","GRAND","GRANT","GRAPE","GRASS","GREAT","GREEN","GREET","GROUP","GUARD","GUESS","GUEST","GUIDE","HABIT","HAPPY","HEART","HEAVY","HELLO","HOBBY","HONEY","HONOR","HORSE","HOTEL","HOUSE","HUMAN","HUMOR","HURRY","IDEAL","IMAGE","INDEX","INNER","INPUT","ISSUE","JELLY","JEWEL","JOINT","JUDGE","JUICE","JUMBO","KARMA","KAYAK","KNIFE","KNOCK","LABEL","LASER","LATER","LAUGH","LAYER","LEARN","LEMON","LEVEL","LIGHT","LIMIT","LINEN","LOBBY","LOCAL","LOGIC","LOOSE","LUCKY","LUNAR","LUNCH","MAGIC","MAJOR","MANGO","MAPLE","MARCH","MATCH","MAYOR","MEDAL","METAL","METER","MIGHT","MINOR","MIXER","MODEL","MONEY","MONTH","MORAL","MOTOR","MOUNT","MOUSE","MOUTH","MOVIE","MUSIC","NERVE","NEVER","NIGHT","NINJA","NOBLE","NOISE","NORTH","NOVEL","NURSE","OCEAN","OFFER","OFTEN","OLIVE","ONION","OPERA","ORBIT","ORDER","OTHER","OUTER","OWNER","PAINT","PANDA","PANEL","PAPER","PARTY","PASTA","PATCH","PEACE","PEACH","PEARL","PEDAL","PENNY","PHONE","PHOTO","PIANO","PIECE","PILOT","PITCH","PIZZA","PLACE","PLAIN","PLANE","PLANT","PLATE","PLAZA","POINT","POLAR","POWER","PRESS","PRICE","PRIDE","PRIME","PRINT","PRIZE","PROOF","PROUD","PULSE","PUNCH","PUPPY","QUEEN","QUICK","QUIET","QUILT","QUOTE","RADAR","RADIO","RAISE","RALLY","RANGE","RAPID","READY","REALM","RELAX","REPLY","RIDER","RIDGE","RIGHT","RIVER","ROAST","ROBOT","ROCKY","ROUND","ROUTE","ROYAL","RUGBY","RULER","SALAD","SAUCE","SCALE","SCARF","SCENE","SCOOP","SCORE","SCOUT","SHARE","SHARK","SHARP","SHEEP","SHEET","SHELF","SHELL","SHINE","SHIRT","SHOCK","SHOOT","SHORT","SHOUT","SIGHT","SILLY","SKATE","SKILL","SKIRT","SLEEP","SLICE","SLIDE","SMART","SMILE","SMOKE","SNACK","SNAKE","SOLAR","SOLID","SOUND","SOUTH","SPACE","SPARE","SPARK","SPEAK","SPEED","SPELL","SPEND","SPICE","SPOON","SPORT","SPRAY","SQUAD","STAGE","STAIR","STAMP","STAND","START","STEAM","STEEL","STONE","STORM","STORY","STOVE","STRAW","STYLE","SUGAR","SUNNY","SUPER","SWEET","SWING","TABLE","TASTE","TEACH","TEMPO","THANK","THEME","THICK","THING","THINK","THREE","THROW","THUMB","TIGER","TOAST","TODAY","TOPIC","TORCH","TOTAL","TOUCH","TOUGH","TOWER","TRACE","TRACK","TRADE","TRAIL","TRAIN","TREAT","TREND","TRIAL","TRIBE","TRICK","TRUCK","TRULY","TRUST","TRUTH","TULIP","UNCLE","UNDER","UNITY","UPPER","URBAN","USUAL","VAGUE","VALID","VALUE","VIDEO","VISIT","VITAL","VIVID","VOCAL","VOICE","WAGON","WASTE","WATCH","WATER","WHALE","WHEAT","WHEEL","WHITE","WHOLE","WOMAN","WORLD","WORRY","WRITE","WRONG","YACHT","YOUNG","YOUTH","ZEBRA"];
+const WD_START=Date.UTC(2026,11,21);
+const wdDay=()=>Math.floor((T.now()+19800000-WD_START)/86400000)+1;
+const wdWord=d=>{const n=WD_ANS.length,i=((d-1)%n+n)%n,ord=(()=>{const a=[...WD_ANS.keys()];let s=20261221;for(let k=a.length-1;k>0;k--){s=(s*1103515245+12345)%2147483648;const j=s%(k+1);[a[k],a[j]]=[a[j],a[k]]}return a})();return WD_ANS[ord[i]].toUpperCase()};
+let wd=null,wdEl=null,wdCur='',wdDict=null,wdDictP=null,wdAnimRow=-1,wdBusy=false;
+function wdLoad(){const d=wdDay();if(!wd){try{wd=JSON.parse(localStorage.getItem('tizzy-wd')||'null')}catch(e){}}
+  if(!wd)wd={day:d,g:[],done:false,won:false,t0:0,t1:0,st:0,mx:0,lw:0,pl:0,wn:0,h:{}};
+  if(wd.day!==d){wd.day=d;wd.g=[];wd.done=false;wd.won=false;wd.t0=0;wd.t1=0;wdCur=''}
+  if(wd.lw&&wd.lw<d-1&&!(wd.done&&wd.won))wd.st=0;return wd}
+function wdSave(){try{localStorage.setItem('tizzy-wd',JSON.stringify(wd))}catch(e){}}
+function wdDictLoad(){if(wdDict||wdDictP)return wdDictP;wdDictP=fetch('words5.txt').then(r=>r.ok?r.text():'').then(t=>{wdDict=new Set(t.split(/\s+/).filter(Boolean).map(x=>x.toUpperCase()));WD_ANS.forEach(a=>wdDict.add(a.toUpperCase()))}).catch(()=>{wdDict=null;wdDictP=null});return wdDictP}
+function wdScore(g,a){const r=Array(5).fill('b'),left={};for(let i=0;i<5;i++){if(g[i]===a[i])r[i]='g';else left[a[i]]=(left[a[i]]||0)+1}
+  for(let i=0;i<5;i++)if(r[i]!=='g'&&left[g[i]]){r[i]='y';left[g[i]]--}return r}
+const wdFmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function wdEmoji(){const a=wdWord(wd.day);return wd.g.map(g=>wdScore(g,a).map(c=>c==='g'?'🟩':c==='y'?'🟨':'⬛').join('')).join('\n')}
+function wdShareText(){return`Tizzy Daily Word #${wd.day} ${wd.won?wd.g.length:'X'}/6${wd.won&&wd.t1?' ⏱ '+wdFmt(Math.round((wd.t1-wd.t0)/1000)):''}\n${wdEmoji()}\nCan you beat me? gotizzy.com`}
+async function wdShare(){const t=wdShareText();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);ctoast('📋 Result copied. Paste it anywhere!')}catch(e){ctoast('Could not copy')}}
+function wdPublish(){if(!game||game.type!=='wd'||!R||!wd.done)return;const mine=obj(obj(game.res)[uid]);if(mine.d===wd.day)return;
+  gset('res/'+uid,{d:wd.day,n:wd.won?wd.g.length:0,s:wd.won&&wd.t1?Math.round((wd.t1-wd.t0)/1000):0})}
+function wdKey(k){if(wdBusy||!wd||wd.done)return;const a=wdWord(wd.day);
+  if(k==='⌫'||k==='BACKSPACE'){wdCur=wdCur.slice(0,-1);wdPaint();return}
+  if(k==='ENTER'){if(wdCur.length<5){wdShake('Not enough letters');return}
+    if(wdDict&&!wdDict.has(wdCur)){wdShake('Not in word list');return}
+    if(!wdDict)wdDictLoad();
+    if(!wd.t0)wd.t0=T.now();wd.g.push(wdCur);wdAnimRow=wd.g.length-1;wdCur='';
+    const win=wd.g[wd.g.length-1]===a,lost=!win&&wd.g.length>=6;
+    if(win||lost){wd.done=true;wd.won=win;wd.t1=T.now();wd.pl=(wd.pl||0)+1;if(win){wd.wn=(wd.wn||0)+1;wd.st=(wd.lw===wd.day-1?wd.st:0)+1;wd.lw=wd.day;wd.mx=Math.max(wd.mx||0,wd.st);wd.h=wd.h||{};wd.h[wd.g.length]=(wd.h[wd.g.length]||0)+1}else wd.st=0}
+    wdSave();wdBusy=true;wdPaint();
+    setTimeout(()=>{wdBusy=false;wdAnimRow=-1;
+      if(win){tune([523,659,784,1047],.09);try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}wdBounce();ctoast(['Genius! 🤯','Magnificent! ✨','Impressive! 🔥','Splendid! 🎉','Great! 👏','Phew! 😅'][wd.g.length-1])}
+      if(lost){tune([392,330,262],.15);ctoast('The word was '+a)}
+      if(win||lost){wdPublish();try{post((win?'🟩 ':'🟥 ')+myName+(win?' solved Daily Word #'+wd.day+' in '+wd.g.length+'/6 ⏱ '+wdFmt(Math.round((wd.t1-wd.t0)/1000)):' couldn’t crack Daily Word #'+wd.day)+'. Your turn! 🎯',1)}catch(e){}}
+      try{renderGame()}catch(e){wdPaint()}},5*260+380);
+    return}
+  if(/^[A-Z]$/.test(k)&&wdCur.length<5){wdCur+=k;wdPaint(true)}}
+function wdShake(msg){const rows=wdEl&&wdEl.querySelectorAll('.wdrow');const r=rows&&rows[wd.g.length];if(r){r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake')}ctoast(msg);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+function wdBounce(){const rows=wdEl&&wdEl.querySelectorAll('.wdrow');const r=rows&&rows[wd.g.length-1];if(r)r.classList.add('win')}
+function wdMake(){wdEl=document.createElement('div');wdEl.className='wdw';
+  wdEl.innerHTML=`<div class="wdgrid">${'<div class="wdrow">'+'<i></i>'.repeat(5)+'</div>'}${'<div class="wdrow">'+'<i></i>'.repeat(5)+'</div>'}${'<div class="wdrow">'+'<i></i>'.repeat(5)+'</div>'}${'<div class="wdrow">'+'<i></i>'.repeat(5)+'</div>'}${'<div class="wdrow">'+'<i></i>'.repeat(5)+'</div>'}${'<div class="wdrow">'+'<i></i>'.repeat(5)+'</div>'}</div><div class="wdkb">${['QWERTYUIOP','ASDFGHJKL','+ZXCVBNM-'].map(r=>`<div>${[...r].map(c=>c==='+'?'<button type="button" data-k="ENTER" class="wide">ENTER</button>':c==='-'?'<button type="button" data-k="⌫" class="wide" aria-label="Delete">⌫</button>':`<button type="button" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}</div><div class="wddone" hidden></div>`;
+  wdEl.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){wdKey(b.dataset.k);return}if(e.target.closest('[data-wdshare]'))wdShare()});return wdEl}
+function wdPaint(typed){if(!wdEl||!wd)return;const a=wdWord(wd.day),rows=wdEl.querySelectorAll('.wdrow'),keys={};
+  rows.forEach((row,ri)=>{if(row.classList.contains('shake')&&ri!==wd.g.length)row.classList.remove('shake');const g=wd.g[ri],sc=g?wdScore(g,a):null,cur=ri===wd.g.length?wdCur:'';
+    [...row.children].forEach((t,ci)=>{const L=g?g[ci]:cur[ci]||'';t.textContent=L;t.className=sc?'x'+sc[ci]:L?'f':'';if(sc&&ri===wdAnimRow){t.classList.add('flip');t.style.animationDelay=ci*260+'ms'}else{t.style.animationDelay=''}if(typed&&!sc&&ci===cur.length-1&&ri===wd.g.length)t.classList.add('pop')})});
+  wd.g.forEach((g,ri)=>{const sc=wdScore(g,a);[...g].forEach((L,i)=>{const c=sc[i],p=keys[L];if(c==='g'||(c==='y'&&p!=='g')||(!p))keys[L]=c})});
+  const delay=wdAnimRow>=0?5*260+200:0;setTimeout(()=>wdEl.querySelectorAll('.wdkb [data-k]').forEach(b=>{const c=keys[b.dataset.k];b.className=(b.classList.contains('wide')?'wide ':'')+(c?'x'+c:'')}),delay);
+  const D=wdEl.querySelector('.wddone'),kb=wdEl.querySelector('.wdkb'),show=wd.done&&wdAnimRow<0;D.hidden=!show;kb.hidden=show;
+  if(show){const ms=(()=>{const n=T.now()+19800000,nx=(Math.floor(n/86400000)+1)*86400000;return nx-n})(),hh=Math.floor(ms/3600000),mm=Math.floor(ms/60000)%60;
+    D.innerHTML=`<b>${wd.won?'🎉 Solved in '+wd.g.length+'/6'+(wd.t1?' · ⏱ '+wdFmt(Math.round((wd.t1-wd.t0)/1000)):''):'😵 The word was '+a}</b><div class="wdstats"><span><b>${wd.pl||0}</b>Played</span><span><b>${wd.pl?Math.round((wd.wn||0)/wd.pl*100):0}%</b>Wins</span><span><b>${wd.st||0}🔥</b>Streak</span><span><b>${wd.mx||0}</b>Best</span></div><button type="button" class="pri" data-wdshare="1">Share result 📸</button><small>Next word in ${hh}h ${mm}m</small>`}
+  const st=$('#gstat');if(game&&game.type==='wd'&&st)st.textContent=wd.done?'Daily Word #'+wd.day+' done ✅':'Daily Word #'+wd.day+' · guess the 5-letter word'}
+function wdRender(g,B){wdLoad();wdDictLoad();if(!wdEl)wdMake();
+  if(wd.done)setTimeout(wdPublish,50);
+  const res=obj(g.res),today=Object.keys(res).filter(k=>obj(res[k]).d===wd.day).sort((x,y)=>{const a=res[x],b=res[y];return (a.n||9)-(b.n||9)||(a.s||0)-(b.s||0)});
+  const board=today.length?`<div class="bplb wdlb"><b>🏆 Today in this room</b>${today.map((k,i)=>{const r=res[k];return`<div><span>${r.n?['🥇','🥈','🥉'][i]||'·':'🟥'} ${esc(k===uid?'You':pname(k))}</span><b>${r.n?r.n+'/6 · '+wdFmt(r.s||0):'X/6'}</b></div>`}).join('')}</div>`:'';
+  const hint=!wd.g.length&&!wd.done?'<p class="mut wdhint">🟩 right spot · 🟨 wrong spot · ⬛ not in word. One new word every day, same for everyone.</p>':'';
+  B.innerHTML=hint+board;B.insertBefore(wdEl,B.querySelector('.wdlb'));wdPaint();
+  return '';
+}
+addEventListener('keydown',e=>{if(!game||game.type!=='wd'||tab!=='play'||e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  if($('#gpanel').classList.contains('pick'))return;const k=e.key.toUpperCase();if(k==='ENTER'||k==='BACKSPACE'||/^[A-Z]$/.test(k)){e.preventDefault();wdKey(k)}});
 /* ================= Block Pop (drag blocks, clear rows and columns) ================= */
 const BP_N=8,BP_COL=['#14c9a0','#ff7a59','#7b68ee','#ffb627','#ff5fa2','#3aa0ff','#8bd346'];
 const bpRot=s=>s.map(([r,c])=>[c,-r]),bpNorm=s=>{const mr=Math.min(...s.map(p=>p[0])),mc=Math.min(...s.map(p=>p[1]));return s.map(([r,c])=>[r-mr,c-mc])};
@@ -3016,7 +3079,7 @@ function botWall(){
 }
 
 /* ================= new games: wiring ================= */
-const NEWG={bp:bpRender,emj:emjRender,crk:crkRender,crm:crmRender,wall:wallRender,snl:snlRender,tod:todRender,gts:gtsRender,dg:dgRender,tp:tpRender,uno:unoRender};
+const NEWG={wd:wdRender,bp:bpRender,emj:emjRender,crk:crkRender,crm:crmRender,wall:wallRender,snl:snlRender,tod:todRender,gts:gtsRender,dg:dgRender,tp:tpRender,uno:unoRender};
 function newAct(a,v){
   const g=game;if(!g)return;
   if(['dwtap','dwwall','dwrot','dwok','dwcancel'].includes(a))return dwAct(a,v);
@@ -4088,7 +4151,7 @@ async function shareCard(o){
 }
 $('#cclose').onclick=()=>$('#cardsheet').hidden=true;
 $('#cardsheet').addEventListener('click',e=>{if(e.target.id==='cardsheet')$('#cardsheet').hidden=true});
-const GNAME={bp:'Block Pop',crk:'Super Over',crm:'Carrom',wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Would You Rather'};
+const GNAME={wd:'Daily Word',bp:'Block Pop',crk:'Super Over',crm:'Carrom',wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Would You Rather'};
 function shareGame(){
   const g=game;if(!g)return;
   if((g.type==='snl'||g.type==='uno')&&!empty(g.win)){const gn=GNAME[g.type];return shareCard({emoji:g.type==='snl'?'🐍':'🃏',title:g.win===uid?`I won ${gn}! 🏆`:`${realName(g.win)} won ${gn}! 🏆`,sub:'Beat '+arr(g.pl).filter(k=>k!==g.win).map(realName).join(', ')})}
@@ -4248,7 +4311,7 @@ $('#ceagain').onclick=()=>{$('#cele').hidden=true;if(game)startGame(game.type,tr
 $('#ceshare').onclick=()=>shareGame();
 
 /* ================= game nudges ================= */
-const GLABEL={bp:'Block Pop',crk:'Super Over',crm:'Carrom',wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Vibe Check',ant:'Antakshari'};
+const GLABEL={wd:'Daily Word',bp:'Block Pop',crk:'Super Over',crm:'Carrom',wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Vibe Check',ant:'Antakshari'};
 function myTurn(g){
   if(!g||!g.type)return false;
   if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'||g.type==='crm'||g.type==='crk'){if(!empty(g.win))return false;const w=g.p&&g.p[g.turn];return w===uid||(empty(w)&&!Object.values(g.p||{}).includes(uid))}
@@ -4892,6 +4955,28 @@ body.csplit.gbig #app>main{padding-top:8px!important}
 .mixes button.on{outline:3px solid #10221e;outline-offset:2px}
 .mixbar{display:flex;gap:8px;margin:2px 0 10px}.mixbar[hidden]{display:none!important}.mixbar button{flex:1;min-height:44px;font-weight:800}
 html[data-theme=dark] .mixh{color:#eafbf6}html[data-theme=dark] .mixes button.on{outline-color:#fff}
+.wdw{width:min(100%,360px);min-width:220px;margin:0 auto 10px;display:grid;gap:12px;container-type:inline-size;user-select:none;-webkit-user-select:none}
+.wdgrid{display:grid;gap:6px;width:min(100%,300px);margin:0 auto}
+.wdrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wdrow i{aspect-ratio:1;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:min(30px,9cqw);text-transform:uppercase;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 2px #dbe7e3;color:#10221e}
+.wdrow i.f{box-shadow:inset 0 0 0 2px #8aa39c}.wdrow i.pop{animation:wdpop .1s ease}
+.wdrow i.xg{background:#14c9a0;color:#fff;box-shadow:none}.wdrow i.xy{background:#ffb627;color:#fff;box-shadow:none}.wdrow i.xb{background:#7c8b88;color:#fff;box-shadow:none}
+.wdrow i.flip{animation:wdflip .5s ease both}
+@keyframes wdflip{0%{transform:rotateX(0);background:#fff;color:#10221e;box-shadow:inset 0 0 0 2px #8aa39c}49%{transform:rotateX(90deg);background:#fff;color:#10221e;box-shadow:inset 0 0 0 2px #8aa39c}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes wdpop{50%{transform:scale(1.1)}}
+.wdrow.shake{animation:wdshake .4s}@keyframes wdshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.wdrow.win i{animation:wdjump .5s ease both}.wdrow.win i:nth-child(2){animation-delay:.08s}.wdrow.win i:nth-child(3){animation-delay:.16s}.wdrow.win i:nth-child(4){animation-delay:.24s}.wdrow.win i:nth-child(5){animation-delay:.32s}
+@keyframes wdjump{40%{transform:translateY(-14px)}70%{transform:translateY(3px)}}
+.wdkb{display:grid;gap:6px}.wdkb[hidden]{display:none}.wdkb>div{display:flex;gap:4px;justify-content:center}
+.wdkb button{flex:1;max-width:36px;min-height:0;height:min(48px,13cqw);padding:0;border-radius:8px;font-weight:800;font-size:min(15px,4.4cqw);background:#e4eeeb!important;color:#10221e!important;box-shadow:none!important}
+.wdkb button.wide{max-width:58px;flex:1.6;font-size:min(12px,3.4cqw)}
+.wdkb button.xg{background:#14c9a0!important;color:#fff!important}.wdkb button.xy{background:#ffb627!important;color:#fff!important}.wdkb button.xb{background:#7c8b88!important;color:#fff!important}
+.wddone{display:grid;gap:10px;justify-items:center;text-align:center;padding:12px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px #e4eeeb}.wddone[hidden]{display:none}.wddone>b{font-size:18px}
+.wdstats{display:flex;gap:16px}.wdstats span{display:grid;font-size:11px;color:#6b7c78;font-weight:700}.wdstats span b{font-size:20px;color:#10221e}
+.wddone small{color:#6b7c78;font-weight:600}
+.wdhint{text-align:center;margin:0 auto 8px;max-width:360px;font-size:12.5px}
+html[data-theme=dark] .wdrow i{background:#1c2a27;color:#fff;box-shadow:inset 0 0 0 2px #2f4741}html[data-theme=dark] .wdkb button{background:#2a3d38!important;color:#fff!important}
+html[data-theme=dark] .wddone{background:#1c2a27;box-shadow:none}html[data-theme=dark] .wdstats span b{color:#fff}
 </style>
 
 </body>
