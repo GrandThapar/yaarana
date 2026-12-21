@@ -436,7 +436,7 @@ header .hamb{width:40px;height:40px}.brand img{height:100%;width:auto;display:bl
           <button class="ib" id="fwd" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v3.8h-3.8"/><text x="11.7" y="15.2" font-size="6.6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="800" font-family="system-ui">10</text></svg></button>
           <button class="ib" id="nxt" aria-label="Next song"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6.2v11.6c0 .8.9 1.3 1.6.8l8.2-5.8a1 1 0 0 0 0-1.6L7.6 5.4C6.9 4.9 6 5.4 6 6.2z"/><rect x="16.5" y="5.5" width="2.4" height="13" rx="1.2"/></svg></button>
         </div>
-        <div class="pills"><button type="button" id="hbtn" class="ib" aria-label="Save to playlist">🤍</button><button id="sbtn">+ Add songs</button><button type="button" id="vtog" class="ib" aria-label="Minimise video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
+        <div class="pills"><button type="button" id="hbtn" class="ib" aria-label="Save to playlist">🤍</button><button type="button" id="songshare" class="ib" aria-label="Share what you are listening to">📸</button><button id="sbtn">+ Add songs</button><button type="button" id="vtog" class="ib" aria-label="Minimise video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
       </div>
     </div>
   </section>
@@ -2124,7 +2124,7 @@ function plToggle(w,id,v,ti){const l=plAll().find(x=>x.w===w&&x.id===id);if(!l)r
 function openSave(v,ti){plSong={v,ti:ti||''};$('#plsong').textContent=ti||'This song';$('#plsheet').hidden=false;renderPL()}
 function renderPL(){
   const L=plAll();
-  if(M&&M.v){const saved=L.some(l=>inPL(l,M.v));$('#hbtn').textContent=saved?'❤️':'🤍';$('#hbtn').hidden=false}else $('#hbtn').hidden=true;
+  if(M&&M.v){const saved=L.some(l=>inPL(l,M.v));$('#hbtn').textContent=saved?'❤️':'🤍';$('#hbtn').hidden=false;$('#songshare').hidden=!!M.gts}else{$('#hbtn').hidden=true;$('#songshare').hidden=true}
   if(!$('#plsheet').hidden&&plSong){$('#pllist').innerHTML=L.map(l=>{const on=!!inPL(l,plSong.v);return`<li><button type="button" class="plrow${on?' on':''}" data-w="${l.w}" data-id="${esc(l.id)}"><span class="plchk">${on?'✓':''}</span><b>${esc(l.n)}<small>${l.w==='room'?'Shared in this room':'Only you'} · ${l.s.length} song${l.s.length===1?'':'s'}</small></b></button></li>`}).join('')}
   if(!$('#plview').hidden)renderPLView();
 }
@@ -2151,6 +2151,8 @@ $('#plview').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');
   else if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';return}T.remove(plBase(l.w)+'/'+l.id);plOpen=null;renderPLView()}
 });
 $('#hbtn').onclick=()=>{if(M&&M.v)openSave(M.v,M.ti)};
+$('#songshare').onclick=()=>{if(!M||!M.v||M.gts)return;const ppl=onlineIds().filter(k=>!isBot(k)),who=ppl.filter(k=>k!==uid).map(realName);
+  shareCard({emoji:'🎧',tag:'LISTENING TOGETHER',title:M.ti||'This song',sub:who.length?myName+' & '+who.slice(0,3).join(', ')+' are vibing to this right now':'Vibing to this on Tizzy. Come listen with me!',text:'🎧 Listening to '+(M.ti||'this')+' on Tizzy'})};
 $('#pllist').addEventListener('click',e=>{const b=e.target.closest('.plrow');if(!b||!plSong)return;plToggle(b.dataset.w,b.dataset.id,plSong.v,plSong.ti)});
 $('#plnew').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b||!plSong)return;const n=$('#plname').value.trim().slice(0,40);if(!n){$('#plname').focus();return}
   const w=b.dataset.mk,id='p'+T.now().toString(36);T.set(plBase(w)+'/'+id,{n,t:T.now(),s:{[plSong.v]:{v:plSong.v,ti:plSong.ti,by:myName,t:T.now()}}});$('#plname').value='';ctoast('💾 Saved to '+n)});
@@ -2159,6 +2161,7 @@ $('#plclose').onclick=()=>{$('#plsheet').hidden=true};$('#plsheet').addEventList
 
 /* ================= games ================= */
 const GAMES=[
+  {k:'fp',n:'Most Likely To 👀',d:'Vote for a friend, anonymously'},
   {k:'wd',n:'Daily Word 🟩',d:'One new word a day, same for everyone'},
   {k:'bp',n:'Block Pop 🧩',d:'Drag blocks, clear rows and columns'},
   {k:'emj',n:'Emoji Movie 🎬',d:'Guess the film from emojis'},
@@ -2196,6 +2199,7 @@ const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const C4L=(()=>{const L=[];for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){const l=[];for(let k=0;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>5||cc<0||cc>6)break;l.push(rr*7+cc)}if(l.length===4)L.push(l)}return L})();
 const randL=()=>'ABCDEFGHIJKLMNOPRSTUVY'[Math.floor(Math.random()*22)];
 const GMETA={
+  fp:{c:'party',i:'👀',n:'Most Likely To',d:'Secretly vote who’s most likely to…',p:'2+',t:'🔥 Party hit',g:['#ffe3ef','#e8e1ff']},
   wd:{c:'brain',i:'🟩',n:'Daily Word',d:'Guess today’s 5-letter word in 6 tries',p:'1+',t:'✨ New · daily',g:['#e3fbe9','#fff4c7']},
   bp:{c:'brain',i:'🧩',n:'Block Pop',d:'Drag blocks, pop rows and columns',p:'1+',t:'🔥 Trending',g:['#d9fff1','#fff1c9']},
   emj:{c:'party',i:'🎬',n:'Emoji Movie',d:'Guess the Bollywood film from emojis',p:'1+',t:'✨ New',b:1,g:['#d9fff1','#ffe3f1']},
@@ -2231,7 +2235,7 @@ function startGame(k,keep){
   if(k==='ant'){g.letter=randL();g.lastBy='-';g.hist=[]}
   if(LOBBY[k]){g.pl=keep&&game&&game.pl?arr(game.pl):[uid];g.started=false;if(k==='tp'&&keep&&game&&game.chips){g.chips=game.chips;g.dealer=game.dealer??-1}}
   if(k==='tod'){g.cur=uid;g.kind='-';g.lvl=(keep&&game&&game.lvl)||'cute';g.seen=[]}
-  if(k==='gts'||k==='emj')g.phase='setup';
+  if(k==='gts'||k==='emj'||k==='fp')g.phase='setup';
   if(k==='bp'){g.sc=keep&&game&&game.sc?game.sc:{}}
   if(k==='wd'){g.res=game&&game.type==='wd'&&game.res?game.res:{}}
   if(k==='crk'){g.p=prev?{A:game.p.B||uid,B:game.p.A||'-'}:{A:uid,B:'-'};g.order=['A','B'];g.turn='A';g.win='-';g.inn={};g.tgt=null;g.b=0;g.last=null;soAuto=false}
@@ -2601,6 +2605,38 @@ function bgmUnlock(e){if(e&&e.target&&e.target.closest&&e.target.closest('#playe
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,bgmUnlock,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{try{bgmUpdate()}catch(e){}});
 setInterval(()=>{try{bgmUpdate()}catch(e){}},1500);
+/* ================= Most Likely To (vote for a friend, anonymous) ================= */
+const FPQ=['be famous one day','reply to a text 3 days later','become a millionaire','cry at a movie','start a business','forget their own birthday','survive a zombie apocalypse','go viral on Instagram','be late to their own wedding','win a dance battle','adopt 10 dogs','give the best advice','plan the perfect trip','eat the last slice without asking','laugh at the wrong moment','talk their way out of anything','become a YouTuber','fall asleep during a movie','know all the gossip first','make everyone laugh at a party','sing in the shower the loudest','travel the world solo','have the best playlist','text their ex at 2am','win a reality show','get lost with Google Maps on','become a teacher','be the best parent','spend all their salary on shoes','cook the best maggi','become a stand-up comedian','keep a secret forever','start a fight over cricket','have 1000 unread messages','take 100 selfies for one post','remember everyone’s birthday','become a politician','survive without their phone for a week','write a bestselling book','marry a celebrity','order food at 3am','be the first to leave a party','stay friends with everyone','become a fitness influencer','win at Ludo by cheating','fake being busy','be the group’s therapist','buy something useless online','go on a spontaneous road trip','have the funniest laugh','become a CEO','still be awake at 4am','be the best dressed','forget where they parked','cry while cutting onions and blame onions','have the cutest smile','be everyone’s favourite','scream on a roller coaster','win Kaun Banega Crorepati','have a secret talent'];
+const FP_N=8;
+function fpStart(){const g=game;if(!g||g.type!=='fp')return;const pp=onlineIds().filter(k=>!isBot(k));if(pp.length<2){ctoast('Invite at least one friend first 👀');return}
+  save2({...g,phase:'vote',order:shuffle([...FPQ.keys()]).slice(0,FP_N),r:0,pp,v:{},cr:{},h:uid,rs:T.now()})}
+function fpVote(t){const g=game;if(!g||g.type!=='fp'||g.phase!=='vote'||obj(g.v)[uid])return;gset('v/'+uid,t);tune([659],.06,'sine');setTimeout(fpAuto,300)}
+function fpAuto(){const g=game;if(!g||g.type!=='fp'||g.phase!=='vote')return;const v=obj(g.v),pp=arr(g.pp).filter(k=>k===uid||(members[k]&&members[k].on));if(pp.length&&pp.every(k=>v[k])&&(g.h===uid||!members[g.h]||!members[g.h].on))fpReveal()}
+function fpReveal(){const g=game;if(!g||g.type!=='fp'||g.phase!=='vote')return;const v=obj(g.v),cnt={};Object.values(v).forEach(t=>cnt[t]=(cnt[t]||0)+1);
+  const mx=Math.max(0,...Object.values(cnt)),win=Object.keys(cnt).filter(k=>cnt[k]===mx&&mx>0),cr={...obj(g.cr)};win.forEach(k=>cr[k]=(cr[k]||0)+1);
+  save2({...g,phase:'rev',cnt,win,cr});
+  if(win.length===1)try{post('👀 The room picked '+(win[0]===uid?myName:pname(win[0]))+' as most likely to '+FPQ[arr(g.order)[g.r||0]]+'!',1)}catch(e){}}
+function fpNext(){const g=game;if(!g||g.type!=='fp'||g.phase!=='rev')return;const r=(g.r||0)+1;if(r>=arr(g.order).length){save2({...g,phase:'done'});return}
+  save2({...g,phase:'vote',r,v:{},cnt:{},win:[],rs:T.now(),pp:onlineIds().filter(k=>!isBot(k))})}
+function fpShare(){const g=game;if(!g)return;const cr=obj(g.cr),ids=Object.keys(cr).sort((a,b)=>cr[b]-cr[a]);
+  if(g.phase==='rev'&&arr(g.win).length)return shareCard({emoji:'👀',tag:'MOST LIKELY TO',title:(arr(g.win).map(k=>k===uid?'Me':realName(k)).join(' & '))+'!',sub:'Most likely to '+FPQ[arr(g.order)[g.r||0]],text:'👀 Our gang voted on Tizzy'});
+  shareCard({emoji:'👑',tag:'MOST LIKELY TO',title:ids.length?(ids[0]===uid?'I':realName(ids[0]))+' got picked the most!':'Our gang played Most Likely To',sub:ids.slice(0,4).map(k=>realName(k)+' '+cr[k]+'👑').join(' · '),text:'👀 Our gang voted on Tizzy'})}
+function fpRender(g,B){const nm=k=>k===uid?'You':pname(k),cr=obj(g.cr),lb=Object.keys(cr).sort((a,b)=>cr[b]-cr[a]);
+  const lbh=lb.length?`<div class="lb">${lb.map((k,i)=>`<div><span>${i===0?'👑':'·'} ${esc(nm(k))}</span><b>${cr[k]}</b></div>`).join('')}</div>`:'';
+  if(!g.phase||g.phase==='setup'){$('#gstat').textContent='Most Likely To 👀';
+    B.innerHTML=`<div class="fpq fpdemo">👀</div><p class="mut" style="text-align:center;margin:10px 4px">A question pops up like <b>“Who’s most likely to go viral?”</b> Everyone secretly taps a friend. Votes are anonymous, only the result is shown. ${FP_N} questions.</p>`;
+    return '<button class="pri" data-x="fpgo">Start 👀</button>'}
+  const n=arr(g.order).length,r=(g.r||0)+1;
+  if(g.phase==='done'){const w=lb[0];$('#gstat').textContent=w?(w===uid?'You got picked the most! 👑':nm(w)+' got picked the most! 👑'):'Game over';
+    B.innerHTML=`<div class="fpq">👑</div><div class="emjans">${w?esc(nm(w))+(w===uid?' are':' is')+' the main character':'GG'}</div>${lbh}`;
+    return '<button class="pri" data-x="fpgo">Play again</button><button data-x="fpshare">Share 📸</button>'}
+  const q=FPQ[arr(g.order)[g.r||0]],v=obj(g.v),mine=v[uid],rev=g.phase==='rev',pp=arr(g.pp),voted=pp.filter(k=>v[k]).length,cnt=obj(g.cnt),win=arr(g.win);
+  $('#gstat').textContent=rev?(win.length?(win.length===1?(win[0]===uid?'The room picked YOU 😳':nm(win[0])+' got picked! 👀'):'It’s a tie! 🤝'):'Nobody voted'):mine?'Locked in 🤫 '+voted+'/'+pp.length+' voted':'Tap a friend. It’s anonymous 🤫';
+  B.innerHTML=`<div class="vprog"><span>Question ${Math.min(r,n)}/${n}</span><span>${voted}/${pp.length} voted</span></div>
+   <div class="fpcard"><small>Who’s most likely to…</small><b>${esc(q)}?</b></div>
+   <div class="fpopts">${pp.map(k=>{const c=cnt[k]||0,w=rev&&win.includes(k);return`<button data-x="fpvote" data-v="${esc(k)}" class="${mine===k?'on':''}${w?' win':''}" ${mine||rev?'disabled':''}><span class="fpav">${esc((k===uid?myName:pname(k)||'?').trim()[0]||'?').toUpperCase()}</span><span class="fpn">${esc(k===uid?'Me 🙋':pname(k))}</span>${rev?`<span class="fpc">${c?'👀'.repeat(Math.min(c,5)):'—'}</span>`:''}</button>`}).join('')}</div>${lbh}`;
+  if(!rev)setTimeout(fpAuto,400);
+  return (!rev&&voted?'<button data-x="fprev">Reveal now</button>':'')+(rev?'<button class="pri" data-x="fpnext">Next question</button><button data-x="fpshare">Share 📸</button>':'')+'<button data-act="new">Restart</button>'}
 /* ================= Daily Word (same 5-letter word for everyone each day) ================= */
 const WD_ANS=["ABOUT","ABOVE","ACTOR","ADULT","AFTER","AGAIN","AGENT","AGREE","AHEAD","ALARM","ALBUM","ALERT","ALIVE","ALLOW","ALONE","ALONG","ANGEL","ANGER","ANGLE","ANGRY","APPLE","APPLY","ARENA","ARGUE","ARISE","ASIDE","AWARD","AWARE","AWFUL","BACON","BADGE","BAKER","BASIC","BEACH","BEARD","BEAST","BEGIN","BEING","BELOW","BENCH","BERRY","BIRTH","BLACK","BLADE","BLAME","BLANK","BLAST","BLEND","BLESS","BLIND","BLOCK","BLOOM","BOARD","BOAST","BONUS","BOOST","BOOTH","BRAIN","BRAKE","BRAND","BRAVE","BREAD","BREAK","BRICK","BRIDE","BRIEF","BRING","BROAD","BROWN","BRUSH","BUDDY","BUILD","BUNCH","BURST","BUYER","CABIN","CABLE","CAMEL","CANDY","CARGO","CARRY","CATCH","CAUSE","CHAIN","CHAIR","CHALK","CHARM","CHART","CHASE","CHEAP","CHECK","CHEEK","CHEER","CHESS","CHEST","CHIEF","CHILD","CHILL","CHOIR","CIVIC","CLAIM","CLASS","CLEAN","CLEAR","CLERK","CLICK","CLIFF","CLIMB","CLOCK","CLOSE","CLOTH","CLOUD","CLOWN","COACH","COAST","COCOA","COUCH","COUNT","COURT","COVER","CRAFT","CRANE","CRASH","CRAZY","CREAM","CRIME","CRISP","CROWD","CROWN","CRUSH","CURVE","CYCLE","DAILY","DANCE","DREAM","DRESS","DRINK","DRIVE","EAGER","EAGLE","EARLY","EARTH","EIGHT","ELBOW","ELDER","EMPTY","ENJOY","ENTER","ENTRY","EQUAL","ERROR","EVENT","EVERY","EXACT","EXIST","EXTRA","FAITH","FALSE","FANCY","FEAST","FENCE","FEVER","FIELD","FIFTY","FIGHT","FINAL","FLAME","FLASH","FLEET","FLOAT","FLOCK","FLOOR","FLOUR","FLUID","FOCUS","FORCE","FORGE","FORTY","FOUND","FRAME","FRESH","FRONT","FROST","FRUIT","FUNNY","GHOST","GIANT","GIVEN","GLASS","GLOBE","GLOVE","GRACE","GRADE","GRAIN","GRAND","GRANT","GRAPE","GRASS","GREAT","GREEN","GREET","GROUP","GUARD","GUESS","GUEST","GUIDE","HABIT","HAPPY","HEART","HEAVY","HELLO","HOBBY","HONEY","HONOR","HORSE","HOTEL","HOUSE","HUMAN","HUMOR","HURRY","IDEAL","IMAGE","INDEX","INNER","INPUT","ISSUE","JELLY","JEWEL","JOINT","JUDGE","JUICE","JUMBO","KARMA","KAYAK","KNIFE","KNOCK","LABEL","LASER","LATER","LAUGH","LAYER","LEARN","LEMON","LEVEL","LIGHT","LIMIT","LINEN","LOBBY","LOCAL","LOGIC","LOOSE","LUCKY","LUNAR","LUNCH","MAGIC","MAJOR","MANGO","MAPLE","MARCH","MATCH","MAYOR","MEDAL","METAL","METER","MIGHT","MINOR","MIXER","MODEL","MONEY","MONTH","MORAL","MOTOR","MOUNT","MOUSE","MOUTH","MOVIE","MUSIC","NERVE","NEVER","NIGHT","NINJA","NOBLE","NOISE","NORTH","NOVEL","NURSE","OCEAN","OFFER","OFTEN","OLIVE","ONION","OPERA","ORBIT","ORDER","OTHER","OUTER","OWNER","PAINT","PANDA","PANEL","PAPER","PARTY","PASTA","PATCH","PEACE","PEACH","PEARL","PEDAL","PENNY","PHONE","PHOTO","PIANO","PIECE","PILOT","PITCH","PIZZA","PLACE","PLAIN","PLANE","PLANT","PLATE","PLAZA","POINT","POLAR","POWER","PRESS","PRICE","PRIDE","PRIME","PRINT","PRIZE","PROOF","PROUD","PULSE","PUNCH","PUPPY","QUEEN","QUICK","QUIET","QUILT","QUOTE","RADAR","RADIO","RAISE","RALLY","RANGE","RAPID","READY","REALM","RELAX","REPLY","RIDER","RIDGE","RIGHT","RIVER","ROAST","ROBOT","ROCKY","ROUND","ROUTE","ROYAL","RUGBY","RULER","SALAD","SAUCE","SCALE","SCARF","SCENE","SCOOP","SCORE","SCOUT","SHARE","SHARK","SHARP","SHEEP","SHEET","SHELF","SHELL","SHINE","SHIRT","SHOCK","SHOOT","SHORT","SHOUT","SIGHT","SILLY","SKATE","SKILL","SKIRT","SLEEP","SLICE","SLIDE","SMART","SMILE","SMOKE","SNACK","SNAKE","SOLAR","SOLID","SOUND","SOUTH","SPACE","SPARE","SPARK","SPEAK","SPEED","SPELL","SPEND","SPICE","SPOON","SPORT","SPRAY","SQUAD","STAGE","STAIR","STAMP","STAND","START","STEAM","STEEL","STONE","STORM","STORY","STOVE","STRAW","STYLE","SUGAR","SUNNY","SUPER","SWEET","SWING","TABLE","TASTE","TEACH","TEMPO","THANK","THEME","THICK","THING","THINK","THREE","THROW","THUMB","TIGER","TOAST","TODAY","TOPIC","TORCH","TOTAL","TOUCH","TOUGH","TOWER","TRACE","TRACK","TRADE","TRAIL","TRAIN","TREAT","TREND","TRIAL","TRIBE","TRICK","TRUCK","TRULY","TRUST","TRUTH","TULIP","UNCLE","UNDER","UNITY","UPPER","URBAN","USUAL","VAGUE","VALID","VALUE","VIDEO","VISIT","VITAL","VIVID","VOCAL","VOICE","WAGON","WASTE","WATCH","WATER","WHALE","WHEAT","WHEEL","WHITE","WHOLE","WOMAN","WORLD","WORRY","WRITE","WRONG","YACHT","YOUNG","YOUTH","ZEBRA"];
 const WD_START=Date.UTC(2026,11,21);
@@ -2618,7 +2654,7 @@ function wdScore(g,a){const r=Array(5).fill('b'),left={};for(let i=0;i<5;i++){if
 const wdFmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function wdEmoji(){const a=wdWord(wd.day);return wd.g.map(g=>wdScore(g,a).map(c=>c==='g'?'🟩':c==='y'?'🟨':'⬛').join('')).join('\n')}
 function wdShareText(){return`Tizzy Daily Word #${wd.day} ${wd.won?wd.g.length:'X'}/6${wd.won&&wd.t1?' ⏱ '+wdFmt(Math.round((wd.t1-wd.t0)/1000)):''}\n${wdEmoji()}\nCan you beat me? gotizzy.com`}
-async function wdShare(){const t=wdShareText();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);ctoast('📋 Result copied. Paste it anywhere!')}catch(e){ctoast('Could not copy')}}
+async function wdShare(){const t=wdShareText();try{const a=wdWord(wd.day);await shareCard({tag:'DAILY WORD #'+wd.day,title:wd.won?'Solved in '+wd.g.length+'/6 🎉':'Couldn’t crack it 😵',sub:(wd.won&&wd.t1?'⏱ '+wdFmt(Math.round((wd.t1-wd.t0)/1000))+' · ':'')+'🔥 '+(wd.st||0)+' day streak · Can you beat me?',grid:wd.g.map(g=>wdScore(g,a).join('')),text:t});return}catch(e){}try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);ctoast('📋 Result copied. Paste it anywhere!')}catch(e){ctoast('Could not copy')}}
 function wdPublish(){if(!game||game.type!=='wd'||!R||!wd.done)return;const mine=obj(obj(game.res)[uid]);if(mine.d===wd.day)return;
   gset('res/'+uid,{d:wd.day,n:wd.won?wd.g.length:0,s:wd.won&&wd.t1?Math.round((wd.t1-wd.t0)/1000):0})}
 function wdKey(k){if(wdBusy||!wd||wd.done)return;const a=wdWord(wd.day);
@@ -2703,8 +2739,8 @@ function bpFloat(t,x,y,cls){const G=bpEl&&bpEl.querySelector('.bpgw');if(!G)retu
 function bpPieceHTML(p){if(!p)return'';const s=BP_SH[p.s].s,h=Math.max(...s.map(q=>q[0]))+1,w=Math.max(...s.map(q=>q[1]))+1;
   return`<div class="bpp" style="--w:${w};--h:${h};--pc:${BP_COL[p.c-1]}">${s.map(([r,c])=>`<i style="grid-row:${r+1};grid-column:${c+1}"></i>`).join('')}</div>`}
 function bpMake(){bpEl=document.createElement('div');bpEl.className='bpw';
-  bpEl.innerHTML=`<div class="bphd"><div><small>SCORE</small><b class="bpsc">0</b></div><div class="bpbest"><small>👑 BEST</small><b>0</b></div></div><div class="bpgw"><div class="bpg">${'<i></i>'.repeat(64)}</div><div class="bpover" hidden><b>No space left 😵</b><span></span><button class="pri" data-bpnew="1">Play again</button></div></div><div class="bptray"><div class="bps" data-i="0"></div><div class="bps" data-i="1"></div><div class="bps" data-i="2"></div></div>`;
-  bpEl.addEventListener('pointerdown',bpDown);bpEl.addEventListener('click',e=>{if(e.target.closest('[data-bpnew]'))bpNewBoard()});return bpEl}
+  bpEl.innerHTML=`<div class="bphd"><div><small>SCORE</small><b class="bpsc">0</b></div><div class="bpbest"><small>👑 BEST</small><b>0</b></div></div><div class="bpgw"><div class="bpg">${'<i></i>'.repeat(64)}</div><div class="bpover" hidden><b>No space left 😵</b><span></span><button class="pri" data-bpnew="1">Play again</button><button data-bpshare="1">Share score 📸</button></div></div><div class="bptray"><div class="bps" data-i="0"></div><div class="bps" data-i="1"></div><div class="bps" data-i="2"></div></div>`;
+  bpEl.addEventListener('pointerdown',bpDown);bpEl.addEventListener('click',e=>{if(e.target.closest('[data-bpnew]'))bpNewBoard();if(e.target.closest('[data-bpshare]'))shareCard({emoji:'🧩',tag:'BLOCK POP',title:'I scored '+bp.sc+'!',sub:'Best '+bp.best+' · Beat me if you can 😤',text:'I scored '+bp.sc+' in Block Pop 🧩'})});return bpEl}
 function bpPaint(){if(!bpEl||!bp)return;const G=bpEl.querySelector('.bpg');for(let k=0;k<64;k++){const d=G.children[k],v=bp.b[k];d.className=v?'f':'';d.style.background=v?BP_COL[v-1]:''}
   bpEl.querySelector('.bpsc').textContent=bp.sc;bpEl.querySelector('.bpbest b').textContent=bp.best;
   bpEl.querySelectorAll('.bps').forEach((sl,i)=>{const p=bp.pcs[i];sl.innerHTML=bpPieceHTML(p);sl.classList.toggle('no',!!p&&!bpAnyFit(bp.b,BP_SH[p.s].s))});
@@ -3086,7 +3122,7 @@ function botWall(){
 }
 
 /* ================= new games: wiring ================= */
-const NEWG={wd:wdRender,bp:bpRender,emj:emjRender,crk:crkRender,crm:crmRender,wall:wallRender,snl:snlRender,tod:todRender,gts:gtsRender,dg:dgRender,tp:tpRender,uno:unoRender};
+const NEWG={fp:fpRender,wd:wdRender,bp:bpRender,emj:emjRender,crk:crkRender,crm:crmRender,wall:wallRender,snl:snlRender,tod:todRender,gts:gtsRender,dg:dgRender,tp:tpRender,uno:unoRender};
 function newAct(a,v){
   const g=game;if(!g)return;
   if(['dwtap','dwwall','dwrot','dwok','dwcancel'].includes(a))return dwAct(a,v);
@@ -3101,6 +3137,7 @@ function newAct(a,v){
   if(a==='emjgo')return emjStart(game);
   if(a==='emjbot'){emjStart({...game,bot:true,bh:uid});ctoast('🐼 Golu is in. He watches a lot of movies!');return}
   if(a==='emjans')return emjAnswer(v);
+  if(a==='fpgo')return fpStart();if(a==='fpvote')return fpVote(v);if(a==='fprev')return fpReveal();if(a==='fpnext')return fpNext();if(a==='fpshare')return fpShare();
   if(a==='emjrev')return emjReveal();
   if(a==='emjnext')return emjNext();
   if(a==='gcat')return gtsSetup(+v);
@@ -4129,36 +4166,39 @@ const realName=id=>id===uid?myName:isBot(id)?BOTN[id]:(members[id]?.n||'Friend')
 const appLink=()=>location.host+location.pathname.replace(/index\.html$/,'');
 function wrapText(x,t,maxW){const words=String(t).split(/\s+/),out=[];let line='';for(const w of words){const tst=line?line+' '+w:w;if(x.measureText(tst).width>maxW&&line){out.push(line);line=w}else line=tst}if(line)out.push(line);return out}
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-async function drawCard({emoji,title,sub,lines=[]}){
-  try{await Promise.all([document.fonts.load('700 84px Quicksand'),document.fonts.load('600 44px "Plus Jakarta Sans"')])}catch(e){}
-  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
-  let g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,'#ffe2cf');g.addColorStop(.55,'#fde9f1');g.addColorStop(1,'#e7dcff');x.fillStyle=g;x.fillRect(0,0,1080,1920);
-  [[160,300,360,'#ffb48a55'],[960,520,420,'#b99bff44'],[300,1700,460,'#ff9fb344']].forEach(([cx,cy,r,col])=>{const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,col);rg.addColorStop(1,'#fff0');x.fillStyle=rg;x.fillRect(0,0,1080,1920)});
-  const logo=await loadImg('tizzy-logo.svg');if(logo)x.drawImage(logo,(1080-430)/2,110,430,250);
-  x.save();x.shadowColor='#5a2a7a22';x.shadowBlur=60;x.shadowOffsetY=20;x.fillStyle='#fff';x.beginPath();x.roundRect(90,400,900,1060,64);x.fill();x.restore();
+async function drawCard({emoji,title,sub,lines=[],grid=null,tag=''}){
+  try{await Promise.all([document.fonts.load('800 84px Bricolage'),document.fonts.load('600 44px Bricolage')])}catch(e){}
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');const FF='Bricolage,"Plus Jakarta Sans",system-ui,sans-serif';
+  let g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,'#e6fbf3');g.addColorStop(.6,'#d3f5e9');g.addColorStop(1,'#bfeedd');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  const dd=await loadImg('doodle.svg');if(dd){x.save();x.globalAlpha=.55;for(let yy=0;yy<1920;yy+=270)for(let xx=0;xx<1080;xx+=270)x.drawImage(dd,xx,yy,270,270);x.restore()}
+  const logo=await loadImg('tizzy-logo.svg');if(logo)x.drawImage(logo,(1080-420)/2,120,420,244);
+  x.save();x.shadowColor='#0f6e5a33';x.shadowBlur=60;x.shadowOffsetY=20;x.fillStyle='#fff';x.beginPath();x.roundRect(90,410,900,1060,64);x.fill();x.restore();
+  if(tag){x.font='800 34px '+FF;const tw=x.measureText(tag).width+56;x.fillStyle='#14c9a0';x.beginPath();x.roundRect(540-tw/2,380,tw,64,32);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(tag,540,424)}
   x.textAlign='center';x.textBaseline='alphabetic';
-  const TF='700 84px Quicksand,"Plus Jakarta Sans",sans-serif',SF='600 46px "Plus Jakarta Sans",system-ui,sans-serif',LF='500 40px "Plus Jakarta Sans",system-ui,sans-serif';
-  x.font=TF;const tl=wrapText(x,title,800).slice(0,3);x.font=SF;const sl=sub?wrapText(x,sub,800).slice(0,2):[];
-  x.font=LF;const bl=[];let lh=0;for(const ln of lines.slice(0,5)){const ls=wrapText(x,ln,780).slice(0,2);if(lh+ls.length*52+48>560)break;bl.push(ls);lh+=ls.length*52+48}
-  const total=190+tl.length*96+(sl.length?10+sl.length*60:0)+(bl.length?24+lh:0);
-  let y=400+Math.max(60,(1060-total)/2)+150;
-  x.font='150px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillText(emoji||'💞',540,y);y+=40+84;
-  x.fillStyle='#4a1d6e';x.font=TF;tl.forEach(l=>{x.fillText(l,540,y);y+=96});
-  if(sl.length){x.fillStyle='#5e4a6b';x.font=SF;y+=10;sl.forEach(l=>{x.fillText(l,540,y);y+=60})}
-  if(bl.length){y+=24;x.font=LF;for(const ls of bl){x.fillStyle='#f6f1fd';x.beginPath();x.roundRect(130,y-46,820,ls.length*52+30,26);x.fill();x.fillStyle='#2b1838';ls.forEach((l,i)=>x.fillText(l,540,y+i*52));y+=ls.length*52+48}}
-  x.fillStyle='#4a1d6e';x.font='700 50px Quicksand,"Plus Jakarta Sans",sans-serif';x.fillText('Chat · Listen · Play together',540,1600);
-  x.fillStyle='#8a6aa0';x.font='600 38px "Plus Jakarta Sans",system-ui,sans-serif';x.fillText(appLink(),540,1670);
+  const TF='800 80px '+FF,SF='600 46px '+FF,LF='600 40px '+FF;
+  x.font=TF;const tl=wrapText(x,title,800).slice(0,3);x.font=SF;const sl=sub?wrapText(x,sub,800).slice(0,3):[];
+  x.font=LF;const bl=[];let lh=0;for(const ln of lines.slice(0,5)){const ls=wrapText(x,ln,780).slice(0,2);if(lh+ls.length*52+48>520)break;bl.push(ls);lh+=ls.length*52+48}
+  const gs=grid?Math.min(96,Math.floor(560/Math.max(5,grid.length))):0,gh=grid?grid.length*(gs+14):0;
+  const total=(grid?0:190)+tl.length*92+(sl.length?10+sl.length*60:0)+(bl.length?24+lh:0)+(grid?gh+40:0);
+  let y=410+Math.max(70,(1060-total)/2)+(grid?70:150);
+  if(!grid){x.font='150px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillText(emoji||'💚',540,y);y+=40+80}
+  x.fillStyle='#10221e';x.font=TF;tl.forEach(l=>{x.fillText(l,540,y);y+=92});
+  if(sl.length){x.fillStyle='#3d6b60';x.font=SF;y+=6;sl.forEach(l=>{x.fillText(l,540,y);y+=60})}
+  if(grid){y+=24;const col={g:'#14c9a0',y:'#ffb627',b:'#9aa8a5'};grid.forEach(r=>{const w=r.length*gs+(r.length-1)*14;let gx=540-w/2;[...r].forEach(ch=>{x.fillStyle=col[ch]||'#e4eeeb';x.beginPath();x.roundRect(gx,y,gs,gs,16);x.fill();gx+=gs+14});y+=gs+14})}
+  if(bl.length){y+=24;x.font=LF;for(const ls of bl){x.fillStyle='#effaf6';x.beginPath();x.roundRect(130,y-46,820,ls.length*52+30,26);x.fill();x.fillStyle='#10221e';ls.forEach((l,i)=>x.fillText(l,540,y+i*52));y+=ls.length*52+48}}
+  x.fillStyle='#10221e';x.font='800 50px '+FF;x.fillText('Chat · Listen · Play together',540,1610);
+  x.fillStyle='#0fae8a';x.font='700 40px '+FF;x.fillText(appLink(),540,1680);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 async function shareCard(o){
   const blob=await drawCard(o);if(!blob)return;
-  const file=new File([blob],'tizzy.png',{type:'image/png'}),text='Come hang out on Tizzy 💞 https://'+appLink();
+  const file=new File([blob],'tizzy.png',{type:'image/png'}),text=(o.text?o.text+'\n':'')+'Come hang out on Tizzy 💚 https://'+appLink();
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}}catch(e){if(e&&e.name==='AbortError')return}
   const url=URL.createObjectURL(blob);$('#cimg').src=url;$('#csave').href=url;$('#cardsheet').hidden=false;
 }
 $('#cclose').onclick=()=>$('#cardsheet').hidden=true;
 $('#cardsheet').addEventListener('click',e=>{if(e.target.id==='cardsheet')$('#cardsheet').hidden=true});
-const GNAME={wd:'Daily Word',bp:'Block Pop',crk:'Super Over',crm:'Carrom',wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Would You Rather'};
+const GNAME={fp:'Most Likely To',wd:'Daily Word',bp:'Block Pop',crk:'Super Over',crm:'Carrom',wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Would You Rather'};
 function shareGame(){
   const g=game;if(!g)return;
   if((g.type==='snl'||g.type==='uno')&&!empty(g.win)){const gn=GNAME[g.type];return shareCard({emoji:g.type==='snl'?'🐍':'🃏',title:g.win===uid?`I won ${gn}! 🏆`:`${realName(g.win)} won ${gn}! 🏆`,sub:'Beat '+arr(g.pl).filter(k=>k!==g.win).map(realName).join(', ')})}
@@ -4318,7 +4358,7 @@ $('#ceagain').onclick=()=>{$('#cele').hidden=true;if(game)startGame(game.type,tr
 $('#ceshare').onclick=()=>shareGame();
 
 /* ================= game nudges ================= */
-const GLABEL={wd:'Daily Word',bp:'Block Pop',crk:'Super Over',crm:'Carrom',wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Vibe Check',ant:'Antakshari'};
+const GLABEL={fp:'Most Likely To',wd:'Daily Word',bp:'Block Pop',crk:'Super Over',crm:'Carrom',wall:'Deewar',gts:'Guess the Song',tod:'Truth or Dare',dg:'Draw & Guess',snl:'Snakes & Ladders',uno:'Last Card',tp:'Teen Patti',chess:'Chess',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',rps:'Rock Paper Scissors',wyr:'Vibe Check',ant:'Antakshari'};
 function myTurn(g){
   if(!g||!g.type)return false;
   if(g.type==='ttt'||g.type==='c4'||g.type==='chess'||g.type==='wall'||g.type==='crm'||g.type==='crk'){if(!empty(g.win))return false;const w=g.p&&g.p[g.turn];return w===uid||(empty(w)&&!Object.values(g.p||{}).includes(uid))}
@@ -4987,6 +5027,19 @@ html[data-theme=dark] .wddone{background:#1c2a27;box-shadow:none}html[data-theme
 #chips{display:none!important}.mixh{margin-top:8px}
 .wdhow{display:grid;gap:3px;max-width:360px;margin:0 auto 10px;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #e4eeeb;font-size:12.5px;line-height:1.35;color:#3d4f4b}.wdhow b{font-size:13px;color:#10221e}.wdhow i{font-style:normal;font-weight:800;color:#0fae8a}
 html[data-theme=dark] .wdhow{background:#1c2a27;box-shadow:none;color:#cfe3dd}html[data-theme=dark] .wdhow b{color:#fff}
+.fpq{font-size:64px;text-align:center;margin:6px 0}
+.fpcard{display:grid;gap:4px;text-align:center;padding:22px 16px;border-radius:22px;background:linear-gradient(140deg,#14c9a0,#0f9f7f);color:#fff;box-shadow:0 10px 24px #14c9a040;max-width:420px;margin:4px auto 12px}
+.fpcard small{font-size:13px;font-weight:700;opacity:.9;letter-spacing:.02em}.fpcard b{font-size:24px;line-height:1.2}
+.fpopts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:420px;margin:0 auto 10px}
+.fpopts button{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 10px;border-radius:16px;background:#fff!important;box-shadow:inset 0 0 0 1.5px #e0ece8!important;text-align:left;color:#10221e!important;font-weight:700}
+.fpopts button.on{box-shadow:inset 0 0 0 2.5px #14c9a0!important;background:#effcf8!important}
+.fpopts button.win{background:#fff4d6!important;box-shadow:inset 0 0 0 2.5px #ffb627!important;animation:fpwin .6s ease}
+.fpopts button:disabled{opacity:1}
+.fpav{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#14c9a0;color:#fff;font-weight:900}
+.fpn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fpc{font-size:13px}
+@keyframes fpwin{40%{transform:scale(1.06)}}
+html[data-theme=dark] .fpopts button{background:#1c2a27!important;color:#fff!important;box-shadow:inset 0 0 0 1.5px #2f4741!important}
+html[data-theme=dark] .fpopts button.win{background:#3a3218!important}
 </style>
 
 </body>
