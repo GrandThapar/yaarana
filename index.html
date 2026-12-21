@@ -1944,7 +1944,7 @@ async function getTitle(id){
 const YTKEY=window.YT_API_KEY||'';
 const dec=s=>new DOMParser().parseFromString(String(s||''),'text/html').documentElement.textContent;
 let toastT=0;function toast(m){const a=$('#addmsg');a.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>{if(a.textContent===m)a.textContent=''},6000)}
-function openSongs(){$('#ssheet').hidden=false;if(recent.length)showRecent();else if(!$('#results').children.length)chip(0)}
+function openSongs(){$('#ssheet').hidden=false;if(recent.length)showRecent();else if(!$('#results').children.length){const b=document.querySelector('#mixes [data-mix="0"]');if(b)b.click()}}
 let recent=(()=>{try{return JSON.parse(localStorage.getItem('yaarana-recent')||'[]').filter(x=>x&&/^[\w-]{11}$/.test(x.v||''))}catch(e){return[]}})();
 function saveRecent(sync){recent=recent.slice(0,30);try{localStorage.setItem('yaarana-recent',JSON.stringify(recent))}catch(e){}if(sync&&T.live&&uid)T.set('users/'+uid+'/recent',recent).catch(()=>{})}
 function noteRecent(m){
@@ -1952,7 +1952,7 @@ function noteRecent(m){
   const ti=m.ti||'',old=recent.find(x=>x.v===m.v);
   if(recent[0]&&recent[0].v===m.v){if(ti&&recent[0].ti!==ti){recent[0].ti=ti;saveRecent(1)}return}
   recent=[{v:m.v,ti:ti||(old&&old.ti)||'',t:Date.now()},...recent.filter(x=>x.v!==m.v)];saveRecent(1);
-  if(!$('#ssheet').hidden&&document.querySelector('#chips [data-chip=r].on'))showRecent();
+  if(!$('#ssheet').hidden&&document.querySelector('#mixes [data-mix=r].on'))showRecent();
 }
 function closeSongs(){$('#ssheet').hidden=true}
 $('#sclose').onclick=closeSongs;$('#ssheet').addEventListener('click',e=>{if(e.target.id==='ssheet')closeSongs()});
@@ -1984,12 +1984,14 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 const MIXES=[
   {id:'trend',e:'🔥',n:'Trending India',s:'Hot right now',q:'trending hindi songs this week '+YR+' official video',lang:'hi',g:['#ff7a59','#ff3d77']},
   {id:'eng',e:'🌍',n:'English Pop Hits',s:'Sabrina, Taylor, Weeknd',q:'top english pop songs '+YR+' official music video',lang:'en',g:['#7b68ee','#3aa0ff']},
-  {id:'reels',e:'📱',n:'Viral on Reels',s:'The songs everyone’s using',q:'viral instagram reels songs '+YR+' official',lang:'hi',g:['#ff5fa2','#ffb627']},
+  {id:'reels',e:'📱',n:'Viral on Reels',s:'The songs everyone’s using',q:['trending reels song '+YR+' official video','viral song '+YR+' hindi official video','instagram trending song '+YR],lang:'hi',g:['#ff5fa2','#ffb627']},
   {id:'love',e:'💘',n:'Gen Z Love',s:'New romantic Hindi',q:'new romantic hindi songs '+YR+' official video',lang:'hi',g:['#ff8fab','#c06cff']},
   {id:'hiphop',e:'🎤',n:'Desi Hip-Hop',s:'Seedhe Maut, KR$NA, Raftaar',q:'desi hip hop songs '+YR+' official video',lang:'hi',g:['#222b3a','#5b6b8a']},
   {id:'pun',e:'🕺',n:'Punjabi Party',s:'Turn it up',q:'new punjabi party songs '+YR+' official video',lang:'pa',g:['#ffb627','#ff7a59']},
   {id:'indie',e:'🎸',n:'Indie Feels',s:'Anuv Jain, Prateek Kuhad',q:'indian indie songs anuv jain prateek kuhad official',lang:'hi',g:['#14c9a0','#2a9d8f']},
   {id:'chill',e:'🎧',n:'English Chill',s:'R&B and soft vibes',q:'chill english songs r&b '+YR+' official video',lang:'en',g:['#3aa0ff','#14c9a0']},
+  {id:'arijit',e:'🎙️',n:'Arijit Singh',s:'Only Arijit, only feels',q:['arijit singh songs official video','arijit singh new song '+YR],lang:'hi',g:['#c94b4b','#4b134f']},
+  {id:'lofi',e:'🌙',n:'Lo-fi Night',s:'Slowed + reverb, late night',q:['hindi lofi song slowed reverb','lofi hindi song chill'],lang:'hi',g:['#2b2d6e','#6a5acd']},
   {id:'sad',e:'💔',n:'Sad & Slow',s:'For the feels',q:'sad hindi songs heartbreak official video',lang:'hi',g:['#5b6b8a','#7b68ee']},
   {id:'kpop',e:'💜',n:'K-pop Hits',s:'BTS, BLACKPINK, Stray Kids',q:'kpop hits '+YR+' official mv',lang:'ko',g:['#c06cff','#ff5fa2']},
   {id:'gym',e:'💪',n:'Workout',s:'English and Hindi bangers',q:'gym workout songs english hindi '+YR+' official',lang:'en',g:['#ff3d77','#222b3a']},
@@ -1997,17 +1999,21 @@ const MIXES=[
 ];
 async function mixFetch(c){
   if(!YTKEY)return noKey();
-  const it=await yt('search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=40&regionCode=IN'+(c.lang?'&relevanceLanguage='+c.lang:'')+'&q='+encodeURIComponent(c.q));
-  let list=it.map(x=>({v:x.id?.videoId,raw:dec(x.snippet?.title),ch:dec(x.snippet?.channelTitle).slice(0,60)})).filter(x=>/^[\w-]{11}$/.test(x.v||'')&&!COMPIL.test(x.raw));
-  try{const d=await yt('videos?part=contentDetails&id='+list.map(x=>x.v).join(','));const dur={};d.forEach(x=>dur[x.id]=isoSec(x.contentDetails?.duration));list=list.filter(x=>dur[x.v]>=90&&dur[x.v]<=480)}catch(e){}
-  const seen=new Set();return list.map(x=>({v:x.v,ti:cleanTitle(x.raw),ch:x.ch})).filter(x=>{const k=songName(x.ti).toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,25);
+  const qs=Array.isArray(c.q)?c.q:[c.q],out=[],seen=new Set(),ids=new Set(),BAD=/jukebox|mashup|non[- ]?stop|nonstop|full album|back ?to ?back|medley|\bmix\b|\d+ songs|top \d+/i;
+  for(const q of qs){
+    const it=await yt('search?part=snippet&type=video&videoEmbeddable=true&maxResults=40&regionCode=IN'+(c.lang?'&relevanceLanguage='+c.lang:'')+'&q='+encodeURIComponent(q));
+    let list=it.map(x=>({v:x.id?.videoId,raw:dec(x.snippet?.title),ch:dec(x.snippet?.channelTitle).slice(0,60)})).filter(x=>/^[\w-]{11}$/.test(x.v||'')&&!ids.has(x.v)&&!BAD.test(x.raw));
+    try{const d=await yt('videos?part=contentDetails&id='+list.map(x=>x.v).join(','));const dur={};d.forEach(x=>dur[x.id]=isoSec(x.contentDetails?.duration));list=list.filter(x=>dur[x.v]>=90&&dur[x.v]<=480)}catch(e){}
+    list.forEach(x=>{const ti=cleanTitle(x.raw),k=songName(ti).toLowerCase();if(seen.has(k))return;seen.add(k);ids.add(x.v);out.push({v:x.v,ti,ch:x.ch})});
+    if(out.length>=15)break}
+  return out.slice(0,25);
 }
-$('#mixes').innerHTML=MIXES.map((c,i)=>`<button type="button" data-mix="${i}" style="--m1:${c.g[0]};--m2:${c.g[1]}"><span>${c.e}</span><b>${esc(c.n)}</b><small>${esc(c.s)}</small></button>`).join('');
-$('#mixes').addEventListener('click',async e=>{const b=e.target.closest('[data-mix]');if(!b)return;const c=MIXES[+b.dataset.mix];
+$('#mixes').innerHTML='<button type="button" data-mix="r" class="mixr" style="--m1:#10221e;--m2:#2f4741"><span>🕘</span><b>Recent</b><small>Songs you played</small></button>'+MIXES.map((c,i)=>`<button type="button" data-mix="${i}" style="--m1:${c.g[0]};--m2:${c.g[1]}"><span>${c.e}</span><b>${esc(c.n)}</b><small>${esc(c.s)}</small></button>`).join('');
+$('#mixes').addEventListener('click',async e=>{const b=e.target.closest('[data-mix]');if(!b)return;if(b.dataset.mix==='r'){showRecent();return}const c=MIXES[+b.dataset.mix];
   document.querySelectorAll('#mixes button,#chips button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#mixbar').hidden=true;
-  await load('mix_'+c.id+'_'+YR,3*24*H,()=>mixFetch(c),c.e+' '+c.n);
+  await load('mix2_'+c.id+'_'+YR,3*24*H,()=>mixFetch(c),c.e+' '+c.n);
   if(shown.length&&!shown.sample&&b.classList.contains('on'))$('#mixbar').hidden=false;
-  $('#rhead').scrollIntoView({block:'start',behavior:'smooth'})});
+  if(e.isTrusted)$('#rhead').scrollIntoView({block:'start',behavior:'smooth'})});
 $('#mixbar').addEventListener('click',e=>{const b=e.target.closest('[data-mx]');if(!b||!shown.length)return;plPlay(shown.map(x=>({v:x.v,ti:x.ti})),b.dataset.mx==='shuf')});
 $('#addf').addEventListener('submit',()=>{$('#mixbar').hidden=true;document.querySelectorAll('#mixes button').forEach(x=>x.classList.remove('on'))},true);
 function chip(i){
@@ -2072,7 +2078,7 @@ function drawResults(){
     $('#results').innerHTML=shown.map((x,i)=>`<li><div class="th" style="background-image:url(https://i.ytimg.com/vi/${encodeURIComponent(x.v)}/mqdefault.jpg)"></div><div class="rt"><b>${esc(x.ti)}</b><span>${esc(x.ch||'')}</span></div><div class="ra"><button class="pri" data-now="${i}">Play now</button><button class="nx" data-nx="${i}">Up next</button><button class="rh" data-sv="${i}" aria-label="Save to playlist">🤍</button></div></li>`).join('');
 }
 function showRecent(){
-  document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.chip==='r'));
+  document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.chip==='r'));document.querySelectorAll('#mixes button').forEach(b=>b.classList.toggle('on',b.dataset.mix==='r'));$('#mixbar').hidden=true;
   shown=recent.slice();$('#rhead').hidden=false;
   $('#rhead').textContent=shown.length?'🕘 Recently played · tap to play again':'Songs you play will show up here 🎶';drawResults();
 }
@@ -2648,7 +2654,7 @@ function wdRender(g,B){wdLoad();wdDictLoad();if(!wdEl)wdMake();
   if(wd.done)setTimeout(wdPublish,50);
   const res=obj(g.res),today=Object.keys(res).filter(k=>obj(res[k]).d===wd.day).sort((x,y)=>{const a=res[x],b=res[y];return (a.n||9)-(b.n||9)||(a.s||0)-(b.s||0)});
   const board=today.length?`<div class="bplb wdlb"><b>🏆 Today in this room</b>${today.map((k,i)=>{const r=res[k];return`<div><span>${r.n?['🥇','🥈','🥉'][i]||'·':'🟥'} ${esc(k===uid?'You':pname(k))}</span><b>${r.n?r.n+'/6 · '+wdFmt(r.s||0):'X/6'}</b></div>`}).join('')}</div>`:'';
-  const hint=!wd.g.length&&!wd.done?'<p class="mut wdhint">🟩 right spot · 🟨 wrong spot · ⬛ not in word. One new word every day, same for everyone.</p>':'';
+  const hint=!wd.g.length&&!wd.done?'<div class="wdhow"><b>How to play</b><span>1. Type any 5-letter word, like <i>HOUSE</i>, and tap <i>ENTER</i>.</span><span>2. The boxes change colour: 🟩 right letter, right spot · 🟨 right letter, wrong spot · ⬛ letter not in the word.</span><span>3. Use the clues to find the word in 6 tries. A new word comes every day.</span></div>':'';
   B.innerHTML=hint+board;B.insertBefore(wdEl,B.querySelector('.wdlb'));wdPaint();
   return '';
 }
@@ -4977,6 +4983,9 @@ html[data-theme=dark] .mixh{color:#eafbf6}html[data-theme=dark] .mixes button.on
 .wdhint{text-align:center;margin:0 auto 8px;max-width:360px;font-size:12.5px}
 html[data-theme=dark] .wdrow i{background:#1c2a27;color:#fff;box-shadow:inset 0 0 0 2px #2f4741}html[data-theme=dark] .wdkb button{background:#2a3d38!important;color:#fff!important}
 html[data-theme=dark] .wddone{background:#1c2a27;box-shadow:none}html[data-theme=dark] .wdstats span b{color:#fff}
+#chips{display:none!important}.mixh{margin-top:8px}
+.wdhow{display:grid;gap:3px;max-width:360px;margin:0 auto 10px;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #e4eeeb;font-size:12.5px;line-height:1.35;color:#3d4f4b}.wdhow b{font-size:13px;color:#10221e}.wdhow i{font-style:normal;font-weight:800;color:#0fae8a}
+html[data-theme=dark] .wdhow{background:#1c2a27;box-shadow:none;color:#cfe3dd}html[data-theme=dark] .wdhow b{color:#fff}
 </style>
 
 </body>
