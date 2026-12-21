@@ -1428,9 +1428,10 @@ $('#age18').onchange=()=>{$('#ageok').disabled=!$('#age18').checked};
 $('#ageok').onclick=()=>{try{localStorage.setItem('yaarana-18','1')}catch(e){}$('#agesheet').hidden=true;const f=ageNext;ageNext=null;if(f)f()};
 function enter(c){
   if(!ageOk()){askAge(()=>enter(c));return}
-  if(!profDone()){if(!$('#jname').value.trim()&&!myName){$('#jerr').textContent='Type your name first';$('#jname').focus();return}openProfile(true,()=>enter(c));return}
+  if(!$('#jname').value.trim()){const k=myName||(typeof prof!=='undefined'&&prof&&prof.n)||'';if(k)$('#jname').value=k}
+  if(!profDone()){if(!$('#jname').value.trim()&&!myName){$('#jerr').textContent='Type your name first';toast('Type your name first');$('#jname').focus();return}openProfile(true,()=>enter(c));return}
   const n=$('#jname').value.trim().slice(0,24);
-  if(!n){$('#jerr').textContent='Type your name first';$('#jname').focus();return}
+  if(!n){$('#jerr').textContent='Type your name first';toast('Type your name first');$('#jname').focus();return}
   if(c.length<4){$('#jerr').textContent='Room codes have at least 4 letters';$('#jcode').focus();return}
   myName=n;sset('tp-name',n);if(c!==code)joinInv='';code=c;history.replaceState(null,'','#'+c);start();
 }
@@ -4399,7 +4400,7 @@ $('#nscode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault
 $('#rlist').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.del){try{localStorage.setItem(RKEY,JSON.stringify(getRooms().filter(r=>r.code!==b.dataset.del)))}catch(x){}if(T.live&&T.auth&&T.auth.currentUser)T.remove('users/'+uid+'/rooms/'+b.dataset.del);renderRooms();return}
-  if(b.dataset.room){$('#jcode').value=b.dataset.room;enter(b.dataset.room)}
+  if(b.dataset.room){$('#jcode').value=b.dataset.room;try{enter(b.dataset.room)}catch(x){toast('Could not open room: '+(x&&x.message||x));console.error(x)}}
 });
 const goHome=()=>{if(R)T.update(R+'/members/'+uid,{vis:false,on:false});history.replaceState(null,'',location.pathname);location.reload()};
 
