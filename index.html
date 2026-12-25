@@ -4704,6 +4704,7 @@ function menuItems(){
     {k:'daily',ic:'💬',t:"Today's question",s:daily[uid]?'Answered ✓ See what others said':'Answer together to keep your streak'},
     {k:'streak',ic:'🔥',t:'Share our streak',s:streakN?streakN+'-day streak':'Start one by chatting daily'},
     ...(meta.stranger?[{k:'report',ic:'🚩',t:'Report this person',s:'Tell the Tizzy team about a problem'},{k:'block',ic:'🚫',t:blockArm>Date.now()?'Tap again to block':'Block & leave',s:'They can’t find or invite you again. Unblock any time in Settings',danger:1}]:[]),
+    {k:'safety',ic:'🛟',t:'Report a problem',s:'Safety concern or abuse? Tell the Tizzy team'},
     {k:'leave',ic:'🚪',t:leaveArm>Date.now()?'Tap again to leave':'Leave this room',s:'Removes you from this room',danger:1},
     {sec:'You'},
     {k:'profile',ic:'👤',t:'My profile',s:profSummary()},
@@ -4751,6 +4752,7 @@ $('#menusheet').addEventListener('click',async e=>{
   if(k==='profile'){close();openProfile();return}
   if(k==='rename'){close();$('#join').classList.add('edname');$('#jname').focus()}
   if(k==='signout'){close();googleOut()}
+  if(k==='safety'){const why=prompt('What happened? Describe the problem (who, which room, what). Reports are private.')||'';if(!why.trim()){close();return}T.push('reports',{by:uid,room:code||'',kind:'general',why:why.slice(0,1000),t:T.now()});ctoast('🛟 Sent to the Tizzy team. Thank you. For urgent safety issues email junejainc@gmail.com');close();return}
   if(k==='report'){const pe=strPeer();if(!pe)return;const why=prompt('What happened? (optional)')||'';T.push('reports',{by:uid,who:pe,room:code,why:why.slice(0,300),t:T.now()});ctoast('🚩 Reported. Thank you, we will look into it.');close();return}
   if(k==='block'){if(blockArm<Date.now()){blockArm=Date.now()+4000;return renderMenu()}const pe=strPeer();if(pe)T.set('users/'+uid+'/blocked/'+pe,{n:String((members[pe]&&members[pe].n)||'Someone').slice(0,24),t:T.now()});
     post('👋 '+myName+' left the chat',1);try{await T.remove(R+'/members/'+uid)}catch(x){}try{localStorage.setItem(RKEY,JSON.stringify(getRooms().filter(r=>r.code!==code)))}catch(x){}
